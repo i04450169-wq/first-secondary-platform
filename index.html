@@ -214,6 +214,13 @@ main{animation:pageIn .4s var(--ease)}
 @keyframes maintSpin{to{transform:rotate(360deg)}}
 .maintOverlay .ownerLink{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer;opacity:.85}
 @media(max-width:760px){header{gap:8px}.logo{white-space:nowrap;flex:0 1 auto;min-width:0;font-size:15px}.logo .mark{flex:none}.headside{flex-wrap:nowrap;min-width:0}#saveState{max-width:26vw}nav#nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:12px}nav#nav::-webkit-scrollbar{display:none}nav#nav button{flex:none;white-space:nowrap}}
+.confirmOverlay{position:fixed;inset:0;z-index:100000;background:rgba(20,8,45,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;animation:toastIn .25s both}
+.confirmBox{background:var(--card,#fff);color:var(--text,#1e1b2e);border-radius:22px;padding:26px 22px;width:min(92vw,400px);text-align:center;box-shadow:0 24px 60px rgba(30,10,70,.5)}
+.confirmBox p{font-size:18px;font-weight:800;line-height:1.8;margin:0 0 20px}
+.confirmBtns{display:flex;gap:12px}
+.confirmBtns button{flex:1;padding:14px;font-size:17px;border-radius:14px}
+.confirmYes{background:linear-gradient(120deg,#7c3aed,#a855f7);color:#fff;border:0;font:inherit;font-weight:900;cursor:pointer}
+.confirmNo{background:var(--mutedBg,#f1eefc);color:inherit;border:1px solid var(--border,#ddd6fe);font:inherit;font-weight:800;cursor:pointer}
 @media print{header,nav,#bottomNav,footer,#guestBanner,#toasts,.noPrint{display:none!important}body{background:#fff}main{max-width:100%;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
 </style>
 </head>
@@ -238,7 +245,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v8';
+const APP_VERSION='v9';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -249,6 +256,18 @@ const isOwner=()=>authUser && (authUser.email||'').toLowerCase()===OWNER_EMAIL;
 const lessons=()=>SEED.concat(custom);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function today(){return new Date().toISOString().slice(0,10)}
+function askConfirm(msg){return new Promise(res=>{
+ const ov=document.createElement('div');ov.className='confirmOverlay';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');
+ ov.innerHTML='<div class="confirmBox"><p></p><div class="confirmBtns"><button class="confirmYes">أيوه</button><button class="confirmNo">إلغاء</button></div></div>';
+ ov.querySelector('p').textContent=msg;document.body.appendChild(ov);
+ const done=v=>{document.removeEventListener('keydown',onKey,true);ov.remove();res(v)};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}if(e.key==='Enter'){e.preventDefault();done(true)}};
+ document.addEventListener('keydown',onKey,true);
+ ov.querySelector('.confirmYes').onclick=()=>done(true);
+ ov.querySelector('.confirmNo').onclick=()=>done(false);
+ ov.addEventListener('click',e=>{if(e.target===ov)done(false)});
+ ov.querySelector('.confirmNo').focus();
+})}
 function toast(msg,gold){const t=document.createElement('div');t.className='toast'+(gold?' gold':'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='.4s';setTimeout(()=>t.remove(),420)},3600)}
 function beep(f,d){const u=me();if(!u||!u.sound)return;try{const C=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());const o=C.createOscillator(),g=C.createGain();o.frequency.value=f||880;o.type='sine';g.gain.setValueAtTime(.12,C.currentTime);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+(d||.18));o.connect(g);g.connect(C.destination);o.start();o.stop(C.currentTime+(d||.18))}catch(e){}}
 function fanfare(){[660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110))}
@@ -475,7 +494,7 @@ window.toggleMaintenance=async()=>{
  const msgEl=document.getElementById('maintMsg');
  const message=(msgEl&&msgEl.value.trim())||'المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨';
  const next=!(appSettings&&appSettings.maintenance);
- if(next&&!confirm('هتقفل المنصة على كل الطلاب وتظهر لهم «المنصة بتتحدث». متأكد؟'))return;
+ if(next&&!await askConfirm('هتقفل المنصة على كل الطلاب وتظهر لهم «المنصة بتتحدث». متأكد؟'))return;
  const btn=document.getElementById('maintToggle');if(btn)btn.disabled=true;
  let data,error;
  try{({data,error}=await sb.from('app_settings').upsert({id:1,maintenance:next,message,updated_at:new Date().toISOString()}).select().single())}
@@ -747,7 +766,7 @@ window.editLesson=async i=>{const l=custom[i];if(!l)return;const t=prompt('عن�
  try{const{error}=await sb.from('custom_lessons').update({title:t.trim()}).eq('id',l.dbId);if(error)throw error}
  catch(e){return toast(actionError('معرفناش نعدل الدرس',e),true)}
  await loadCustom();toast('✅ عنوان الدرس اتعدل');render(view)};
-window.delLesson=async i=>{const l=custom[i];if(!l||!confirm('تحذف الدرس ده؟'))return;
+window.delLesson=async i=>{const l=custom[i];if(!l||!await askConfirm('تحذف الدرس ده؟'))return;
  try{const{error}=await sb.from('custom_lessons').delete().eq('id',l.dbId);if(error)throw error}
  catch(e){return toast(actionError('معرفناش نحذف الدرس',e),true)}
  if(l.storagePath){try{const r=await sb.storage.from('lesson-videos').remove([l.storagePath]);
@@ -800,7 +819,7 @@ async function bindComments(l){
  if(!ok)box.innerHTML='<p class="err">'+esc(actionError('معرفناش نحمّل الأسئلة دلوقتي',commentsLoadError))+' — حدّث الصفحة وحاول تاني.</p>';
  else renderList();
  window.delComment=async id=>{
-  if(!confirm('تحذف السؤال ده؟'))return;
+  if(!await askConfirm('تحذف السؤال ده؟'))return;
   try{const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)throw error}
   catch(e){return toast(actionError('معرفناش نحذف السؤال',e),true)}
   comments=comments.filter(c=>c.id!==id);renderList();toast('✅ السؤال اتحذف');
@@ -886,7 +905,7 @@ function mistakesView(){shell('mistakes');const u=me(),list=u.mistakes||[];
  <h3>${esc(m.q)}</h3><p class="err">إجابتك: ${esc(m.chosen)}</p><p class="ok">✅ الإجابة الصح: ${esc(m.correct)}</p><p style="color:var(--muted)">${esc(m.why)}</p>
  ${m.lessonId?`<button class="btn ghost" onclick="openLesson('${m.lessonId}')">ارجع للدرس</button>`:''}</div>`).join('')
  :`<div class="card">${emptyState('🎉','معندكش أخطاء محفوظة','حل واجب أو امتحان، وأي سؤال تغلط فيه هيظهر هنا عشان تراجعه.')}</div>`}`}
-window.clearMistakes=()=>{if(confirm('تمسح كل أخطائك المحفوظة؟')){me().mistakes=[];save();render('mistakes');toast('اتمسحت الأخطاء')}};
+window.clearMistakes=async()=>{if(await askConfirm('تمسح كل أخطائك المحفوظة؟')){me().mistakes=[];save();render('mistakes');toast('اتمسحت الأخطاء')}};
 window.startMistakes=()=>{const list=(me().mistakes||[]).slice(0,10);if(!list.length)return;
  const qs=list.map(m=>{const opts=m.opts&&m.opts.length===4?m.opts:[m.correct,m.chosen,'—','—'];
   return[m.q,opts,Math.max(0,opts.indexOf(m.correct)),m.why]});
@@ -924,7 +943,7 @@ function notesView(){shell('notes');
  <a class="btn gold" style="text-decoration:none" href="${esc(n.file_url)}" download target="_blank" rel="noopener">⬇️ تنزيل</a>
  ${isOwner()?`<button class="btn ghost" onclick="delNote(${n.id})">🗑️ حذف</button>`:''}</div></div>`).join('')||'<div class="card">لسه مفيش ملخصات في المادة دي.</div>'}</div>`}
 window.delNote=async id=>{
- const n=notes.find(x=>x.id===id);if(!n||!confirm('تحذف الملخص ده؟'))return;
+ const n=notes.find(x=>x.id===id);if(!n||!await askConfirm('تحذف الملخص ده؟'))return;
  try{const{error}=await sb.from('lesson_notes').delete().eq('id',id);if(error)throw error}
  catch(e){return toast(actionError('معرفناش نحذف الملخص',e),true)}
  if(n.storage_path){try{const r=await sb.storage.from('lesson-notes').remove([n.storage_path]);if(r.error)throw r.error}
@@ -1137,11 +1156,11 @@ async function ownerView(){
  };
 }
 window.filterOwnerGov=g=>{document.querySelectorAll('#studentsTable tr[data-gov]').forEach(r=>{r.style.display=(!g||r.dataset.gov===g)?'':'none'})};
-window.delOwnerComment=async id=>{if(!confirm('تحذف السؤال ده؟'))return;
+window.delOwnerComment=async id=>{if(!await askConfirm('تحذف السؤال ده؟'))return;
  try{const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)throw error}
  catch(e){return toast(actionError('معرفناش نحذف السؤال',e),true)}
  toast('✅ السؤال اتحذف');render('owner')};
-window.delAnn=async id=>{if(!confirm('تحذف الإعلان ده؟'))return;
+window.delAnn=async id=>{if(!await askConfirm('تحذف الإعلان ده؟'))return;
  try{const{error}=await sb.from('announcements').delete().eq('id',id);if(error)throw error}
  catch(e){return toast(actionError('معرفناش نحذف الإعلان',e),true)}
  await loadAnnouncements();toast('✅ الإعلان اتحذف');render('owner')};
@@ -1152,9 +1171,9 @@ window.startMock=s=>{const bank=(QUIZZES[s]||[]).slice().sort(()=>Math.random()-
  render('mock')};
 window.mockPick=j=>{if(!mock||mock.done)return;mock.answers[mock.i]=j;beep(760,.07);render('mock')};
 window.mockGo=i=>{if(!mock||mock.done)return;mock.i=Math.max(0,Math.min(mock.qs.length-1,i));render('mock')};
-window.submitMock=(auto)=>{if(!mock||mock.done)return;
+window.submitMock=async(auto)=>{if(!mock||mock.done)return;
  const un=mock.answers.filter(a=>a<0).length;
- if(!auto&&un>0&&!confirm('لسه فيه '+un+' سؤال من غير إجابة. تسلم الامتحان دلوقتي؟'))return;
+ if(!auto&&un>0&&!await askConfirm('لسه فيه '+un+' سؤال من غير إجابة. تسلم الامتحان دلوقتي؟'))return;
  stopMockTimer();mock.done=true;mock.usedSec=Math.round((Date.now()-mock.startedAt)/1000);
  mock.score=mock.qs.reduce((a,q,i)=>a+(mock.answers[i]===q[2]?1:0),0);
  const u=me();u.mock=u.mock||{};u.mock[mock.s]=Math.max(u.mock[mock.s]||0,mock.score);
@@ -1271,7 +1290,7 @@ let loggingOut=false;
 window.logoutPlatform=async()=>{
  if(loggingOut||!profile)return;
  const wasGuest=guest;
- if(!confirm(wasGuest?'تخرج من وضع الضيف؟ تقدمك هيفضل محفوظ على الجهاز ده.':'متأكد إنك عايز تسجل الخروج؟ هنحفظ تقدمك الأول.'))return;
+ if(!await askConfirm(wasGuest?'تخرج من وضع الضيف؟ تقدمك هيفضل محفوظ على الجهاز ده.':'متأكد إنك عايز تسجل الخروج؟ هنحفظ تقدمك الأول.'))return;
  loggingOut=true;
  const btns=document.querySelectorAll('#logoutBtn');btns.forEach(b=>b.disabled=true);
  try{
