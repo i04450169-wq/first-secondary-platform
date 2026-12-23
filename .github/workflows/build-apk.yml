@@ -78,6 +78,8 @@ jobs:
           sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin || true
           sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/lib /usr/local/lib/android/sdk/lib || true
           mkdir -p ~/.bubblewrap && printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "/usr/local/lib/android/sdk" > ~/.bubblewrap/config.json && cat ~/.bubblewrap/config.json
+          bubblewrap update --skipVersionUpgrade || true
+          ls -la
           printf 'n\n' | bubblewrap build --skipPwaValidation
           ls -la *.apk *.aab 2>/dev/null || find . -name "*.apk" -o -name "*.aab"
       - name: Publish release
