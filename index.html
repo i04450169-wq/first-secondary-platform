@@ -233,7 +233,7 @@ main{animation:pageIn .4s var(--ease)}
 .notifDot{width:11px;height:11px;border-radius:50%;background:#e11d48;flex:none;margin-top:6px}
 </style>
 </head>
-<body>
+<body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
 <header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><div class="headside"><span id="saveState" aria-live="polite"></span><button id="saveRetry" type="button" style="display:none" onclick="retrySave()">🔁 حاول تاني</button><span id="who"></span><button id="logoutBtn" type="button" style="display:none" onclick="logoutPlatform()">🚪 تسجيل الخروج</button></div></header>
 <div id="guestBanner">👤 انت ضيف: تقدمك محفوظ على الجهاز ده بس، سجل دخول عشان يتحفظ على حسابك</div>
 <nav id="nav" style="display:none">
@@ -255,7 +255,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v12';
+const APP_VERSION='v13';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
