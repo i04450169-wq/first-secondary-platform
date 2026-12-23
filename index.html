@@ -232,6 +232,13 @@ main{animation:pageIn .4s var(--ease)}
 .notifIcon{font-size:26px;line-height:1.2}
 .notifDot{width:11px;height:11px;border-radius:50%;background:#e11d48;flex:none;margin-top:6px}
 @media(max-width:760px){.logo{font-size:0}.logo .mark{font-size:18px}.logo:after{content:'المنصة';font-size:16px;font-weight:900}#saveState{max-width:34vw}.hscroll{scroll-padding:12px}.hscroll .lesson{min-width:min(78vw,230px);max-width:min(78vw,230px)}}
+
+header{flex-wrap:wrap;height:auto!important;min-height:56px}
+.headside{flex-wrap:wrap!important;gap:6px}
+#saveState{max-width:100%!important}
+@media(max-width:760px){#logoutBtn{font-size:0}#logoutBtn:after{content:'خروج';font-size:13px}#saveRetry{padding:6px 10px}}
+.card{border-radius:20px}
+button{min-height:44px}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -256,7 +263,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v14';
+const APP_VERSION='v15';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
