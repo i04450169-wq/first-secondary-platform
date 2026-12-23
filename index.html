@@ -149,10 +149,15 @@ mark{background:#fde68a;color:#4c1d95;border-radius:4px;padding:0 2px}
 .goalring b{position:relative;font-size:26px}.goalring span{position:relative;color:var(--muted);font-size:12px;font-weight:800}
 #confettiCv{position:fixed;inset:0;pointer-events:none;z-index:200}
 .switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+#saveState{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
+.headside{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#guestBanner{display:none;background:linear-gradient(120deg,#92400e,#f59e0b);color:#fff;font-weight:900;text-align:center;padding:10px 14px}
+@media(max-width:640px){#saveState{font-size:12px;padding:3px 9px}}
 </style>
 </head>
 <body>
-<header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><span id="who"></span></header>
+<header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><div class="headside"><span id="saveState" aria-live="polite"></span><span id="who"></span></div></header>
+<div id="guestBanner">👤 انت ضيف: تقدمك محفوظ على الجهاز ده بس، سجل دخول عشان يتحفظ على حسابك</div>
 <nav id="nav" style="display:none">
 <button data-v="home">🏠 الرئيسية</button><button data-v="lessons">📚 الدروس</button>
 <button data-v="notes">📄 الملخصات</button><button data-v="quiz">📝 الاختبارات</button><button data-v="certs">🏆 الشهادات</button>
@@ -173,7 +178,7 @@ const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
+let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
 const SUBJ_META={'العربي':['📖','s0'],'الإنجليزي':['🔤','s1'],'الرياضيات':['➗','s2'],'العلوم المتكاملة':['🔬','s3'],'التاريخ':['🏺','s4'],'الفلسفة والمنطق':['🧠','s5']};
 let view='home', filter='الكل', query='', current=null, lessonsLimit=24, customLoading=true, customError='', searchTimer=null;
 const me=()=>profile;
@@ -234,17 +239,79 @@ window.sharePlatform=async()=>{
 };
 
 function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light',mistakes:[],recentSearches:[],badges:[],daily:{},fixedMistakes:0,favs:[],notes:{},sound:false,doneAt:{},weeklyTarget:10,mock:{}}}
-function save(){
- if(guest){try{localStorage.setItem('p_guest',JSON.stringify(profile))}catch(e){} return}
- if(!authUser||!profile)return;
+function profileData(p){return{done:p.done||[],streak:p.streak||0,lastDay:p.lastDay||null,color:p.color||'#7c3aed',quiz:p.quiz||{},watch:p.watch||[],hw:p.hw||{},exam:p.exam||{},mode:p.mode||'light',mistakes:p.mistakes||[],recentSearches:p.recentSearches||[],badges:p.badges||[],daily:p.daily||{},fixedMistakes:p.fixedMistakes||0,favs:p.favs||[],notes:p.notes||{},sound:!!p.sound,doneAt:p.doneAt||{},weeklyTarget:p.weeklyTarget||10,mock:p.mock||{}}}
+function localKey(){return guest?'p_guest':(authUser?'p_user_'+authUser.id:null)}
+function writeLocalBackup(){if(!profile)return;const k=localKey();if(!k)return;
+ try{const snap={name:profile.name,email:profile.email,points:profile.points||0,...profileData(profile)};
+  localStorage.setItem(k,JSON.stringify(guest?snap:{savedAt:Date.now(),profile:snap}))}catch(e){}}
+function readLocalBackup(key){try{const raw=JSON.parse(localStorage.getItem(key));if(!raw)return null;
+ if(raw.profile)return{savedAt:raw.savedAt||0,profile:{...blankData(),...raw.profile}};
+ return{savedAt:0,profile:{...blankData(),...raw}}}catch(e){return null}}
+function setSaveState(txt){const el=document.getElementById('saveState');if(el)el.textContent=txt||''}
+function save(immediate){
+ if(!profile)return;
+ writeLocalBackup(); // synchronous local backup first, always
+ if(guest){setSaveState('✅ اتحفظ على الجهاز');return}
+ if(!authUser)return;
+ savePending=true;
+ setSaveState(navigator.onLine===false?'⚠️ مش متصل، هيتحفظ لما النت يرجع':'⏳ بيتحفظ...');
  clearTimeout(saveTimer);
- saveTimer=setTimeout(async()=>{
-  const{error}=await sb.from('profiles').upsert({id:authUser.id,name:profile.name,points:profile.points||0,
-   data:{done:profile.done||[],streak:profile.streak||0,lastDay:profile.lastDay||null,color:profile.color||'#7c3aed',quiz:profile.quiz||{},watch:profile.watch||[],hw:profile.hw||{},exam:profile.exam||{},mode:profile.mode||'light',mistakes:profile.mistakes||[],recentSearches:profile.recentSearches||[],badges:profile.badges||[],daily:profile.daily||{},fixedMistakes:profile.fixedMistakes||0,favs:profile.favs||[],notes:profile.notes||{},sound:!!profile.sound,doneAt:profile.doneAt||{},weeklyTarget:profile.weeklyTarget||10,mock:profile.mock||{}},
-   updated_at:new Date().toISOString()});
-  if(error)console.warn('save profile',error.message);
- },600);
+ saveTimer=setTimeout(()=>flushSave(),immediate?0:250);
 }
+async function flushSave(){
+ if(guest||!authUser||!profile||!savePending)return;
+ if(navigator.onLine===false){setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع');return}
+ if(saveInFlight){saveQueued=true;return}
+ saveInFlight=true;setSaveState('⏳ بيتحفظ...');
+ const row={id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()};
+ let ok=false;
+ for(let attempt=0;attempt<3&&!ok;attempt++){
+  try{const{error}=await sb.from('profiles').upsert(row);if(error)throw error;ok=true}
+  catch(e){console.warn('save profile attempt '+(attempt+1),e&&e.message);
+   if(attempt<2)await new Promise(r=>setTimeout(r,attempt===0?500:1500))}
+ }
+ saveInFlight=false;
+ if(ok){savePending=false;writeLocalBackup();setSaveState('✅ اتحفظ');
+  if(saveQueued){saveQueued=false;savePending=true;flushSave()}}
+ else{savePending=true;setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع')}
+}
+function flushSaveBeacon(){
+ writeLocalBackup();
+ if(guest||!authUser||!profile||!savePending||!authToken)return;
+ try{fetch(SUPABASE_URL+'/rest/v1/profiles?on_conflict=id',{method:'POST',keepalive:true,
+  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+authToken,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},
+  body:JSON.stringify({id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()})}).catch(()=>{})}catch(e){}
+}
+window.addEventListener('online',()=>{if(savePending)flushSave()});
+window.addEventListener('offline',()=>{if(savePending)setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSaveBeacon()});
+window.addEventListener('beforeunload',flushSaveBeacon);
+window.addEventListener('pagehide',flushSaveBeacon);
+function mergeProfiles(base,extra,preferExtraPrefs){
+ if(!extra)return base;
+ const union=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+ const maxObj=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(o[k]||0,b[k]||0);return o};
+ const watchMap={};[...(base.watch||[]),...(extra.watch||[])].forEach(w=>{if(w&&w.id&&(!watchMap[w.id]||(w.at||0)>(watchMap[w.id].at||0)))watchMap[w.id]=w});
+ const mistMap={};[...(base.mistakes||[]),...(extra.mistakes||[])].forEach(m=>{if(m&&m.key&&(!mistMap[m.key]||(m.at||0)>(mistMap[m.key].at||0)))mistMap[m.key]=m});
+ const daily={...(base.daily||{})};for(const k in(extra.daily||{})){if(!daily[k]||(extra.daily[k]&&extra.daily[k].ok))daily[k]=extra.daily[k]}
+ const lastDay=[base.lastDay,extra.lastDay].filter(Boolean).sort().pop()||null;
+ return{...base,
+  name:(preferExtraPrefs&&extra.name&&extra.name!=='ضيف')?extra.name:base.name,
+  points:Math.max(base.points||0,extra.points||0),
+  done:union(base.done,extra.done),favs:preferExtraPrefs?(extra.favs||[]):union(base.favs,extra.favs),badges:union(base.badges,extra.badges),
+  streak:Math.max(base.streak||0,extra.streak||0),lastDay,
+  quiz:maxObj(base.quiz,extra.quiz),hw:maxObj(base.hw,extra.hw),exam:maxObj(base.exam,extra.exam),mock:maxObj(base.mock,extra.mock),
+  doneAt:maxObj(base.doneAt,extra.doneAt),daily,
+  watch:Object.values(watchMap).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,50),
+  mistakes:preferExtraPrefs?(extra.mistakes||[]):Object.values(mistMap).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,100),
+  notes:preferExtraPrefs?{...(extra.notes||{})}:{...(base.notes||{}),...(extra.notes||{})},
+  recentSearches:union(extra.recentSearches,base.recentSearches).slice(0,6),
+  fixedMistakes:Math.max(base.fixedMistakes||0,extra.fixedMistakes||0),
+  color:preferExtraPrefs?(extra.color||base.color):base.color,
+  mode:preferExtraPrefs?(extra.mode||base.mode):base.mode,
+  sound:preferExtraPrefs?!!extra.sound:!!base.sound,
+  weeklyTarget:preferExtraPrefs?(extra.weeklyTarget||base.weeklyTarget||10):(base.weeklyTarget||10)}}
+function hasProgress(p){return!!p&&(((p.points||0)>0)||(p.done||[]).length||(p.favs||[]).length||Object.keys(p.daily||{}).length||Object.keys(p.hw||{}).length||Object.keys(p.exam||{}).length||Object.keys(p.mock||{}).length||Object.keys(p.notes||{}).length||(p.mistakes||[]).length)}
 function touch(u){const t=today();if(u.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.streak=(u.lastDay===y)?(u.streak||0)+1:1;u.lastDay=t;save()}}
 function applyTheme(){const u=me();document.documentElement.style.setProperty('--accent',u?.color||'#7c3aed');document.documentElement.dataset.theme=(u?.mode==='dark')?'dark':'light'}
 function authErr(e){
@@ -286,6 +353,7 @@ async function loadBoard(){
 }
 async function loadProfile(user){
  authUser=user;guest=false;
+ try{const{data:sess}=await sb.auth.getSession();authToken=sess?.session?.access_token||null}catch(e){}
  let{data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(!data){
   const name=user.user_metadata?.name||(user.email||'طالب').split('@')[0];
@@ -294,11 +362,27 @@ async function loadProfile(user){
  }
  const d={...blankData(),...(data.data||{})};
  profile={name:data.name,email:user.email,points:data.points||0,...d};
+ // Merge local backup (unsaved/offline work) so nothing is lost
+ const local=readLocalBackup('p_user_'+user.id);
+ const serverAt=data.updated_at?Date.parse(data.updated_at)||0:0;
+ if(local&&hasProgress(local.profile))profile=mergeProfiles(profile,local.profile,local.savedAt>serverAt);
+ // First login: migrate guest progress into the account
+ let migrated=false;
+ try{
+  if(!localStorage.getItem('p_guest_migrated_'+user.id)){
+   const g=readLocalBackup('p_guest');
+   if(g&&hasProgress(g.profile)){profile=mergeProfiles(profile,g.profile,false);migrated=true}
+   localStorage.setItem('p_guest_migrated_'+user.id,'1');
+  }
+ }catch(e){}
+ profile.email=user.email;
  await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);
  touch(profile);
+ save(true); // push merged state to server immediately
+ if(migrated)setTimeout(()=>toast('✅ نقلنا تقدمك كضيف لحسابك، بقى محفوظ على السيرفر',true),600);
 }
 function auth(mode,msg){
- $('#nav').style.display='none';$('#who').textContent='';
+ $('#nav').style.display='none';$('#who').textContent='';setSaveState('');const gb=document.getElementById('guestBanner');if(gb)gb.style.display='none';
  app.innerHTML=`<div class="authwrap"><div class="authhero"><div class="mark">🎓</div><h2>منصة أولى ثانوي</h2><p>دروس واختبارات وشهادات — كل مذاكرتك في مكان واحد</p></div><div class="card authcard">
  <h2>${mode==='up'?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
  ${mode==='up'?'<label>الاسم<input id="name" autocomplete="name"></label>':''}
@@ -311,9 +395,10 @@ function auth(mode,msg){
  <p style="text-align:center;color:var(--muted);font-size:13px">👑 المالك يدخل بنفس إيميله عشان تظهر له لوحة المالك</p></div></div>`;
  $('#sw').onclick=e=>{e.preventDefault();auth(mode==='up'?'in':'up')};
  $('#guest').onclick=async()=>{
-  guest=true;authUser=null;
-  try{profile=JSON.parse(localStorage.getItem('p_guest'))}catch(e){profile=null}
-  profile={name:'ضيف',email:'ضيف',points:0,...blankData(),...(profile||{})};
+  guest=true;authUser=null;authToken=null;
+  const stored=readLocalBackup('p_guest');
+  profile={name:'ضيف',email:'ضيف',points:0,...blankData(),...(stored?stored.profile:{})};
+  if(!profile.name)profile.name='ضيف';profile.email='ضيف';
   await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);touch(profile);render();
  };
  $('#go').onclick=async()=>{
@@ -338,7 +423,7 @@ function auth(mode,msg){
   }catch(e){go.disabled=false;err.textContent=authErr(e)}
  };
 }
-function shell(v){const _u=me();if(_u){_u.favs=_u.favs||[];_u.notes=_u.notes||{};_u.doneAt=_u.doneAt||{};_u.mock=_u.mock||{};_u.weeklyTarget=_u.weeklyTarget||10}view=v;$('#nav').style.display='flex';$('#who').textContent=(isOwner()?'👑 ':'')+me().name;$('#ownerNav').style.display=isOwner()?'':'none';
+function shell(v){const _u=me();if(_u){_u.favs=_u.favs||[];_u.notes=_u.notes||{};_u.doneAt=_u.doneAt||{};_u.mock=_u.mock||{};_u.weeklyTarget=_u.weeklyTarget||10}view=v;$('#nav').style.display='flex';const gb=document.getElementById('guestBanner');if(gb)gb.style.display=guest?'block':'none';$('#who').textContent=(isOwner()?'👑 ':'')+me().name;$('#ownerNav').style.display=isOwner()?'':'none';
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));applyTheme()}
 function progress(u,sub){const all=lessons().filter(l=>!sub||l.subject===sub);const d=all.filter(l=>u.done.includes(l.id)).length;return{done:d,total:all.length,pct:all.length?Math.round(d/all.length*100):0}}
 
@@ -389,7 +474,7 @@ function home(){shell('home');checkBadges();const u=me(),p=progress(u);
  ${plan.rows.map(r=>`<div class="chartrow"><span>${r.s}</span><div class="chartbar"><i style="width:${r.pct}%"></i></div><span>${r.rem} فاضل</span></div>`).join('')}
  </div>
  <div class="card"><h3>⚡ تحدي اليوم</h3>
- ${doneToday?`<p>${doneToday.ok?'✅ حليته صح النهاردة، جامد 🔥':'حاولت النهاردة، ارجع بكرة لتحدي جديد 💪'}</p><p style="color:var(--muted)">${esc(dq.q[0])}</p>`
+ ${doneToday?`<p>${doneToday.ok?'✅ حليته صح النهاردة، جامد 🔥':'حاولت النهاردة، ارجع بكرة لتحدي جديد 💪'} <span class="badge">اتحفظ ✅</span></p><p style="color:var(--muted)">${esc(dq.q[0])}</p>`
  :`<p><span class="badge">${dq.s}</span></p><p><b>${esc(dq.q[0])}</b></p>
  ${dq.q[1].map((o,j)=>`<button class="opt" onclick="answerDaily(${j})">${esc(o)}</button>`).join('')}
  <div id="dailyFb" aria-live="polite"></div>`}
@@ -484,11 +569,11 @@ function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id==
   </div></div>`;
  bindComments(l);
  const noteEl=$('#myNote');let noteTimer=null;
- const persistNote=()=>{u.notes=u.notes||{};const v=noteEl.value.trim();if(v)u.notes[l.id]=v;else delete u.notes[l.id];save();const m=$('#noteMsg');if(m)m.textContent='✅ اتحفظت '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
- noteEl.oninput=()=>{clearTimeout(noteTimer);noteTimer=setTimeout(persistNote,800)};
+ const persistNote=()=>{u.notes=u.notes||{};const v=noteEl.value.trim();if(v)u.notes[l.id]=v;else delete u.notes[l.id];save(true);const m=$('#noteMsg');if(m)m.textContent='✅ اتحفظت '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
+ noteEl.oninput=()=>{clearTimeout(noteTimer);noteTimer=setTimeout(persistNote,400)};noteEl.onblur=()=>{clearTimeout(noteTimer);persistNote()};
  $('#saveNote').onclick=()=>{persistNote();toast('🗒️ ملاحظتك اتحفظت')};
  $('#delNote').onclick=()=>{noteEl.value='';persistNote();toast('اتمسحت الملاحظة')};
- $('#done').onclick=()=>{if(!u.done.includes(l.id)){u.done.push(l.id);u.doneAt=u.doneAt||{};u.doneAt[l.id]=Date.now();u.points+=10;if(weeklyDone(u)===(u.weeklyTarget||10)){confetti();fanfare();toast('🎯 حققت هدفك الأسبوعي! 🎉',true)}touch(u);save();checkBadges();toast('✅ خلصت الدرس +10 نقاط');render('player')}};
+ $('#done').onclick=()=>{if(!u.done.includes(l.id)){u.done.push(l.id);u.doneAt=u.doneAt||{};u.doneAt[l.id]=Date.now();u.points+=10;if(weeklyDone(u)===(u.weeklyTarget||10)){confetti();fanfare();toast('🎯 حققت هدفك الأسبوعي! 🎉',true)}touch(u);checkBadges();save(true);toast('✅ خلصت الدرس +10 نقاط');render('player')}};
 }
 async function bindComments(l){
  const box=$('#commentsBox');if(!box)return;
@@ -547,8 +632,9 @@ function quizView(){shell('quiz');const u=me();
   });
   if(j===ans){quiz.score++;u.points+=5;beep(980,.14)}else beep(220,.25);if(j===ans){
    if(quiz.mistakes){const before=(u.mistakes||[]).length;u.mistakes=(u.mistakes||[]).filter(m=>m.q!==q);
-    if(u.mistakes.length<before){u.fixedMistakes=(u.fixedMistakes||0)+1;save()}}}
-  else if(!quiz.mistakes){recordMistake(quiz.s,quiz.kind||'quiz',quiz.lessonId||null,[q,opts,ans,why],opts[j]);save()}
+    if(u.mistakes.length<before)u.fixedMistakes=(u.fixedMistakes||0)+1}}
+  else if(!quiz.mistakes)recordMistake(quiz.s,quiz.kind||'quiz',quiz.lessonId||null,[q,opts,ans,why],opts[j]);
+  save(true);
   const fb=$('#fb');
   fb.innerHTML=`<p class="${j===ans?'ok':'err'}" style="font-size:17px;line-height:1.8">${j===ans?'صح ✅ +5 نقاط':'غلط ❌ الإجابة الصح: '+esc(opts[ans])}<br>${esc(why)}</p>
   <button class="btn gold" id="next" style="width:100%;padding:16px;font-size:18px">${quiz.i+1>=qs.length?'🏁 شوف النتيجة':'السؤال التالي ⬅️'}</button>`;
@@ -559,7 +645,7 @@ function quizView(){shell('quiz');const u=me();
       if(quiz.score>=passScore(quiz.kind)&&prev<passScore(quiz.kind))u.points+=quiz.kind==='hw'?10:15;
       u[quiz.kind][quiz.lessonId]=Math.max(prev,quiz.score)}
      else{u.quiz=u.quiz||{};u.quiz[quiz.s]=Math.max(u.quiz[quiz.s]||0,quiz.score)}
-     touch(u);save();checkBadges()}
+     touch(u);checkBadges();save(true)}
    render('quiz')};
   setTimeout(()=>{fb.scrollIntoView({behavior:'smooth',block:'center'});nx.focus({preventScroll:true})},60);
  });
@@ -569,7 +655,7 @@ window.answerDaily=j=>{const u=me(),dq=dailyQuestion(),ok=j===dq.q[2];
  u.daily=u.daily||{};if(u.daily[today()])return;
  u.daily[today()]={ok};if(ok){u.points+=15;toast('⚡ تحدي اليوم صح! +15 نقطة',true)}
  else recordMistake(dq.s,'daily',null,dq.q,dq.q[1][j]);
- touch(u);save();checkBadges();render('home')};
+ touch(u);checkBadges();save(true);render('home')};
 function recordMistake(subject,kind,lessonId,q,chosen){const u=me();u.mistakes=u.mistakes||[];
  const key=subject+'|'+q[0];
  u.mistakes=u.mistakes.filter(m=>m.key!==key);
@@ -839,7 +925,7 @@ window.submitMock=(auto)=>{if(!mock||mock.done)return;
  const u=me();u.mock=u.mock||{};u.mock[mock.s]=Math.max(u.mock[mock.s]||0,mock.score);
  u.points+=mock.score*3;
  mock.qs.forEach((q,i)=>{if(mock.answers[i]!==q[2])recordMistake(mock.s,'mock',null,q,mock.answers[i]>=0?q[1][mock.answers[i]]:'من غير إجابة')});
- touch(u);save();checkBadges();
+ touch(u);checkBadges();save(true);
  if(mock.score>=9){setTimeout(()=>{confetti();fanfare()},300);toast('🧪 نجحت في الامتحان الشامل! +'+(mock.score*3)+' نقطة',true)}
  else toast('اتسلم الامتحان، راجع أخطائك وحاول تاني 💪');
  render('mock')};
@@ -915,12 +1001,12 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  :`<div class="chartrow"><span>${c.s}</span><div class="chartbar"><i style="width:${c.p.pct}%"></i></div><span>🔒 ${c.p.pct}%</span></div>`).join('')}</div>`;
  $('#saveName').onclick=()=>{const v=$('#pname').value.trim();
   if(v.length<2)return $('#perr').textContent='اكتب اسم صحيح (حرفين على الأقل)';
-  u.name=v;save();toast('✅ اتغير اسمك لـ '+v);render('profile')};
+  u.name=v;save(true);toast('✅ اتغير اسمك لـ '+v);render('profile')};
  animateCounters()}
 function render(v){if(!me())return auth('in');view=v||view;if(view!=='mock')stopMockTimer();
  ({home,lessons:lessonsView,notes:notesView,player,quiz:quizView,certs,board,settings,owner:ownerView,mistakes:mistakesView,cards:cardsView,mock:mockView,profile:profileView}[view]||home)()}
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='quiz')quiz=null;render(b.dataset.v)});
-$('#logout').onclick=async()=>{if(!guest)await sb.auth.signOut();authUser=null;profile=null;guest=false;auth('in')};
+$('#logout').onclick=async()=>{writeLocalBackup();if(!guest){await flushSave();await sb.auth.signOut()}authUser=null;profile=null;guest=false;authToken=null;savePending=false;auth('in')};
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==='SIGNED_OUT'){authUser=null;profile=null;guest=false;auth('in')}
 });
