@@ -288,8 +288,16 @@ window.sharePlatform=async()=>{
  catch(e){toast('رابط المنصة: '+url,true)}
 };
 
+let codeCols=null; // null=unknown, true=columns exist, false=missing (pre-SQL)
+function genStudentCode(){const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';const buf=new Uint32Array(5);(window.crypto||{}).getRandomValues?crypto.getRandomValues(buf):buf.forEach((_,i)=>buf[i]=Math.random()*1e9);for(let i=0;i<5;i++)c+=chars[buf[i]%chars.length];return 'IS-'+c}
+function normalizePhone(v){let t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-()]/g,'');
+ if(t.startsWith('+20'))t='0'+t.slice(3);else if(t.startsWith('0020'))t='0'+t.slice(4);else if(t.startsWith('20')&&t.length===12)t='0'+t.slice(2);
+ return /^01[0125]\d{8}$/.test(t)?t:null}
+function normalizeCode(v){let t=String(v||'').trim().toUpperCase().replace(/\s/g,'');if(!t)return'';if(!t.startsWith('IS-'))t='IS-'+t.replace(/^IS/,'');return t}
+async function codeTaken(code){try{const{data,error}=await sb.rpc('email_for_student_code',{code});if(error)return null;return !!data}catch(e){return null}}
+async function freshStudentCode(){for(let i=0;i<8;i++){const c=genStudentCode();const taken=await codeTaken(c);if(taken===false||taken===null)return c}return genStudentCode()}
 function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light',mistakes:[],recentSearches:[],badges:[],daily:{},fixedMistakes:0,favs:[],notes:{},sound:false,doneAt:{},weeklyTarget:10,mock:{}}}
-function profileData(p){return{done:p.done||[],streak:p.streak||0,lastDay:p.lastDay||null,color:p.color||'#7c3aed',quiz:p.quiz||{},watch:p.watch||[],hw:p.hw||{},exam:p.exam||{},mode:p.mode||'light',mistakes:p.mistakes||[],recentSearches:p.recentSearches||[],badges:p.badges||[],daily:p.daily||{},fixedMistakes:p.fixedMistakes||0,favs:p.favs||[],notes:p.notes||{},sound:!!p.sound,doneAt:p.doneAt||{},weeklyTarget:p.weeklyTarget||10,mock:p.mock||{}}}
+function profileData(p){return{done:p.done||[],streak:p.streak||0,lastDay:p.lastDay||null,color:p.color||'#7c3aed',quiz:p.quiz||{},watch:p.watch||[],hw:p.hw||{},exam:p.exam||{},mode:p.mode||'light',mistakes:p.mistakes||[],recentSearches:p.recentSearches||[],badges:p.badges||[],daily:p.daily||{},fixedMistakes:p.fixedMistakes||0,favs:p.favs||[],notes:p.notes||{},sound:!!p.sound,doneAt:p.doneAt||{},weeklyTarget:p.weeklyTarget||10,mock:p.mock||{},studentCode:p.studentCode||null,parentPhone:p.parentPhone||null}}
 function localKey(){return guest?'p_guest':(authUser?'p_user_'+authUser.id:null)}
 function writeLocalBackup(){if(!profile)return;const k=localKey();if(!k)return;
  try{const snap={name:profile.name,email:profile.email,points:profile.points||0,...profileData(profile)};
@@ -314,9 +322,13 @@ async function flushSave(){
  if(saveInFlight){saveQueued=true;return}
  saveInFlight=true;setSaveState('⏳ بيتحفظ...');
  const row={id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()};
+ if(codeCols!==false){row.student_code=profile.studentCode||null;row.parent_phone=profile.parentPhone||null}
  let ok=false;
  for(let attempt=0;attempt<3&&!ok;attempt++){
-  try{const{error}=await sb.from('profiles').upsert(row);if(error)throw error;ok=true}
+  try{let{error}=await sb.from('profiles').upsert(row);
+   if(error&&/student_code|parent_phone|column/i.test(error.message||'')){codeCols=false;delete row.student_code;delete row.parent_phone;({error}=await sb.from('profiles').upsert(row))}
+   else if(!error)codeCols=true;
+   if(error)throw error;ok=true}
   catch(e){console.warn('save profile attempt '+(attempt+1),e&&e.message);
    if(attempt<2)await new Promise(r=>setTimeout(r,attempt===0?500:1500))}
  }
@@ -330,7 +342,7 @@ function flushSaveBeacon(){
  if(guest||!authUser||!profile||!savePending||!authToken)return;
  try{fetch(SUPABASE_URL+'/rest/v1/profiles?on_conflict=id',{method:'POST',keepalive:true,
   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+authToken,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},
-  body:JSON.stringify({id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()})}).catch(()=>{})}catch(e){}
+  body:JSON.stringify(Object.assign({id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()},codeCols!==false?{student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null}:{}))}).catch(()=>{})}catch(e){}
 }
 window.addEventListener('online',()=>{if(savePending)flushSave()});
 window.addEventListener('offline',()=>{if(savePending)setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع')});
@@ -360,7 +372,7 @@ function mergeProfiles(base,extra,preferExtraPrefs){
   color:preferExtraPrefs?(extra.color||base.color):base.color,
   mode:preferExtraPrefs?(extra.mode||base.mode):base.mode,
   sound:preferExtraPrefs?!!extra.sound:!!base.sound,
-  weeklyTarget:preferExtraPrefs?(extra.weeklyTarget||base.weeklyTarget||10):(base.weeklyTarget||10)}}
+  weeklyTarget:preferExtraPrefs?(extra.weeklyTarget||base.weeklyTarget||10):(base.weeklyTarget||10),studentCode:base.studentCode||extra.studentCode||null,parentPhone:(preferExtraPrefs&&extra.parentPhone)?extra.parentPhone:(base.parentPhone||extra.parentPhone||null)}}
 function hasProgress(p){return!!p&&(((p.points||0)>0)||(p.done||[]).length||(p.favs||[]).length||Object.keys(p.daily||{}).length||Object.keys(p.hw||{}).length||Object.keys(p.exam||{}).length||Object.keys(p.mock||{}).length||Object.keys(p.notes||{}).length||(p.mistakes||[]).length)}
 function touch(u){const t=today();if(u.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.streak=(u.lastDay===y)?(u.streak||0)+1:1;u.lastDay=t;save()}}
 function applyTheme(){const u=me();document.documentElement.style.setProperty('--accent',u?.color||'#7c3aed');document.documentElement.dataset.theme=(u?.mode==='dark')?'dark':'light'}
@@ -412,6 +424,10 @@ async function loadProfile(user){
  }
  const d={...blankData(),...(data.data||{})};
  profile={name:data.name,email:user.email,points:data.points||0,...d};
+ if('student_code' in data||'parent_phone' in data)codeCols=true;
+ profile.studentCode=data.student_code||d.studentCode||user.user_metadata?.student_code||null;
+ profile.parentPhone=data.parent_phone||d.parentPhone||user.user_metadata?.parent_phone||null;
+ if(!profile.studentCode)profile.studentCode=await freshStudentCode();
  // Merge local backup (unsaved/offline work) so nothing is lost
  const local=readLocalBackup('p_user_'+user.id);
  const serverAt=data.updated_at?Date.parse(data.updated_at)||0:0;
@@ -425,6 +441,8 @@ async function loadProfile(user){
    localStorage.setItem('p_guest_migrated_'+user.id,'1');
   }
  }catch(e){}
+ if(!profile.studentCode)profile.studentCode=data.student_code||d.studentCode||user.user_metadata?.student_code||await freshStudentCode();
+ if(!profile.parentPhone)profile.parentPhone=data.parent_phone||d.parentPhone||user.user_metadata?.parent_phone||null;
  profile.email=user.email;
  await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);
  touch(profile);
@@ -436,7 +454,8 @@ function auth(mode,msg){
  app.innerHTML=`<div class="authwrap"><div class="authhero"><div class="mark">🎓</div><h2>منصة أولى ثانوي</h2><p>دروس واختبارات وشهادات — كل مذاكرتك في مكان واحد</p></div><div class="card authcard">
  <h2>${mode==='up'?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
  ${mode==='up'?'<label>الاسم<input id="name" autocomplete="name"></label>':''}
- <label>الإيميل<input id="email" type="email" autocomplete="email"></label>
+ <label>${mode==='up'?'الإيميل':'الإيميل أو كود الطالب'}<input id="email" type="${mode==='up'?'email':'text'}" autocomplete="username" placeholder="${mode==='up'?'example@mail.com':'الإيميل أو IS-XXXXX'}"></label>
+ ${mode==='up'?'<label>رقم هاتف ولي الأمر 📱<input id="parentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>':''}
  <label>كلمة السر<input id="pass" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}"></label>
  <div class="err" id="err">${esc(msg||'')}</div>
  <button class="btn" id="go" style="width:100%">${mode==='up'?'إنشاء الحساب':'دخول'}</button>
@@ -452,20 +471,35 @@ function auth(mode,msg){
   await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);touch(profile);render();
  };
  $('#go').onclick=async()=>{
-  const email=$('#email').value.trim().toLowerCase(),pass=$('#pass').value,err=$('#err'),go=$('#go');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent='اكتب إيميل صحيح';
+  const ident=$('#email').value.trim(),pass=$('#pass').value,err=$('#err'),go=$('#go');
+  let email=ident.toLowerCase();
+  if(mode==='up'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent='اكتب إيميل صحيح';
+  if(mode!=='up'&&!ident)return err.textContent='اكتب الإيميل أو كود الطالب';
   if(pass.length<6)return err.textContent='كلمة السر لازم 6 حروف على الأقل';
   go.disabled=true;err.textContent='ثواني...';
   try{
    if(mode==='up'){
     const name=$('#name').value.trim();if(!name){go.disabled=false;return err.textContent='اكتب اسمك'}
-    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
+    const parentPhone=normalizePhone($('#parentPhone').value);
+    if(!parentPhone){go.disabled=false;return err.textContent='اكتب رقم هاتف ولي الأمر صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)'}
+    const studentCode=await freshStudentCode();
+    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,parent_phone:parentPhone,student_code:studentCode}}});
     if(error)throw error;
     if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)
       return auth('in','الإيميل ده مسجل قبل كده، سجل دخول');
-    if(!data.session)return auth('in','عملنا حسابك ✅ أكد إيميلك من رسالة التأكيد وبعدين سجل دخول');
-    await loadProfile(data.user);render();
+    if(!data.session)return auth('in','عملنا حسابك ✅ كود الطالب بتاعك: '+studentCode+' — احتفظ بيه، وأكد إيميلك من رسالة التأكيد وبعدين سجل دخول');
+    await loadProfile(data.user);
+    if(!profile.studentCode)profile.studentCode=studentCode;
+    if(!profile.parentPhone)profile.parentPhone=parentPhone;
+    save(true);showStudentCode(profile.studentCode);
    }else{
+    if(!ident.includes('@')){
+     const code=normalizeCode(ident);
+     const{data:em,error:rpcErr}=await sb.rpc('email_for_student_code',{code});
+     if(rpcErr){go.disabled=false;return err.textContent='الدخول بالكود لسه مش متفعل على السيرفر، ادخل بالإيميل دلوقتي'}
+     if(!em){go.disabled=false;return err.textContent='الكود ده مش موجود، اتأكد منه أو ادخل بالإيميل'}
+     email=String(em).toLowerCase();
+    }
     const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
     if(error)throw error;
     await loadProfile(data.user);render();
@@ -473,6 +507,19 @@ function auth(mode,msg){
   }catch(e){go.disabled=false;err.textContent=authErr(e)}
  };
 }
+function showStudentCode(code){
+ $('#nav').style.display='none';$('#who').textContent='';
+ app.innerHTML=`<div class="authwrap"><div class="card authcard" style="text-align:center">
+ <div style="font-size:52px">🎉</div><h2>أهلاً بيك في المنصة!</h2>
+ <p>ده كود الطالب بتاعك:</p>
+ <div style="font-size:42px;font-weight:900;letter-spacing:3px;color:var(--purple,#7c3aed);background:rgba(168,85,247,.12);border:2px dashed var(--purple,#7c3aed);border-radius:16px;padding:16px;margin:12px 0" dir="ltr">${esc(code||'')}</div>
+ <p style="font-weight:700">📸 احتفظ بالكود ده، هتدخل بيه بعد كده بدل الإيميل</p>
+ <button class="btn ghost" id="copyCode" style="width:100%;margin-bottom:10px">📋 انسخ الكود</button>
+ <button class="btn gold" id="codeGo" style="width:100%">يلا نبدأ المذاكرة 🚀</button></div></div>`;
+ $('#copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('✅ اتنسخ الكود')}catch(e){toast('الكود: '+code,true)}};
+ $('#codeGo').onclick=()=>render('home');
+}
+window.copyStudentCode=async()=>{const c=me()&&me().studentCode;if(!c)return;try{await navigator.clipboard.writeText(c);toast('✅ اتنسخ الكود')}catch(e){toast('الكود: '+c,true)}};
 function shell(v){const _u=me();if(_u){_u.favs=_u.favs||[];_u.notes=_u.notes||{};_u.doneAt=_u.doneAt||{};_u.mock=_u.mock||{};_u.weeklyTarget=_u.weeklyTarget||10}view=v;$('#nav').style.display='flex';const gb=document.getElementById('guestBanner');if(gb)gb.style.display=guest?'block':'none';$('#who').textContent=(isOwner()?'👑 ':'')+me().name;$('#ownerNav').style.display=isOwner()?'':'none';
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));applyTheme()}
 function progress(u,sub){const all=lessons().filter(l=>!sub||l.subject===sub);const d=all.filter(l=>u.done.includes(l.id)).length;return{done:d,total:all.length,pct:all.length?Math.round(d/all.length*100):0}}
@@ -886,10 +933,12 @@ async function ownerView(){
  if(!isOwner())return render('home');
  shell('owner');
  app.innerHTML='<div class="card"><h2>👑 لوحة المالك</h2>'+skeleton(5)+'</div>';
- const[{data:allStudents},{data:recentComments},{count:commentsCount}]=await Promise.all([
-  sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200),
+ let studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone').order('points',{ascending:false}).limit(200);
+ if(studentsRes.error)studentsRes=await sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200);
+ const[{data:recentComments},{count:commentsCount}]=await Promise.all([
   sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
   sb.from('lesson_comments').select('id',{count:'exact',head:true})]);
+ const allStudents=studentsRes.data;
  const students=(allStudents||[]).length;
  const top=(allStudents||[]).slice(0,5);
  await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
@@ -912,7 +961,7 @@ async function ownerView(){
   <div class="card"><h3>📚 الدروس حسب المادة</h3>${SUBJECTS.map(s=>{const n=lessons().filter(l=>l.subject===s).length;return `<div class="chartrow"><span>${s}</span><div class="chartbar"><i style="width:${Math.round(n/maxL*100)}%"></i></div><span>${n} درس</span></div>`}).join('')}
   <p>📝 واجبات ناجحة عند كل الطلاب: <b>${hwPass}</b> — 🧪 امتحانات ناجحة: <b>${exPass}</b></p></div></div>`})()}
 <div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
- ${(allStudents||[]).length?`<table><tr><th>الاسم</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`).join('')}</table>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
+ ${(allStudents||[]).length?`<div style="overflow-x:auto"><table><tr><th>الاسم</th><th>كود الطالب</th><th>رقم ولي الأمر</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>{const code=t.student_code||t.data?.studentCode||'—';const ph=t.parent_phone||t.data?.parentPhone||'';return `<tr><td><b>${esc(t.name)}</b></td><td dir="ltr"><b>${esc(code)}</b></td><td>${ph?`<a href="tel:${esc(ph)}" dir="ltr">📱 ${esc(ph)}</a>`:'—'}</td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`}).join('')}</table></div>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
  <div class="card"><h3>💬 أحدث أسئلة الطلاب</h3>
  ${(recentComments||[]).map(c=>{const l=lessons().find(x=>x.id===c.lesson_key);return `<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}${l?' — على درس: '+esc(l.title):''}</div><p style="margin:6px 0">${esc(c.body)}</p><button class="btn ghost" onclick="delOwnerComment(${c.id})">🗑️ حذف</button></div>`}).join('')||'<p>لسه مفيش أسئلة من الطلاب</p>'}</div>
  <div class="card"><h3>📄 رفع ملخص PDF</h3>
@@ -1041,6 +1090,13 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  🏅 أوسمة مفتوحة: <b>${achievements(u).filter(a=>a[4]).length}/${achievements(u).length}</b></p>
  <h4>🧪 أفضل نتائج الامتحان الشامل</h4>
  ${SUBJECTS.map(s=>`<div class="chartrow"><span>${s}</span><div class="chartbar"><i style="width:${Math.round((u.mock?.[s]||0)/15*100)}%"></i></div><span>${u.mock?.[s]!=null?u.mock[s]+'/15':'—'}</span></div>`).join('')}</div></div>
+ ${guest?'':`<div class="card" style="text-align:center"><h3>🎫 كود الطالب بتاعي</h3>
+ <div style="font-size:34px;font-weight:900;letter-spacing:3px;color:var(--purple,#7c3aed)" dir="ltr">${esc(u.studentCode||'—')}</div>
+ <p style="color:var(--muted)">ادخل بالكود ده بدل الإيميل، واحتفظ بيه 📸</p>
+ <button class="btn ghost" onclick="copyStudentCode()">📋 انسخ الكود</button>
+ <label style="text-align:right">📱 رقم هاتف ولي الأمر<input id="parentPhoneEdit" type="tel" inputmode="tel" dir="ltr" value="${esc(u.parentPhone||'')}" placeholder="01xxxxxxxxx"></label>
+ ${u.parentPhone?'':'<p style="color:var(--muted)">لسه مضفتش رقم ولي الأمر، ضيفه عشان يبقى حسابك كامل 👨‍👩‍👦</p>'}
+ <div class="err" id="pperr"></div><button class="btn" id="saveParentPhone">💾 حفظ رقم ولي الأمر</button></div>`}
  <div class="card"><h3>✏️ تعديل الاسم</h3>
  <label>اسمك اللي بيظهر في المنصة والترتيب<input id="pname" maxlength="40" value="${esc(u.name)}"></label>
  <div class="err" id="perr"></div><button class="btn" id="saveName">💾 حفظ الاسم</button>
@@ -1049,6 +1105,9 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  <div class="card"><h3>🏆 شهاداتي (${certList.filter(c=>c.full).length}/${SUBJECTS.length})</h3>
  ${certList.map(c=>c.full?`<p>🏆 <b>${c.s}</b> — شهادة مفتوحة <button class="btn gold" onclick="downloadCert('${c.s}')">⬇️ نزّلها PNG</button></p>`
  :`<div class="chartrow"><span>${c.s}</span><div class="chartbar"><i style="width:${c.p.pct}%"></i></div><span>🔒 ${c.p.pct}%</span></div>`).join('')}</div>`;
+ const spp=$('#saveParentPhone');if(spp)spp.onclick=()=>{const v=normalizePhone($('#parentPhoneEdit').value);
+  if(!v)return $('#pperr').textContent='اكتب رقم صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)';
+  u.parentPhone=v;save(true);toast('✅ اتحفظ رقم ولي الأمر');render('profile')};
  $('#saveName').onclick=()=>{const v=$('#pname').value.trim();
   if(v.length<2)return $('#perr').textContent='اكتب اسم صحيح (حرفين على الأقل)';
   u.name=v;save(true);toast('✅ اتغير اسمك لـ '+v);render('profile')};
