@@ -24,8 +24,8 @@ jobs:
           {
             "packageId": "app.firstsecondary.platform",
             "host": "i04450169-wq.github.io",
-            "name": "منصة أولى ثانوي",
-            "launcherName": "المنصة",
+            "name": "منصة الصف الأول الثانوي",
+            "launcherName": "منصة الصف الأول الثانوي",
             "display": "standalone",
             "themeColor": "#4c1d95",
             "navigationColor": "#4c1d95",
@@ -86,7 +86,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-v1
-          name: منصة أولى ثانوي - تطبيق أندرويد
+          name: منصة الصف الأول الثانوي - تطبيق أندرويد
           files: |
             apk-build/app-release-signed.apk
             apk-build/app-release-bundle.aab
