@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة أولى ثانوي</title>
 <meta name="description" content="منصة تعليمية للصف الأول الثانوي: دروس واختبارات وشهادات">
+<meta name="theme-color" content="#4c1d95">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="منصة أولى ثانوي">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d28d9'/><text x='50' y='68' font-size='52' text-anchor='middle'>🎓</text></svg>">
 <style>
 :root{--accent:#7c3aed;--purple:#7c3aed;--purple2:#a855f7;--deep:#2e1065;--deep2:#4c1d95;--gold:#f59e0b;--gold2:#fbbf24;--bg:#f3efff;--card:#fff;--text:#241243;--muted:#6d5b8f;--border:#e3d7fb;--radius:20px;--shadow:0 10px 30px rgba(76,29,149,.14)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Segoe UI',system-ui,Tahoma,sans-serif;background:radial-gradient(900px 420px at 85% -80px,rgba(168,85,247,.32),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(245,158,11,.18),transparent 55%),radial-gradient(600px 500px at 50% 110%,rgba(124,58,237,.14),transparent 60%),var(--bg);color:var(--text);line-height:1.65}
@@ -62,6 +67,17 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 .ownerhead{background:linear-gradient(125deg,#2e1065,#6d28d9 55%,#a855f7);color:#fff;border:0}
 .ownerhead p{color:#e9d5ff}
 h2,h3{color:inherit}a{color:#7c3aed}
+:root[data-theme=dark]{--bg:#150826;--card:#22103f;--text:#f3efff;--muted:#c4b0e8;--border:#3d2470;--shadow:0 10px 30px rgba(0,0,0,.45)}
+:root[data-theme=dark] body{background:radial-gradient(900px 420px at 85% -80px,rgba(168,85,247,.28),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(245,158,11,.12),transparent 55%),var(--bg)}
+:root[data-theme=dark] nav{background:rgba(34,16,63,.94)}
+:root[data-theme=dark] nav button,:root[data-theme=dark] .btn.ghost,:root[data-theme=dark] .opt{background:#2c1550;color:var(--text)}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:#1d0b38;color:var(--text)}
+:root[data-theme=dark] .badge{background:#341a63;color:#e9d5ff;border-color:#5b21b6}
+:root[data-theme=dark] .ann{background:linear-gradient(120deg,#2c1550,#22103f)}
+:root[data-theme=dark] .bar,:root[data-theme=dark] .uprog{background:#341a63}
+.comment{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(124,58,237,.05)}
+.comment .meta{color:var(--muted);font-size:12.5px;font-weight:700}
+.noteic{font-size:44px;text-align:center;padding:18px;border-radius:14px;background:linear-gradient(135deg,#4c1d95,#9333ea 60%,#db2777);color:#fff}
 @media(max-width:640px){nav{top:66px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:10px}nav button{white-space:nowrap;padding:8px 13px;font-size:14px}main{padding:14px 10px 80px}.card{padding:16px;border-radius:18px}.logo{font-size:17px}}
 </style>
 </head>
@@ -69,7 +85,7 @@ h2,h3{color:inherit}a{color:#7c3aed}
 <header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><span id="who"></span></header>
 <nav id="nav" style="display:none">
 <button data-v="home">🏠 الرئيسية</button><button data-v="lessons">📚 الدروس</button>
-<button data-v="quiz">📝 الاختبارات</button><button data-v="certs">🏆 الشهادات</button>
+<button data-v="notes">📄 الملخصات</button><button data-v="quiz">📝 الاختبارات</button><button data-v="certs">🏆 الشهادات</button>
 <button data-v="board">🥇 الترتيب</button><button data-v="settings">⚙️ الإعدادات</button><button data-v="owner" id="ownerNav" style="display:none">👑 لوحة المالك</button>
 <button id="logout">خروج</button>
 </nav>
@@ -95,7 +111,7 @@ const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, announcements=[], ownerStats=null;
+let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
 const SUBJ_META={'العربي':['📖','s0'],'الإنجليزي':['🔤','s1'],'الرياضيات':['➗','s2'],'العلوم المتكاملة':['🔬','s3'],'التاريخ':['🏺','s4'],'الفلسفة والمنطق':['🧠','s5']};
 let view='home', filter='الكل', query='', current=null;
 const me=()=>profile;
@@ -103,20 +119,20 @@ const isOwner=()=>authUser && (authUser.email||'').toLowerCase()===OWNER_EMAIL;
 const lessons=()=>SEED.concat(custom);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function today(){return new Date().toISOString().slice(0,10)}
-function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{}}}
+function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light'}}
 function save(){
  if(guest){try{localStorage.setItem('p_guest',JSON.stringify(profile))}catch(e){} return}
  if(!authUser||!profile)return;
  clearTimeout(saveTimer);
  saveTimer=setTimeout(async()=>{
   const{error}=await sb.from('profiles').upsert({id:authUser.id,name:profile.name,points:profile.points||0,
-   data:{done:profile.done||[],streak:profile.streak||0,lastDay:profile.lastDay||null,color:profile.color||'#7c3aed',quiz:profile.quiz||{},watch:profile.watch||[],hw:profile.hw||{},exam:profile.exam||{}},
+   data:{done:profile.done||[],streak:profile.streak||0,lastDay:profile.lastDay||null,color:profile.color||'#7c3aed',quiz:profile.quiz||{},watch:profile.watch||[],hw:profile.hw||{},exam:profile.exam||{},mode:profile.mode||'light'},
    updated_at:new Date().toISOString()});
   if(error)console.warn('save profile',error.message);
  },600);
 }
 function touch(u){const t=today();if(u.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.streak=(u.lastDay===y)?(u.streak||0)+1:1;u.lastDay=t;save()}}
-function applyTheme(){const u=me();document.documentElement.style.setProperty('--accent',u?.color||'#7c3aed')}
+function applyTheme(){const u=me();document.documentElement.style.setProperty('--accent',u?.color||'#7c3aed');document.documentElement.dataset.theme=(u?.mode==='dark')?'dark':'light'}
 function authErr(e){
  const m=(e?.message||'').toLowerCase();
  if(m.includes('already registered')||m.includes('already exists'))return 'الإيميل ده مسجل قبل كده، سجل دخول';
@@ -134,6 +150,16 @@ async function loadAnnouncements(){
  const{data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(20);
  announcements=(!error&&data)?data:[];
 }
+async function loadNotes(){
+ const{data,error}=await sb.from('lesson_notes').select('*').order('created_at',{ascending:false});
+ notes=(!error&&data)?data:[];
+}
+async function loadComments(lessonKey){
+ const{data,error}=await sb.from('lesson_comments').select('*').eq('lesson_key',lessonKey).order('created_at',{ascending:true}).limit(200);
+ comments=(!error&&data)?data:[];
+ return !error;
+}
+function fmtDate(d){try{return new Date(d).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
 async function loadBoard(){
  if(guest){boardRows=[{name:profile.name,points:profile.points,done:(profile.done||[]).length,me:true}];return}
  const{data,error}=await sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(50);
@@ -149,7 +175,7 @@ async function loadProfile(user){
  }
  const d={...blankData(),...(data.data||{})};
  profile={name:data.name,email:user.email,points:data.points||0,...d};
- await Promise.all([loadCustom(),loadBoard(),loadAnnouncements()]);
+ await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);
  touch(profile);
 }
 function auth(mode,msg){
@@ -169,7 +195,7 @@ function auth(mode,msg){
   guest=true;authUser=null;
   try{profile=JSON.parse(localStorage.getItem('p_guest'))}catch(e){profile=null}
   if(!profile)profile={name:'ضيف',email:'ضيف',points:0,...blankData()};
-  await Promise.all([loadCustom(),loadBoard(),loadAnnouncements()]);touch(profile);render();
+  await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);touch(profile);render();
  };
  $('#go').onclick=async()=>{
   const email=$('#email').value.trim().toLowerCase(),pass=$('#pass').value,err=$('#err'),go=$('#go');
@@ -270,8 +296,41 @@ function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id==
   <div class="grid" style="margin-top:16px">
   <div class="card" style="margin:0"><h3>📝 واجب المحاضرة</h3><p>3 أسئلة — النجاح من 2 — اختياري وبيزود نقطك</p><p>${u.hw?.[l.id]!=null?`أفضل نتيجة: <b>${u.hw[l.id]} / 3</b> ${testPassed(u,l.id,'hw')?'✅ ناجح':''}`:'لسه محلتوش'}</p><button class="btn" onclick="startLessonTest('${l.id}','hw')">${u.hw?.[l.id]!=null?'حل الواجب تاني':'ابدأ الواجب'}</button></div>
   <div class="card" style="margin:0"><h3>🧪 امتحان المحاضرة</h3><p>5 أسئلة — النجاح من 3 — اختياري وبيزود نقطك</p><p>${u.exam?.[l.id]!=null?`أفضل نتيجة: <b>${u.exam[l.id]} / 5</b> ${testPassed(u,l.id,'exam')?'✅ ناجح':''}`:'لسه محلتوش'}</p><button class="btn gold" onclick="startLessonTest('${l.id}','exam')">${u.exam?.[l.id]!=null?'حل الامتحان تاني':'ابدأ الامتحان'}</button></div>
+  </div>
+  <div class="card" style="margin:16px 0 0"><h3>💬 أسئلة الطلاب على الدرس</h3>
+  <div id="commentsBox"><p style="color:var(--muted)">⏳ بنحمّل الأسئلة...</p></div>
+  ${guest?'<p style="color:var(--muted)">سجل حساب عشان تقدر تسأل سؤالك هنا.</p>':`<label>اسأل سؤالك<textarea id="cbody" rows="2" maxlength="1000" placeholder="اكتب سؤالك عن الدرس ده..."></textarea></label>
+  <div class="err" id="cerr"></div><button class="btn" id="postComment">نشر السؤال</button>`}
   </div></div>`;
+ bindComments(l);
  $('#done').onclick=()=>{if(!u.done.includes(l.id)){u.done.push(l.id);u.points+=10;touch(u);save();render('player')}};
+}
+async function bindComments(l){
+ const box=$('#commentsBox');if(!box)return;
+ const ok=await loadComments(l.id);
+ if(!document.body.contains(box))return;
+ const renderList=()=>{
+  box.innerHTML=comments.length?comments.map(c=>`<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}</div><p style="margin:6px 0">${esc(c.body)}</p>${(isOwner()||(authUser&&c.user_id===authUser.id))?`<button class="btn ghost" onclick="delComment(${c.id})">🗑️ حذف</button>`:''}</div>`).join('')
+   :'<p style="color:var(--muted)">لسه مفيش أسئلة على الدرس ده. كن أول واحد يسأل 👇</p>';
+ };
+ if(!ok)box.innerHTML='<p class="err">معرفناش نحمّل الأسئلة دلوقتي، حدّث الصفحة وحاول تاني.</p>';
+ else renderList();
+ window.delComment=async id=>{
+  if(!confirm('تحذف السؤال ده؟'))return;
+  const{error}=await sb.from('lesson_comments').delete().eq('id',id);
+  if(error)return alert('معرفناش نحذف السؤال: '+error.message);
+  comments=comments.filter(c=>c.id!==id);renderList();
+ };
+ const btn=$('#postComment');
+ if(btn)btn.onclick=async()=>{
+  const body=$('#cbody').value.trim(),err=$('#cerr');
+  if(!body)return err.textContent='اكتب سؤالك الأول';
+  btn.disabled=true;err.textContent='';
+  const{data,error}=await sb.from('lesson_comments').insert({lesson_key:l.id,user_id:authUser.id,name:me().name,body}).select().single();
+  btn.disabled=false;
+  if(error)return err.textContent='معرفناش ننشر السؤال: '+error.message;
+  comments.push(data);$('#cbody').value='';renderList();
+ };
 }
 let quiz=null;
 window.startQuiz=s=>{quiz={s,i:0,score:0,answered:false,qs:QUIZZES[s].slice(0,8)};render('quiz')};
@@ -304,10 +363,45 @@ function quizView(){shell('quiz');const u=me();
    render('quiz')};
  });
 }
+function notesView(){shell('notes');
+ const list=notes.filter(n=>noteFilter==='الكل'||n.subject===noteFilter);
+ app.innerHTML=`<div class="card"><h2>📄 الملخصات (${list.length})</h2><p>ملخصات PDF جاهزة للتنزيل والمذاكرة.</p>
+ <div class="row">${['الكل',...SUBJECTS].map(s=>`<button class="btn ${noteFilter===s?'':'ghost'}" onclick="noteFilter='${s}';render('notes')">${s}</button>`).join('')}</div></div>
+ <div class="grid">${list.map(n=>`<div class="card lesson" style="cursor:default"><div class="noteic">📄</div>
+ <p><span class="badge">${esc(n.subject)}</span> <span class="badge">PDF</span></p><b>${esc(n.title)}</b>
+ <p style="color:var(--muted);font-size:13px">${fmtDate(n.created_at)}</p>
+ <div class="row"><a class="btn" style="text-decoration:none" href="${esc(n.file_url)}" target="_blank" rel="noopener">👁️ فتح الملخص</a>
+ <a class="btn gold" style="text-decoration:none" href="${esc(n.file_url)}" download target="_blank" rel="noopener">⬇️ تنزيل</a>
+ ${isOwner()?`<button class="btn ghost" onclick="delNote(${n.id})">🗑️ حذف</button>`:''}</div></div>`).join('')||'<div class="card">لسه مفيش ملخصات في المادة دي.</div>'}</div>`}
+window.delNote=async id=>{
+ const n=notes.find(x=>x.id===id);if(!n||!confirm('تحذف الملخص ده؟'))return;
+ const{error}=await sb.from('lesson_notes').delete().eq('id',id);
+ if(error)return alert('معرفناش نحذف الملخص: '+error.message);
+ if(n.storage_path)await sb.storage.from('lesson-notes').remove([n.storage_path]);
+ await loadNotes();render(view);
+};
+window.downloadCert=subject=>{
+ const u=me(),cv=document.createElement('canvas');cv.width=1600;cv.height=1131;
+ const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,1600,1131);g.addColorStop(0,'#2e1065');g.addColorStop(.55,'#6d28d9');g.addColorStop(1,'#a855f7');
+ x.fillStyle=g;x.fillRect(0,0,1600,1131);
+ x.strokeStyle='#f59e0b';x.lineWidth=10;x.strokeRect(48,48,1504,1035);
+ x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=3;x.strokeRect(78,78,1444,975);
+ x.textAlign='center';x.fillStyle='#fbbf24';x.font='900 92px Tahoma, Arial';x.fillText('🏆 شهادة إتمام',800,230);
+ x.fillStyle='#ede9fe';x.font='700 44px Tahoma, Arial';x.fillText('تشهد منصة أولى ثانوي بأن',800,350);
+ x.fillStyle='#ffffff';x.font='900 96px Tahoma, Arial';x.fillText(u.name,800,510);
+ x.fillStyle='#ede9fe';x.font='700 48px Tahoma, Arial';
+ x.fillText('أتم جميع دروس وواجبات وامتحانات مادة',800,640);
+ x.fillStyle='#fbbf24';x.font='900 76px Tahoma, Arial';x.fillText(subject,800,750);
+ x.fillStyle='#ede9fe';x.font='700 40px Tahoma, Arial';
+ x.fillText(new Date().toLocaleDateString('ar-EG'),800,890);
+ x.font='800 36px Tahoma, Arial';x.fillText('🎓 منصة أولى ثانوي',800,985);
+ const a=document.createElement('a');a.download='شهادة-'+subject+'.png';a.href=cv.toDataURL('image/png');a.click();
+};
 function certs(){shell('certs');const u=me();
  app.innerHTML=`<div class="card"><h2>🏆 الشهادات</h2><p>الشهادة بتفتح لما تخلص كل دروس المادة وواجباتها وامتحاناتها.</p></div>`+
   SUBJECTS.map(s=>{const p=progress(u,s);const ls=lessons().filter(l=>l.subject===s);const full=ls.length&&ls.every(l=>u.done.includes(l.id)&&testPassed(u,l.id,'hw')&&testPassed(u,l.id,'exam'));return full
-  ?`<div class="card cert"><h2>🏆 شهادة إتمام</h2><p>تشهد منصة أولى ثانوي بأن</p><h2>${esc(u.name)}</h2><p>أتم جميع دروس مادة <b>${s}</b></p><p>${new Date().toLocaleDateString('ar-EG')}</p></div>`
+  ?`<div class="card cert"><h2>🏆 شهادة إتمام</h2><p>تشهد منصة أولى ثانوي بأن</p><h2>${esc(u.name)}</h2><p>أتم جميع دروس مادة <b>${s}</b></p><p>${new Date().toLocaleDateString('ar-EG')}</p><button class="btn gold" onclick="downloadCert('${s}')">⬇️ نزّل الشهادة كصورة PNG</button></div>`
   :`<div class="card"><h3>${s}</h3><div class="bar"><i style="width:${p.pct}%"></i></div><p>🔒 ${p.done}/${p.total} درس — واجبات ${ls.filter(l=>testPassed(u,l.id,'hw')).length}/${ls.length} — امتحانات ${ls.filter(l=>testPassed(u,l.id,'exam')).length}/${ls.length}</p></div>`}).join('')}
 async function board(){shell('board');await loadBoard();const rows=boardRows;
  app.innerHTML=`<div class="card"><h2>🥇 ترتيب الطلاب</h2><table><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>دروس خلصها</th></tr>
@@ -317,8 +411,19 @@ function settings(){shell('settings');const u=me();
  const colors=['#7c3aed','#a855f7','#c026d3','#6d28d9','#db2777','#f59e0b'];
  app.innerHTML=`<div class="card"><h2>⚙️ الإعدادات</h2><p>الاسم: <b>${esc(u.name)}</b><br>الإيميل: ${esc(u.email)}</p>
  <h3>لون المنصة</h3><div class="row">${colors.map(c=>`<button class="swatch" style="background:${c}" onclick="setColor('${c}')" aria-label="${c}"></button>`).join('')}</div>
+ <h3>المظهر</h3><div class="row"><button class="btn ${u.mode==='dark'?'ghost':''}" onclick="setMode('light')">☀️ نهاري</button><button class="btn ${u.mode==='dark'?'':'ghost'}" onclick="setMode('dark')">🌙 ليلي</button></div>
+ <h3>تطبيق المنصة</h3><button class="btn gold" onclick="installApp()">📱 نزّل المنصة كتطبيق</button>
+ <p id="installMsg" style="color:var(--muted)"></p>
  <p><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت تيليجرام @Islamsamehbot</a></p></div>`}
 window.setColor=c=>{me().color=c;save();render('settings')};
+window.setMode=m=>{me().mode=m;applyTheme();save();render('settings')};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.installApp=async()=>{
+ const msg=$('#installMsg');
+ if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;
+  if(msg)msg.textContent=r.outcome==='accepted'?'✅ تمام، المنصة بتتثبت على جهازك':'تمام، تقدر تثبتها في أي وقت من هنا';return}
+ if(msg)msg.innerHTML='من متصفح Chrome على الموبايل: دوس ⋮ فوق، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، وهتلاقي أيقونة المنصة على شاشتك زي أي تطبيق.';
+};
 
 function bindUploadLesson(){const btn=$('#uploadBtn');if(!btn)return;
  btn.onclick=async()=>{
@@ -356,20 +461,67 @@ function bindUploadLesson(){const btn=$('#uploadBtn');if(!btn)return;
      :'معرفناش نرفع الفيديو: '+(e?.message||'حاول تاني');
   }
  };}
+function bindUploadNote(){const btn=$('#uploadNoteBtn');if(!btn)return;
+ btn.onclick=async()=>{
+  const err=$('#nerr'),ok=$('#nok');
+  err.textContent='';ok.textContent='';
+  const title=$('#nt').value.trim(),subject=$('#ns').value;
+  const file=$('#nfile').files&&$('#nfile').files[0];
+  if(!title)return err.textContent='اكتب عنوان الملخص الأول';
+  if(!file)return err.textContent='اختار ملف PDF من الهاتف';
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(file.type!=='application/pdf'&&ext!=='pdf')return err.textContent='الملف لازم يكون PDF';
+  const MAX=20*1024*1024;
+  if(file.size>MAX)return err.textContent='الملخص أكبر من 20 ميجا ('+(file.size/1048576).toFixed(1)+' ميجا). قلّل حجمه وحاول تاني';
+  btn.disabled=true;ok.textContent='⏳ جاري رفع الملخص... متقفّلش الصفحة';
+  const path=Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.pdf';
+  try{
+   const up=await sb.storage.from('lesson-notes').upload(path,file,{contentType:'application/pdf',upsert:false});
+   if(up.error)throw up.error;
+   const fileUrl=sb.storage.from('lesson-notes').getPublicUrl(path).data.publicUrl;
+   const{error}=await sb.from('lesson_notes').insert({title,subject,file_url:fileUrl,storage_path:path,created_by:authUser.id});
+   if(error){await sb.storage.from('lesson-notes').remove([path]);throw error}
+   ok.textContent='✅ الملخص اترفع وبقى متاح للطلاب في «الملخصات»';
+   await loadNotes();setTimeout(()=>render('owner'),900);
+  }catch(e){
+   btn.disabled=false;ok.textContent='';
+   const m=(e?.message||'').toLowerCase();
+   err.textContent=m.includes('bucket')||m.includes('not found')
+    ?'مكان تخزين الملخصات لسه مش متفعل، شغّل تحديث قاعدة البيانات الأول'
+    :'معرفناش نرفع الملخص: '+(e?.message||'حاول تاني');
+  }
+ };}
 async function ownerView(){
  if(!isOwner())return render('home');
  shell('owner');
  app.innerHTML='<div class="card" style="text-align:center">⏳ بنجهز لوحة المالك...</div>';
- const[{count:students},{data:top}]=await Promise.all([
-  sb.from('profiles').select('id',{count:'exact',head:true}),
-  sb.from('profiles').select('name,points').order('points',{ascending:false}).limit(5)]);
- await Promise.all([loadCustom(),loadAnnouncements()]);
+ const[{data:allStudents},{data:recentComments},{count:commentsCount}]=await Promise.all([
+  sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200),
+  sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
+  sb.from('lesson_comments').select('id',{count:'exact',head:true})]);
+ const students=(allStudents||[]).length;
+ const top=(allStudents||[]).slice(0,5);
+ await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
  app.innerHTML=`<div class="card ownerhead"><h2>👑 لوحة المالك</h2><p>كل التحكم في المنصة من هنا: الدروس، الإعلانات، وأرقام الطلاب.</p>
  <div class="stats">
  <div class="stat"><b>${students??'—'}</b><span>طالب مسجل</span></div>
  <div class="stat"><b>${lessons().length}</b><span>درس في المنصة</span></div>
  <div class="stat"><b>${custom.length}</b><span>درس أضفته بنفسك</span></div>
- <div class="stat"><b>${announcements.length}</b><span>إعلان منشور</span></div></div></div>
+ <div class="stat"><b>${announcements.length}</b><span>إعلان منشور</span></div>
+ <div class="stat"><b>${notes.length}</b><span>ملخص PDF</span></div>
+ <div class="stat"><b>${commentsCount??'—'}</b><span>سؤال من الطلاب</span></div></div></div>
+ <div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
+ ${(allStudents||[]).length?`<table><tr><th>الاسم</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`).join('')}</table>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
+ <div class="card"><h3>💬 أحدث أسئلة الطلاب</h3>
+ ${(recentComments||[]).map(c=>{const l=lessons().find(x=>x.id===c.lesson_key);return `<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}${l?' — على درس: '+esc(l.title):''}</div><p style="margin:6px 0">${esc(c.body)}</p><button class="btn ghost" onclick="delOwnerComment(${c.id})">🗑️ حذف</button></div>`}).join('')||'<p>لسه مفيش أسئلة من الطلاب</p>'}</div>
+ <div class="card"><h3>📄 رفع ملخص PDF</h3>
+ <p style="color:var(--muted)">ارفع ملخص من الهاتف وهيظهر للطلاب في قسم «الملخصات». الحد الأقصى 20 ميجا.</p>
+ <label>عنوان الملخص<input id="nt" placeholder="مثال: ملخص الوحدة الأولى"></label>
+ <label>المادة<select id="ns">${SUBJECTS.map(x=>`<option>${x}</option>`).join('')}</select></label>
+ <label>ملف PDF<input id="nfile" type="file" accept="application/pdf,.pdf"></label>
+ <div class="err" id="nerr"></div><div class="ok" id="nok"></div>
+ <button class="btn gold" id="uploadNoteBtn" style="width:100%">⬆️ رفع الملخص ونشره</button>
+ ${notes.length?`<h4>ملخصات منشورة (${notes.length})</h4>${notes.map(n=>`<p><span class="badge">${esc(n.subject)}</span> 📄 ${esc(n.title)} <button class="btn ghost" onclick="delNote(${n.id})">حذف</button></p>`).join('')}`:''}</div>
  <div class="card"><h3>🏆 أوائل الطلاب</h3>${(top||[]).map((t,i)=>`<p>${i+1}. <b>${esc(t.name)}</b> — ⭐ ${t.points||0} نقطة</p>`).join('')||'<p>لسه مفيش طلاب مسجلين</p>'}</div>
  <div class="card"><h3>📱 رفع فيديو درس من الهاتف</h3>
  <p style="color:var(--muted)">اختار فيديو من معرض الهاتف أو صوّره بالكاميرا، وهيظهر للطلاب في الدروس على طول. الحد الأقصى 50 ميجا.</p>
@@ -395,6 +547,7 @@ async function ownerView(){
  ${announcements.map(a=>`<p>📣 <b>${esc(a.title)}</b> — ${esc(a.body)} <button class="btn ghost" onclick="delAnn(${a.id})">حذف</button></p>`).join('')}</div>`;
  bindAddLesson('owner');
  bindUploadLesson();
+ bindUploadNote();
  $('#pubAnn').onclick=async()=>{
   const t=$('#at').value.trim(),b=$('#ab').value.trim();
   if(!t||!b)return $('#aerr').textContent='اكتب عنوان الإعلان ونصه';
@@ -404,9 +557,10 @@ async function ownerView(){
   await loadAnnouncements();render('owner');
  };
 }
+window.delOwnerComment=async id=>{if(confirm('تحذف السؤال ده؟')){const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)return alert('معرفناش نحذف السؤال');render('owner')}};
 window.delAnn=async id=>{if(confirm('تحذف الإعلان ده؟')){const{error}=await sb.from('announcements').delete().eq('id',id);if(error)return alert('معرفناش نحذف الإعلان');await loadAnnouncements();render('owner')}};
 function render(v){if(!me())return auth('in');view=v||view;
- ({home,lessons:lessonsView,player,quiz:quizView,certs,board,settings,owner:ownerView}[view]||home)()}
+ ({home,lessons:lessonsView,notes:notesView,player,quiz:quizView,certs,board,settings,owner:ownerView}[view]||home)()}
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='quiz')quiz=null;render(b.dataset.v)});
 $('#logout').onclick=async()=>{if(!guest)await sb.auth.signOut();authUser=null;profile=null;guest=false;auth('in')};
 sb.auth.onAuthStateChange(async(event,session)=>{
@@ -414,7 +568,7 @@ sb.auth.onAuthStateChange(async(event,session)=>{
 });
 (async()=>{
  app.innerHTML='<div class="card" style="text-align:center;margin:40px auto;max-width:430px">⏳ بنجهز المنصة...</div>';
- await Promise.all([loadCustom(),loadAnnouncements()]);
+ await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
  const{data}=await sb.auth.getSession();
  if(data.session?.user){await loadProfile(data.session.user);render()}
  else auth('in');
