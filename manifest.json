@@ -1,0 +1,27 @@
+{
+  "name": "منصة أولى ثانوي",
+  "short_name": "المنصة",
+  "description": "منصة تعليمية للصف الأول الثانوي: دروس وواجبات وامتحانات وشهادات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4c1d95",
+  "background_color": "#2e1065",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

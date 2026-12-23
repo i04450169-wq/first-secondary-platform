@@ -6,6 +6,8 @@
 <title>منصة أولى ثانوي</title>
 <meta name="description" content="منصة تعليمية للصف الأول الثانوي: دروس واختبارات وشهادات">
 <meta name="theme-color" content="#4c1d95">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="منصة أولى ثانوي">
@@ -79,6 +81,42 @@ h2,h3{color:inherit}a{color:#7c3aed}
 .comment .meta{color:var(--muted);font-size:12.5px;font-weight:700}
 .noteic{font-size:44px;text-align:center;padding:18px;border-radius:14px;background:linear-gradient(135deg,#4c1d95,#9333ea 60%,#db2777);color:#fff}
 @media(max-width:640px){nav{top:66px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:10px}nav button{white-space:nowrap;padding:8px 13px;font-size:14px}main{padding:14px 10px 80px}.card{padding:16px;border-radius:18px}.logo{font-size:17px}}
+
+.btn,nav button{min-height:48px}.opt{min-height:56px;font-size:17px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+mark{background:#fde68a;color:#4c1d95;border-radius:4px;padding:0 2px}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;width:min(92vw,430px)}
+.toast{background:linear-gradient(120deg,#4c1d95,#7c3aed);color:#fff;padding:14px 18px;border-radius:16px;box-shadow:0 14px 34px rgba(46,16,101,.45);font-weight:800;animation:toastIn .35s cubic-bezier(.2,1.4,.4,1) both;text-align:center}
+.toast.gold{background:linear-gradient(120deg,#b45309,#f59e0b)}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
+.skel{border-radius:14px;background:linear-gradient(100deg,var(--border) 40%,#f5f0ff 50%,var(--border) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite;min-height:18px;margin:10px 0}
+@keyframes shimmer{to{background-position:-200% 0}}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}.empty .big{font-size:52px}
+.chartrow{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;margin:9px 0;font-weight:700;font-size:14px}
+.chartbar{height:18px;background:var(--border);border-radius:999px;overflow:hidden}
+.chartbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6d28d9,#c026d3,#f59e0b);animation:grow .8s ease both}
+@keyframes grow{from{width:0}}
+.flip{perspective:1200px;min-height:300px;cursor:pointer}
+.flipin{position:relative;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d;min-height:300px}
+.flip.flipped .flipin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#4c1d95,#9333ea 60%,#c026d3);box-shadow:var(--shadow)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(135deg,#92400e,#f59e0b 65%,#f97316)}
+.face h3{font-size:clamp(20px,4.5vw,30px);line-height:1.7;margin:8px 0}
+.badgegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ach{text-align:center;padding:18px 10px;border-radius:18px;border:1px solid var(--border);background:var(--card);transition:.25s}
+.ach:hover{transform:translateY(-4px) scale(1.02)}
+.ach .ic{font-size:44px;filter:grayscale(1);opacity:.35}
+.ach.on{border-color:var(--gold);box-shadow:0 10px 26px rgba(245,158,11,.3)}
+.ach.on .ic{filter:none;opacity:1;animation:pop .5s ease both}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.levelring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--gold) var(--deg,0deg),rgba(255,255,255,.22) 0);position:relative;z-index:1}
+.levelring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:linear-gradient(135deg,#5b21b6,#9333ea)}
+.levelring b{position:relative;font-size:30px;color:#fff}.levelring span{position:relative;color:#e9d5ff;font-size:12px;font-weight:800}
+.premium{position:relative;overflow:hidden}
+.premium:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.5),transparent 65%);top:-150px;left:-80px;animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(26px)}}
+.chip{display:inline-block;padding:7px 14px;margin:4px;border-radius:999px;border:1.5px solid var(--border);background:var(--card);cursor:pointer;font-weight:800;min-height:40px}
+.chip:hover{border-color:var(--purple2)}
 </style>
 </head>
 <body>
@@ -86,10 +124,10 @@ h2,h3{color:inherit}a{color:#7c3aed}
 <nav id="nav" style="display:none">
 <button data-v="home">🏠 الرئيسية</button><button data-v="lessons">📚 الدروس</button>
 <button data-v="notes">📄 الملخصات</button><button data-v="quiz">📝 الاختبارات</button><button data-v="certs">🏆 الشهادات</button>
-<button data-v="board">🥇 الترتيب</button><button data-v="settings">⚙️ الإعدادات</button><button data-v="owner" id="ownerNav" style="display:none">👑 لوحة المالك</button>
+<button data-v="mistakes">🎯 أخطائي</button><button data-v="cards">🃏 بطاقات</button><button data-v="board">🥇 الترتيب</button><button data-v="settings">⚙️ الإعدادات</button><button data-v="owner" id="ownerNav" style="display:none">👑 لوحة المالك</button>
 <button id="logout">خروج</button>
 </nav>
-<main id="app"></main>
+<main id="app"></main><div id="toasts" aria-live="polite"></div>
 <footer>الحسابات والتقدم محفوظة على السيرفر وتقدر تدخل من أي جهاز. وضع الضيف للتجربة على الجهاز ده بس. 👑 دخول المالك بنفس إيميله عشان تظهر لوحة المالك.<br>
 <a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام @Islamsamehbot</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -111,14 +149,57 @@ const isOwner=()=>authUser && (authUser.email||'').toLowerCase()===OWNER_EMAIL;
 const lessons=()=>SEED.concat(custom);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function today(){return new Date().toISOString().slice(0,10)}
-function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light'}}
+function toast(msg,gold){const t=document.createElement('div');t.className='toast'+(gold?' gold':'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='.4s';setTimeout(()=>t.remove(),420)},3600)}
+function skeleton(n){return Array.from({length:n||3},()=>'<div class="skel"></div>').join('')}
+function emptyState(icon,title,sub){return `<div class="empty"><div class="big">${icon}</div><h3>${title}</h3><p>${sub||''}</p></div>`}
+function highlight(text,q){const t=esc(text);if(!q)return t;const i=t.toLowerCase().indexOf(esc(q).toLowerCase());if(i<0)return t;return t.slice(0,i)+'<mark>'+t.slice(i,i+esc(q).length)+'</mark>'+t.slice(i+esc(q).length)}
+const LEVELS=[[0,'مبتدئ 🌱'],[100,'مجتهد 📚'],[300,'متفوق ⭐'],[700,'نجم المنصة 🌟'],[1500,'أسطورة 🏆'],[3000,'بطل أولى ثانوي 👑']];
+function levelOf(points){let cur=LEVELS[0],next=null;for(const l of LEVELS){if(points>=l[0])cur=l;else{next=l;break}}
+ const pct=next?Math.round((points-cur[0])/(next[0]-cur[0])*100):100;
+ return{title:cur[1],next:next?next[1]:null,nextAt:next?next[0]:null,pct,deg:Math.round(pct*3.6)}}
+function achievements(u){
+ const hw=Object.keys(u.hw||{}).filter(id=>testPassed(u,id,'hw')).length;
+ const ex=Object.keys(u.exam||{}).filter(id=>testPassed(u,id,'exam')).length;
+ const certs=SUBJECTS.filter(s=>{const ls=lessons().filter(l=>l.subject===s);return ls.length&&ls.every(l=>u.done.includes(l.id)&&testPassed(u,l.id,'hw')&&testPassed(u,l.id,'exam'))}).length;
+ return[
+  ['first','🎬','أول درس','خلص أول درس',(u.done||[]).length>=1],
+  ['ten','🔥','10 دروس','خلص 10 دروس',(u.done||[]).length>=10],
+  ['fifty','🚀','50 درس','خلص 50 درس',(u.done||[]).length>=50],
+  ['hw5','📝','ملك الواجبات','عدي 5 واجبات',hw>=5],
+  ['ex5','🧪','وحش الامتحانات','عدي 5 امتحانات',ex>=5],
+  ['streak3','📅','3 أيام ورا بعض','ستريك 3 أيام',(u.streak||0)>=3],
+  ['streak7','💎','أسبوع كامل','ستريك 7 أيام',(u.streak||0)>=7],
+  ['points500','⭐','500 نقطة','اجمع 500 نقطة',(u.points||0)>=500],
+  ['points1500','👑','1500 نقطة','اجمع 1500 نقطة',(u.points||0)>=1500],
+  ['cert','🏆','أول شهادة','افتح شهادة مادة كاملة',certs>=1],
+  ['fixer','🎯','مصلح الأخطاء','صلح 5 أخطاء في مراجعة أخطائي',(u.fixedMistakes||0)>=5],
+  ['daily','⚡','تحدي اليوم','حل تحدي اليوم صح',!!(u.daily&&Object.values(u.daily).some(d=>d&&d.ok))],
+ ]}
+function checkBadges(){const u=me();if(!u)return;u.badges=u.badges||[];
+ achievements(u).forEach(([id,ic,title,,on])=>{if(on&&!u.badges.includes(id)){u.badges.push(id);u.points+=20;toast('🏅 وسام جديد: '+ic+' '+title+' (+20 نقطة)',true);save()}})}
+function studyPlan(u){
+ const days=Math.max(1,Math.ceil((new Date('2027-01-09T00:00:00+02:00')-Date.now())/864e5));
+ const rows=SUBJECTS.map(s=>{const p=progress(u,s);const rem=p.total-p.done;return{s,rem,perDay:rem?Math.max(1,Math.ceil(rem/days)):0,pct:p.pct}});
+ const totalRem=rows.reduce((a,r)=>a+r.rem,0);
+ return{days,rows,totalRem,perDay:totalRem?Math.max(1,Math.ceil(totalRem/days)):0}}
+function dailyQuestion(){const all=SUBJECTS.flatMap(s=>QUIZZES[s].map(q=>({s,q})));
+ const seed=Math.floor(Date.now()/864e5);return all[seed%all.length]}
+window.sharePlatform=async()=>{
+ const url='https://i04450169-wq.github.io/first-secondary-platform/';
+ const text='🎓 منصة أولى ثانوي: دروس وواجبات وامتحانات وشهادات في مكان واحد. ادخل ذاكر معايا: '+url;
+ try{if(navigator.share){await navigator.share({title:'منصة أولى ثانوي',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('✅ اتنسخ رابط المنصة، ابعته لصحابك')}
+ catch(e){toast('رابط المنصة: '+url,true)}
+};
+
+function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light',mistakes:[],recentSearches:[],badges:[],daily:{},fixedMistakes:0}}
 function save(){
  if(guest){try{localStorage.setItem('p_guest',JSON.stringify(profile))}catch(e){} return}
  if(!authUser||!profile)return;
  clearTimeout(saveTimer);
  saveTimer=setTimeout(async()=>{
   const{error}=await sb.from('profiles').upsert({id:authUser.id,name:profile.name,points:profile.points||0,
-   data:{done:profile.done||[],streak:profile.streak||0,lastDay:profile.lastDay||null,color:profile.color||'#7c3aed',quiz:profile.quiz||{},watch:profile.watch||[],hw:profile.hw||{},exam:profile.exam||{},mode:profile.mode||'light'},
+   data:{done:profile.done||[],streak:profile.streak||0,lastDay:profile.lastDay||null,color:profile.color||'#7c3aed',quiz:profile.quiz||{},watch:profile.watch||[],hw:profile.hw||{},exam:profile.exam||{},mode:profile.mode||'light',mistakes:profile.mistakes||[],recentSearches:profile.recentSearches||[],badges:profile.badges||[],daily:profile.daily||{},fixedMistakes:profile.fixedMistakes||0},
    updated_at:new Date().toISOString()});
   if(error)console.warn('save profile',error.message);
  },600);
@@ -225,10 +306,10 @@ const testPassed=(u,id,kind)=>(u[kind]?.[id]||0)>=passScore(kind);
 function lessonIndex(l){return lessons().filter(x=>x.subject===l.subject).findIndex(x=>x.id===l.id)}
 function lessonQuestions(l,kind){const bank=QUIZZES[l.subject]||[];const n=kind==='hw'?3:5;const idx=Math.max(0,lessonIndex(l));const start=(idx*(kind==='hw'?3:5)+(kind==='exam'?7:0))%bank.length;return Array.from({length:n},(_,i)=>bank[(start+i)%bank.length])}
 function nextLesson(u){return lessons().find(l=>!u.done.includes(l.id))||lessons()[0]}
-function home(){shell('home');const u=me(),p=progress(u);
+function home(){shell('home');checkBadges();const u=me(),p=progress(u);
  const days=Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00+02:00')-Date.now())/864e5));
  const daily=nextLesson(u);const hwDone=Object.keys(u.hw||{}).filter(id=>testPassed(u,id,'hw')).length;const exDone=Object.keys(u.exam||{}).filter(id=>testPassed(u,id,'exam')).length;
- app.innerHTML=`<div class="card hero"><h2>أهلًا ${esc(u.name)} 👋</h2>
+ app.innerHTML=`<div class="card hero premium"><h2>أهلًا ${esc(u.name)} 👋</h2>
  <p>كمّل مذاكرتك النهاردة واجمع نقط وافتح شهادات المواد.</p>
  <div class="stats">
  <div class="stat"><b>${p.pct}%</b><span>تقدمك الكلي</span></div>
@@ -240,12 +321,34 @@ function home(){shell('home');const u=me(),p=progress(u);
  ${announcements.map(a=>`<div class="card ann"><h3>📣 ${esc(a.title)}</h3><p>${esc(a.body)}</p></div>`).join('')}
  <div class="card"><h3>▶️ درسك اللي جاي (كل الدروس مفتوحة)</h3><p><span class="badge">${esc(daily.subject)}</span> ${esc(daily.title)}</p>
  <button class="btn gold" onclick="openLesson('${daily.id}')">▶ شاهد الدرس</button></div>
- <h2 style="margin:20px 4px 12px">📚 المواد الدراسية</h2>
+ 
+ ${(()=>{const lv=levelOf(u.points||0),plan=studyPlan(u),dq=dailyQuestion(),doneToday=u.daily&&u.daily[today()];
+ return `<div class="card premium"><div style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;position:relative;z-index:1">
+ <div class="levelring" style="--deg:${lv.deg}deg"><div style="text-align:center"><b>${lv.pct}%</b><br><span>للمستوى اللي جاي</span></div></div>
+ <div><h3 style="margin:0">مستواك: ${lv.title}</h3>
+ <p style="color:var(--muted);margin:6px 0">${lv.next?`فاضلك ${lv.nextAt-(u.points||0)} نقطة وتوصل لمستوى ${lv.next}`:'وصلت لأعلى مستوى يا بطل 👑'}</p>
+ <div class="row"><button class="btn gold" onclick="render('mistakes')">🎯 أخطائي (${(u.mistakes||[]).length})</button>
+ <button class="btn" onclick="render('cards')">🃏 بطاقات مراجعة</button>
+ <button class="btn ghost" onclick="sharePlatform()">📤 ادعُ صاحبك</button></div></div></div></div>
+ <div class="grid">
+ <div class="card"><h3>🗓️ خطة مذاكرة لحد الامتحان</h3>
+ <p>فاضل <b>${plan.days} يوم</b> و<b>${plan.totalRem} درس</b> — هدفك <b>${plan.perDay} درس في اليوم</b> وتخلص قبل الامتحان 💪</p>
+ ${plan.rows.map(r=>`<div class="chartrow"><span>${r.s}</span><div class="chartbar"><i style="width:${r.pct}%"></i></div><span>${r.rem} فاضل</span></div>`).join('')}
+ </div>
+ <div class="card"><h3>⚡ تحدي اليوم</h3>
+ ${doneToday?`<p>${doneToday.ok?'✅ حليته صح النهاردة، جامد 🔥':'حاولت النهاردة، ارجع بكرة لتحدي جديد 💪'}</p><p style="color:var(--muted)">${esc(dq.q[0])}</p>`
+ :`<p><span class="badge">${dq.s}</span></p><p><b>${esc(dq.q[0])}</b></p>
+ ${dq.q[1].map((o,j)=>`<button class="opt" onclick="answerDaily(${j})">${esc(o)}</button>`).join('')}
+ <div id="dailyFb" aria-live="polite"></div>`}
+ </div></div>
+ <div class="card"><h3>🏅 أوسمتي (${achievements(u).filter(a=>a[4]).length}/${achievements(u).length})</h3>
+ <div class="badgegrid">${achievements(u).map(([id,ic,title,desc,on])=>`<div class="ach ${on?'on':''}"><div class="ic">${ic}</div><b>${title}</b><p style="color:var(--muted);font-size:13px;margin:4px 0">${desc}</p><span class="badge">${on?'✅ مفتوح':'🔒 لسه'}</span></div>`).join('')}</div></div>`})()}
+<h2 style="margin:20px 4px 12px">📚 المواد الدراسية</h2>
  <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s];return `<div class="card subj ${m[1]}"><div class="ic">${m[0]}</div><h3>${s}</h3><div class="bar"><i style="width:${q.pct}%"></i></div><p>${q.done}/${q.total} درس — ${q.pct}%</p><button class="btn" onclick="setFilter('${s}')">دروس ${s} ←</button></div>`}).join('')}</div>`}
 function lessonCard(l){const u=me();return `<div class="card lesson" onclick="openLesson('${l.id}')">
  ${l.videoUrl?'<div class="thumb">🎬</div>':`<img loading="lazy" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" alt="">`}
  <p><span class="badge">${esc(l.subject)}</span> ${l.videoUrl?'<span class="badge up">📱 مرفوع</span>':'<span class="badge">▶️ يوتيوب</span>'} ${l.unit?`<span class="badge">${esc(l.unit)}</span>`:''} ${u.done.includes(l.id)?'<span class="ok">✅ خلصته</span>':''} ${testPassed(u,l.id,'hw')?'<span class="badge">📝 واجب ✓</span>':''} ${testPassed(u,l.id,'exam')?'<span class="badge">🧪 امتحان ✓</span>':''}</p>
- <b>${esc(l.title)}</b></div>`}
+ <b>${highlight(l.title,query)}</b></div>`}
 function filteredLessons(){return lessons().filter(l=>(filter==='الكل'||l.subject===filter)&&(l.title.includes(query)||l.subject.includes(query)))}
 function lessonGridHTML(){
  const list=filteredLessons(),shown=list.slice(0,lessonsLimit);
@@ -255,13 +358,22 @@ function lessonGridHTML(){
 window.refreshLessonGrid=()=>{const g=$('#lessonGrid');if(g)g.innerHTML=lessonGridHTML();
  const c=$('#lessonCount');if(c)c.textContent='📚 الدروس ('+filteredLessons().length+')'};
 window.setFilter=f=>{filter=f;lessonsLimit=24;render('lessons')};
-window.onSearch=v=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{query=v.trim();lessonsLimit=24;refreshLessonGrid()},250)};
+window.onSearch=v=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{query=v.trim();lessonsLimit=24;refreshLessonGrid();refreshNoteResults();
+ if(query.length>=2){const u=me();u.recentSearches=[query,...(u.recentSearches||[]).filter(x=>x!==query)].slice(0,6);save()}},250)};
+window.useRecent=q=>{query=q;render('lessons')};
+window.refreshNoteResults=()=>{const box=$('#noteResults');if(!box)return;
+ if(!query){box.innerHTML='';return}
+ const found=notes.filter(n=>n.title.includes(query)||n.subject.includes(query));
+ box.innerHTML=found.length?`<div class="card"><h3>📄 ملخصات مطابقة لبحثك (${found.length})</h3>${found.map(n=>`<p><span class="badge">${esc(n.subject)}</span> ${highlight(n.title,query)} <a class="btn gold" style="text-decoration:none" href="${esc(n.file_url)}" target="_blank" rel="noopener">فتح</a></p>`).join('')}</div>`
+ :`<div class="card">${emptyState('🔍','مفيش ملخصات مطابقة','جرب كلمة تانية أو شوف قسم الملخصات كله.')}</div>`};
 function lessonsView(){shell('lessons');
  app.innerHTML=`<div class="card"><h2 id="lessonCount">📚 الدروس (${filteredLessons().length})</h2>
  ${customLoading?'<p>⏳ بنحمّل الدروس المضافة...</p>':''}
  ${customError?`<p class="err">⚠️ ${customError}</p>`:''}
  <div class="row">${['الكل',...SUBJECTS].map(x=>`<button class="btn ${filter===x?'':'ghost'}" onclick="setFilter('${x}')">${x}</button>`).join('')}</div>
- <input placeholder="ابحث عن درس..." value="${esc(query)}" oninput="onSearch(this.value)">
+ <input placeholder="ابحث عن درس أو ملخص..." value="${esc(query)}" oninput="onSearch(this.value)" aria-label="بحث في الدروس والملخصات">
+ ${(me().recentSearches||[]).length?`<p style="margin:8px 0 0">آخر بحث: ${(me().recentSearches||[]).map(q=>`<button class="chip" onclick="useRecent('${esc(q).replace(/'/g,"")}')">${esc(q)}</button>`).join('')}</p>`:''}
+ <div id="noteResults"></div>
  ${isOwner()?`<details><summary><b>🛠️ أدوات المالك: إضافة درس</b></summary>
  <label>عنوان الدرس<input id="lt"></label>
  <label>المادة<select id="ls">${SUBJECTS.map(x=>`<option>${x}</option>`).join('')}</select></label>
@@ -270,7 +382,7 @@ function lessonsView(){shell('lessons');
  ${custom.length?`<h4>دروس أضفتها</h4>${custom.map((l,i)=>`<p>${l.videoUrl?'📱 مرفوع':'▶️ يوتيوب'} — ${esc(l.title)} <button class="btn ghost" onclick="editLesson(${i})">تعديل</button> <button class="btn ghost" onclick="delLesson(${i})">حذف</button></p>`).join('')}`:''}
  </details>`:''}</div>
  <div id="lessonGrid">${lessonGridHTML()}</div>`;
- bindAddLesson('lessons');}
+ bindAddLesson('lessons');refreshNoteResults();}
 function bindAddLesson(after){const addBtn=$('#add');if(addBtn)addBtn.onclick=async()=>{
   const t=$('#lt').value.trim(),m=$('#lu').value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/)||$('#lu').value.trim().match(/^([\w-]{11})$/);
   if(!t)return $('#lerr').textContent='اكتب عنوان الدرس';
@@ -281,12 +393,12 @@ function bindAddLesson(after){const addBtn=$('#add');if(addBtn)addBtn.onclick=as
   if(error){addBtn.disabled=false;return $('#lerr').textContent='معرفناش نضيف الدرس: '+error.message}
   await loadCustom();render(after);
  };}
-window.editLesson=async i=>{const l=custom[i];const t=prompt('عنوان الدرس',l.title);if(t){const{error}=await sb.from('custom_lessons').update({title:t}).eq('id',l.dbId);if(error)return alert('معرفناش نعدل الدرس');await loadCustom();render(view)}};
+window.editLesson=async i=>{const l=custom[i];const t=prompt('عنوان الدرس',l.title);if(t){const{error}=await sb.from('custom_lessons').update({title:t}).eq('id',l.dbId);if(error)return toast('معرفناش نعدل الدرس');await loadCustom();render(view)}};
 window.delLesson=async i=>{const l=custom[i];if(!confirm('تحذف الدرس ده؟'))return;
  const{error}=await sb.from('custom_lessons').delete().eq('id',l.dbId);
- if(error)return alert('معرفناش نحذف الدرس');
+ if(error)return toast('معرفناش نحذف الدرس');
  if(l.storagePath){const r=await sb.storage.from('lesson-videos').remove([l.storagePath]);
-  if(r.error)alert('الدرس اتحذف من المنصة، بس ملف الفيديو لسه موجود في التخزين: '+r.error.message)}
+  if(r.error)toast('الدرس اتحذف من المنصة، بس ملف الفيديو لسه موجود في التخزين: '+r.error.message)}
  await loadCustom();render(view)};
 window.openLesson=id=>{current=id;const u=me();if(u){u.watch=[{id,at:Date.now()},...(u.watch||[]).filter(w=>w.id!==id)].slice(0,50);save()}render('player')};
 function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id===current),l=all[i],u=me();
@@ -311,7 +423,7 @@ function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id==
   <div class="err" id="cerr"></div><button class="btn" id="postComment">نشر السؤال</button>`}
   </div></div>`;
  bindComments(l);
- $('#done').onclick=()=>{if(!u.done.includes(l.id)){u.done.push(l.id);u.points+=10;touch(u);save();render('player')}};
+ $('#done').onclick=()=>{if(!u.done.includes(l.id)){u.done.push(l.id);u.points+=10;touch(u);save();checkBadges();toast('✅ خلصت الدرس +10 نقاط');render('player')}};
 }
 async function bindComments(l){
  const box=$('#commentsBox');if(!box)return;
@@ -326,7 +438,7 @@ async function bindComments(l){
  window.delComment=async id=>{
   if(!confirm('تحذف السؤال ده؟'))return;
   const{error}=await sb.from('lesson_comments').delete().eq('id',id);
-  if(error)return alert('معرفناش نحذف السؤال: '+error.message);
+  if(error)return toast('معرفناش نحذف السؤال: '+error.message);
   comments=comments.filter(c=>c.id!==id);renderList();
  };
  const btn=$('#postComment');
@@ -349,16 +461,17 @@ function quizView(){shell('quiz');const u=me();
  <div class="grid">${SUBJECTS.map(s=>`<div class="card"><h3>${s}</h3><p>أفضل نتيجة: ${u.quiz?.[s]??'لسه'} / 8</p><button class="btn" onclick="startQuiz('${s}')">ابدأ</button></div>`).join('')}</div></div>`;return}
  const qs=quiz.qs||QUIZZES[quiz.s].slice(0,8);
   if(quiz.i>=qs.length){const isTest=!!quiz.kind;const passed=isTest?quiz.score>=passScore(quiz.kind):quiz.score>=6;
-   app.innerHTML=`<div class="card" style="text-align:center"><h2>${isTest?(quiz.kind==='hw'?'📝 نتيجة واجب المحاضرة':'🧪 نتيجة امتحان المحاضرة'):'نتيجتك في '+quiz.s}: ${quiz.score} / ${qs.length}</h2>
+   app.innerHTML=`<div class="card" style="text-align:center"><h2>${isTest?(quiz.kind==='hw'?'📝 نتيجة واجب المحاضرة':'🧪 نتيجة امتحان المحاضرة') :quiz.mistakes?'🎯 نتيجتك في مراجعة أخطائك':'نتيجتك في '+quiz.s}: ${quiz.score} / ${qs.length}</h2>
    <p>${passed?'ناجح ✅ جامد جدًا 🔥':'لسه محتاج مراجعة، تقدر تحل تاني في أي وقت 💪'}</p>
-   <div class="row" style="justify-content:center">${isTest?`<button class="btn" onclick="openLesson('${quiz.lessonId}')">رجوع للمحاضرة</button><button class="btn ghost" onclick="startLessonTest('${quiz.lessonId}','${quiz.kind}')">حل تاني</button>`:'<button class="btn" onclick="quiz=null;render(\'quiz\')">كل الاختبارات</button>'}</div></div>`;return}
+   <div class="row" style="justify-content:center">${quiz.mistakes?`<button class="btn" onclick="quiz=null;render('mistakes')">🎯 رجوع لأخطائي</button>`:isTest?`<button class="btn" onclick="openLesson('${quiz.lessonId}')">رجوع للمحاضرة</button><button class="btn ghost" onclick="startLessonTest('${quiz.lessonId}','${quiz.kind}')">حل تاني</button>`:'<button class="btn" onclick="quiz=null;render(\'quiz\')">كل الاختبارات</button>'}</div></div>`;return}
  const[q,opts,ans,why]=qs[quiz.i];
  app.innerHTML=`<div class="card"><h2>${quiz.kind?(quiz.kind==='hw'?'📝 واجب المحاضرة':'🧪 امتحان المحاضرة')+' — '+quiz.s:quiz.s} — سؤال ${quiz.i+1} من ${qs.length}</h2>
  <div class="bar"><i style="width:${Math.round(quiz.i/qs.length*100)}%"></i></div>
  <h3 style="margin-top:14px">${esc(q)}</h3>
- ${opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
+ ${opts.map((o,j)=>`<button class="opt" data-j="${j}" aria-label="اختيار ${j+1}: ${esc(o)}"><span class="badge">${j+1}</span> ${esc(o)}</button>`).join('')}<p style="color:var(--muted);font-size:13px">تقدر تختار من الكيبورد بأزرار 1 لحد 4</p>
  <div id="fb" aria-live="polite"></div></div>`;
  window.scrollTo({top:0,behavior:'smooth'});
+ document.onkeydown=e=>{if(view!=='quiz'||quiz.answered)return;const n=parseInt(e.key);if(n>=1&&n<=4){const b=document.querySelectorAll('.opt')[n-1];if(b)b.click()}};
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   if(quiz.answered)return;quiz.answered=true;const j=+b.dataset.j;
   document.querySelectorAll('.opt').forEach((x,k)=>{
@@ -366,7 +479,10 @@ function quizView(){shell('quiz');const u=me();
    if(k===ans)x.classList.add('right');
    else if(k===j)x.classList.add('wrong');
   });
-  if(j===ans){quiz.score++;u.points+=5}
+  if(j===ans){quiz.score++;u.points+=5;
+   if(quiz.mistakes){const before=(u.mistakes||[]).length;u.mistakes=(u.mistakes||[]).filter(m=>m.q!==q);
+    if(u.mistakes.length<before){u.fixedMistakes=(u.fixedMistakes||0)+1;save()}}}
+  else if(!quiz.mistakes){recordMistake(quiz.s,quiz.kind||'quiz',quiz.lessonId||null,[q,opts,ans,why],opts[j]);save()}
   const fb=$('#fb');
   fb.innerHTML=`<p class="${j===ans?'ok':'err'}" style="font-size:17px;line-height:1.8">${j===ans?'صح ✅ +5 نقاط':'غلط ❌ الإجابة الصح: '+esc(opts[ans])}<br>${esc(why)}</p>
   <button class="btn gold" id="next" style="width:100%;padding:16px;font-size:18px">${quiz.i+1>=qs.length?'🏁 شوف النتيجة':'السؤال التالي ⬅️'}</button>`;
@@ -377,11 +493,58 @@ function quizView(){shell('quiz');const u=me();
       if(quiz.score>=passScore(quiz.kind)&&prev<passScore(quiz.kind))u.points+=quiz.kind==='hw'?10:15;
       u[quiz.kind][quiz.lessonId]=Math.max(prev,quiz.score)}
      else{u.quiz=u.quiz||{};u.quiz[quiz.s]=Math.max(u.quiz[quiz.s]||0,quiz.score)}
-     touch(u);save()}
+     touch(u);save();checkBadges()}
    render('quiz')};
   setTimeout(()=>{fb.scrollIntoView({behavior:'smooth',block:'center'});nx.focus({preventScroll:true})},60);
  });
 }
+
+window.answerDaily=j=>{const u=me(),dq=dailyQuestion(),ok=j===dq.q[2];
+ u.daily=u.daily||{};if(u.daily[today()])return;
+ u.daily[today()]={ok};if(ok){u.points+=15;toast('⚡ تحدي اليوم صح! +15 نقطة',true)}
+ else recordMistake(dq.s,'daily',null,dq.q,dq.q[1][j]);
+ touch(u);save();checkBadges();render('home')};
+function recordMistake(subject,kind,lessonId,q,chosen){const u=me();u.mistakes=u.mistakes||[];
+ const key=subject+'|'+q[0];
+ u.mistakes=u.mistakes.filter(m=>m.key!==key);
+ u.mistakes.unshift({key,subject,kind:kind||'quiz',lessonId:lessonId||null,q:q[0],opts:q[1],correct:q[1][q[2]],chosen,why:q[3],at:Date.now()});
+ u.mistakes=u.mistakes.slice(0,100)}
+function mistakesView(){shell('mistakes');const u=me(),list=u.mistakes||[];
+ app.innerHTML=`<div class="card"><h2>🎯 مراجعة أخطائي (${list.length})</h2>
+ <p>كل سؤال غلطت فيه بيتحفظ هنا بالإجابة الصح والشرح. حلهم تاني وكل إجابة صح هتمسح الخطأ من القائمة.</p>
+ ${list.length?`<button class="btn gold" onclick="startMistakes()">🔁 حل أخطائي دلوقتي (${Math.min(list.length,10)} سؤال)</button>
+ <button class="btn ghost" onclick="clearMistakes()">مسح الكل</button>`:''}</div>
+ ${list.length?list.map(m=>`<div class="card"><p><span class="badge">${esc(m.subject)}</span> <span class="badge">${m.kind==='hw'?'📝 واجب':m.kind==='exam'?'🧪 امتحان':m.kind==='daily'?'⚡ تحدي اليوم':'📝 اختبار'}</span></p>
+ <h3>${esc(m.q)}</h3><p class="err">إجابتك: ${esc(m.chosen)}</p><p class="ok">✅ الإجابة الصح: ${esc(m.correct)}</p><p style="color:var(--muted)">${esc(m.why)}</p>
+ ${m.lessonId?`<button class="btn ghost" onclick="openLesson('${m.lessonId}')">ارجع للدرس</button>`:''}</div>`).join('')
+ :`<div class="card">${emptyState('🎉','معندكش أخطاء محفوظة','حل واجب أو امتحان، وأي سؤال تغلط فيه هيظهر هنا عشان تراجعه.')}</div>`}`}
+window.clearMistakes=()=>{if(confirm('تمسح كل أخطائك المحفوظة؟')){me().mistakes=[];save();render('mistakes');toast('اتمسحت الأخطاء')}};
+window.startMistakes=()=>{const list=(me().mistakes||[]).slice(0,10);if(!list.length)return;
+ const qs=list.map(m=>{const opts=m.opts&&m.opts.length===4?m.opts:[m.correct,m.chosen,'—','—'];
+  return[m.q,opts,Math.max(0,opts.indexOf(m.correct)),m.why]});
+ quiz={s:'مراجعة أخطائي',i:0,score:0,answered:false,qs:prepQs(qs,2),mistakes:true};render('quiz')};
+let fc={s:'العربي',i:0,flipped:false,order:null};
+function cardsView(){shell('cards');
+ const bank=QUIZZES[fc.s]||[];if(!fc.order||fc.order.length!==bank.length)fc.order=bank.map((_,i)=>i);
+ const idx=fc.order[fc.i%bank.length],q=bank[idx];
+ app.innerHTML=`<div class="card"><h2>🃏 بطاقات مراجعة سريعة</h2>
+ <p>اقرأ السؤال، فكر في الإجابة، وبعدين دوس على البطاقة عشان تقلبها وتشوف الحل.</p>
+ <div class="row">${SUBJECTS.map(s=>`<button class="btn ${fc.s===s?'':'ghost'}" onclick="fcSetSubject('${s}')">${s}</button>`).join('')}</div></div>
+ <div class="flip ${fc.flipped?'flipped':''}" id="flipCard" role="button" tabindex="0" aria-label="بطاقة مراجعة، دوس لقلبها">
+  <div class="flipin">
+   <div class="face"><span class="badge">${fc.s} — بطاقة ${fc.i+1} من ${bank.length}</span><h3>${esc(q[0])}</h3><p>دوس عشان تشوف الإجابة 👆</p></div>
+   <div class="face back"><span class="badge">✅ الإجابة</span><h3>${esc(q[1][q[2]])}</h3><p>${esc(q[3])}</p></div>
+  </div></div>
+ <div class="row" style="justify-content:center;margin-top:16px">
+ <button class="btn ghost" onclick="fcMove(-1)">➡️ اللي قبلها</button>
+ <button class="btn gold" onclick="fcShuffle()">🔀 خلط البطاقات</button>
+ <button class="btn" onclick="fcMove(1)">اللي بعدها ⬅️</button></div>`;
+ const card=$('#flipCard');
+ const flip=()=>{fc.flipped=!fc.flipped;card.classList.toggle('flipped',fc.flipped)};
+ card.onclick=flip;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};}
+window.fcSetSubject=s=>{fc={s,i:0,flipped:false,order:null};render('cards')};
+window.fcMove=d=>{const n=(QUIZZES[fc.s]||[]).length;fc.i=(fc.i+d+n)%n;fc.flipped=false;render('cards')};
+window.fcShuffle=()=>{fc.order=fc.order.slice().sort(()=>Math.random()-.5);fc.i=0;fc.flipped=false;render('cards');toast('🔀 اتخلطت البطاقات')};
 function notesView(){shell('notes');
  const list=notes.filter(n=>noteFilter==='الكل'||n.subject===noteFilter);
  app.innerHTML=`<div class="card"><h2>📄 الملخصات (${list.length})</h2><p>ملخصات PDF جاهزة للتنزيل والمذاكرة.</p>
@@ -395,7 +558,7 @@ function notesView(){shell('notes');
 window.delNote=async id=>{
  const n=notes.find(x=>x.id===id);if(!n||!confirm('تحذف الملخص ده؟'))return;
  const{error}=await sb.from('lesson_notes').delete().eq('id',id);
- if(error)return alert('معرفناش نحذف الملخص: '+error.message);
+ if(error)return toast('معرفناش نحذف الملخص: '+error.message);
  if(n.storage_path)await sb.storage.from('lesson-notes').remove([n.storage_path]);
  await loadNotes();render(view);
 };
@@ -431,7 +594,7 @@ function settings(){shell('settings');const u=me();
  app.innerHTML=`<div class="card"><h2>⚙️ الإعدادات</h2><p>الاسم: <b>${esc(u.name)}</b><br>الإيميل: ${esc(u.email)}</p>
  <h3>لون المنصة</h3><div class="row">${colors.map(c=>`<button class="swatch" style="background:${c}" onclick="setColor('${c}')" aria-label="${c}"></button>`).join('')}</div>
  <h3>المظهر</h3><div class="row"><button class="btn ${u.mode==='dark'?'ghost':''}" onclick="setMode('light')">☀️ نهاري</button><button class="btn ${u.mode==='dark'?'':'ghost'}" onclick="setMode('dark')">🌙 ليلي</button></div>
- <h3>تطبيق المنصة</h3><button class="btn gold" onclick="installApp()">📱 نزّل المنصة كتطبيق</button>
+ <h3>شارك المنصة</h3><button class="btn" onclick="sharePlatform()">📤 ادعُ صاحبك للمنصة</button><h3>تطبيق المنصة</h3><button class="btn gold" onclick="installApp()">📱 نزّل المنصة كتطبيق</button>
  <p id="installMsg" style="color:var(--muted)"></p>
  <p><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت تيليجرام @Islamsamehbot</a></p></div>`}
 window.setColor=c=>{me().color=c;save();render('settings')};
@@ -441,7 +604,7 @@ window.installApp=async()=>{
  const msg=$('#installMsg');
  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;
   if(msg)msg.textContent=r.outcome==='accepted'?'✅ تمام، المنصة بتتثبت على جهازك':'تمام، تقدر تثبتها في أي وقت من هنا';return}
- if(msg)msg.innerHTML='من متصفح Chrome على الموبايل: دوس ⋮ فوق، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، وهتلاقي أيقونة المنصة على شاشتك زي أي تطبيق.';
+ if(msg)msg.innerHTML='افتح المنصة من Chrome على الموبايل، دوس ⋮ فوق، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، وبعدين «تثبيت». هتلاقي أيقونة المنصة على شاشتك وبتفتح زي أي تطبيق.';
 };
 
 function bindUploadLesson(){const btn=$('#uploadBtn');if(!btn)return;
@@ -513,7 +676,7 @@ function bindUploadNote(){const btn=$('#uploadNoteBtn');if(!btn)return;
 async function ownerView(){
  if(!isOwner())return render('home');
  shell('owner');
- app.innerHTML='<div class="card" style="text-align:center">⏳ بنجهز لوحة المالك...</div>';
+ app.innerHTML='<div class="card"><h2>👑 لوحة المالك</h2>'+skeleton(5)+'</div>';
  const[{data:allStudents},{data:recentComments},{count:commentsCount}]=await Promise.all([
   sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200),
   sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
@@ -529,7 +692,17 @@ async function ownerView(){
  <div class="stat"><b>${announcements.length}</b><span>إعلان منشور</span></div>
  <div class="stat"><b>${notes.length}</b><span>ملخص PDF</span></div>
  <div class="stat"><b>${commentsCount??'—'}</b><span>سؤال من الطلاب</span></div></div></div>
- <div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
+ 
+ ${(()=>{const studs=allStudents||[];
+  const maxP=Math.max(1,...studs.map(t=>t.points||0));
+  const hwPass=studs.reduce((a,t)=>a+Object.values(t.data?.hw||{}).filter(v=>v>=2).length,0);
+  const exPass=studs.reduce((a,t)=>a+Object.values(t.data?.exam||{}).filter(v=>v>=3).length,0);
+  const maxL=Math.max(1,...SUBJECTS.map(s=>lessons().filter(l=>l.subject===s).length));
+  return `<div class="grid">
+  <div class="card"><h3>📊 نقاط أوائل الطلاب</h3>${studs.slice(0,8).map(t=>`<div class="chartrow"><span>${esc(t.name)}</span><div class="chartbar"><i style="width:${Math.round((t.points||0)/maxP*100)}%"></i></div><span>⭐ ${t.points||0}</span></div>`).join('')||emptyState('👥','لسه مفيش طلاب','أول ما الطلاب تسجل هتظهر أرقامهم هنا.')}</div>
+  <div class="card"><h3>📚 الدروس حسب المادة</h3>${SUBJECTS.map(s=>{const n=lessons().filter(l=>l.subject===s).length;return `<div class="chartrow"><span>${s}</span><div class="chartbar"><i style="width:${Math.round(n/maxL*100)}%"></i></div><span>${n} درس</span></div>`}).join('')}
+  <p>📝 واجبات ناجحة عند كل الطلاب: <b>${hwPass}</b> — 🧪 امتحانات ناجحة: <b>${exPass}</b></p></div></div>`})()}
+<div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
  ${(allStudents||[]).length?`<table><tr><th>الاسم</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`).join('')}</table>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
  <div class="card"><h3>💬 أحدث أسئلة الطلاب</h3>
  ${(recentComments||[]).map(c=>{const l=lessons().find(x=>x.id===c.lesson_key);return `<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}${l?' — على درس: '+esc(l.title):''}</div><p style="margin:6px 0">${esc(c.body)}</p><button class="btn ghost" onclick="delOwnerComment(${c.id})">🗑️ حذف</button></div>`}).join('')||'<p>لسه مفيش أسئلة من الطلاب</p>'}</div>
@@ -576,22 +749,23 @@ async function ownerView(){
   await loadAnnouncements();render('owner');
  };
 }
-window.delOwnerComment=async id=>{if(confirm('تحذف السؤال ده؟')){const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)return alert('معرفناش نحذف السؤال');render('owner')}};
-window.delAnn=async id=>{if(confirm('تحذف الإعلان ده؟')){const{error}=await sb.from('announcements').delete().eq('id',id);if(error)return alert('معرفناش نحذف الإعلان');await loadAnnouncements();render('owner')}};
+window.delOwnerComment=async id=>{if(confirm('تحذف السؤال ده؟')){const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)return toast('معرفناش نحذف السؤال');render('owner')}};
+window.delAnn=async id=>{if(confirm('تحذف الإعلان ده؟')){const{error}=await sb.from('announcements').delete().eq('id',id);if(error)return toast('معرفناش نحذف الإعلان');await loadAnnouncements();render('owner')}};
 function render(v){if(!me())return auth('in');view=v||view;
- ({home,lessons:lessonsView,notes:notesView,player,quiz:quizView,certs,board,settings,owner:ownerView}[view]||home)()}
+ ({home,lessons:lessonsView,notes:notesView,player,quiz:quizView,certs,board,settings,owner:ownerView,mistakes:mistakesView,cards:cardsView}[view]||home)()}
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='quiz')quiz=null;render(b.dataset.v)});
 $('#logout').onclick=async()=>{if(!guest)await sb.auth.signOut();authUser=null;profile=null;guest=false;auth('in')};
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==='SIGNED_OUT'){authUser=null;profile=null;guest=false;auth('in')}
 });
 (async()=>{
- app.innerHTML='<div class="card" style="text-align:center;margin:40px auto;max-width:430px">⏳ بنجهز المنصة...</div>';
+ app.innerHTML='<div class="card" style="margin:40px auto;max-width:430px"><h2 style="text-align:center">🎓 منصة أولى ثانوي</h2>'+skeleton(4)+'</div>';
  await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
  const{data}=await sb.auth.getSession();
  if(data.session?.user){await loadProfile(data.session.user);render()}
  else auth('in');
 })();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
