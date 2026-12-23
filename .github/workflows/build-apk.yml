@@ -60,7 +60,7 @@ jobs:
           JSON
           mkdir -p ~/.bubblewrap
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "/usr/local/lib/android/sdk" > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json; ls /usr/local/lib/android/sdk; yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true; /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
+          cat ~/.bubblewrap/config.json; ls /usr/local/lib/android/sdk; yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true; /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;36.1.0" "platforms;android-35" || true
           printf 'n\n' | bubblewrap init --manifest=https://i04450169-wq.github.io/first-secondary-platform/manifest.json --directory=. || true
           ls -la
       - name: Create signing key
@@ -75,9 +75,10 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: platform123
           BUBBLEWRAP_KEY_PASSWORD: platform123
         run: |
-          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools || true
+          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/bin /usr/local/lib/android/sdk/bin || true
+          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest/lib /usr/local/lib/android/sdk/lib || true
           mkdir -p ~/.bubblewrap && printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "/usr/local/lib/android/sdk" > ~/.bubblewrap/config.json && cat ~/.bubblewrap/config.json
-          bubblewrap build --skipPwaValidation || bubblewrap build
+          printf 'n\n' | bubblewrap build --skipPwaValidation
           ls -la *.apk *.aab 2>/dev/null || find . -name "*.apk" -o -name "*.aab"
       - name: Publish release
         uses: softprops/action-gh-release@v2
