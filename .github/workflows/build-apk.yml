@@ -75,6 +75,8 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: platform123
           BUBBLEWRAP_KEY_PASSWORD: platform123
         run: |
+          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools || true
+          mkdir -p ~/.bubblewrap && printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "/usr/local/lib/android/sdk" > ~/.bubblewrap/config.json && cat ~/.bubblewrap/config.json
           bubblewrap build --skipPwaValidation || bubblewrap build
           ls -la *.apk *.aab 2>/dev/null || find . -name "*.apk" -o -name "*.aab"
       - name: Publish release
