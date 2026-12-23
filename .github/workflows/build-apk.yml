@@ -58,7 +58,10 @@ jobs:
             "launchHandlerClientMode": ""
           }
           JSON
-          yes | bubblewrap init --manifest=https://i04450169-wq.github.io/first-secondary-platform/manifest.json --directory=. || true
+          mkdir -p ~/.bubblewrap
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_SDK_ROOT" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
+          printf 'n\n' | bubblewrap init --manifest=https://i04450169-wq.github.io/first-secondary-platform/manifest.json --directory=. || true
           ls -la
       - name: Create signing key
         working-directory: apk-build
@@ -72,7 +75,7 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: platform123
           BUBBLEWRAP_KEY_PASSWORD: platform123
         run: |
-          yes | bubblewrap build --skipPwaValidation || yes | bubblewrap build
+          bubblewrap build --skipPwaValidation || bubblewrap build
           ls -la *.apk *.aab 2>/dev/null || find . -name "*.apk" -o -name "*.aab"
       - name: Publish release
         uses: softprops/action-gh-release@v2
