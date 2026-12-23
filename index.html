@@ -154,7 +154,12 @@ mark{background:#fde68a;color:#4c1d95;border-radius:4px;padding:0 2px}
 .goalring b{position:relative;font-size:26px}.goalring span{position:relative;color:var(--muted);font-size:12px;font-weight:800}
 #confettiCv{position:fixed;inset:0;pointer-events:none;z-index:200}
 .switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
-#saveState{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
+#saveState{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;max-width:min(62vw,560px);overflow:hidden;text-overflow:ellipsis}
+#saveRetry,#logoutBtn{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:900;cursor:pointer;min-height:40px;white-space:nowrap}
+#saveRetry{background:#f59e0b;border-color:#fbbf24;color:#451a03}
+#logoutBtn{background:linear-gradient(120deg,#be123c,#e11d48);border-color:rgba(255,255,255,.65);box-shadow:0 6px 16px rgba(190,18,60,.45)}
+#saveRetry:disabled,#logoutBtn:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){header{padding:10px 12px}.logo{font-size:16px}.logo .mark{width:34px;height:34px}#who{display:none}#logoutBtn{padding:7px 11px;font-size:13px}#saveState{max-width:44vw}}
 .headside{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #guestBanner{display:none;background:linear-gradient(120deg,#92400e,#f59e0b);color:#fff;font-weight:900;text-align:center;padding:10px 14px}
 @media(max-width:640px){#saveState{font-size:12px;padding:3px 9px}}
@@ -212,13 +217,12 @@ main{animation:pageIn .4s var(--ease)}
 </style>
 </head>
 <body>
-<header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><div class="headside"><span id="saveState" aria-live="polite"></span><span id="who"></span></div></header>
+<header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><div class="headside"><span id="saveState" aria-live="polite"></span><button id="saveRetry" type="button" style="display:none" onclick="retrySave()">🔁 حاول تاني</button><span id="who"></span><button id="logoutBtn" type="button" style="display:none" onclick="logoutPlatform()">🚪 تسجيل الخروج</button></div></header>
 <div id="guestBanner">👤 انت ضيف: تقدمك محفوظ على الجهاز ده بس، سجل دخول عشان يتحفظ على حسابك</div>
 <nav id="nav" style="display:none">
 <button data-v="home">🏠 الرئيسية</button><button data-v="lessons">📚 الدروس</button>
 <button data-v="notes">📄 الملخصات</button><button data-v="quiz">📝 الاختبارات</button><button data-v="certs">🏆 الشهادات</button>
 <button data-v="mistakes">🎯 أخطائي</button><button data-v="cards">🃏 بطاقات</button><button data-v="mock">🧪 امتحان شامل</button><button data-v="board">🥇 الترتيب</button><button data-v="focus">🍅 تركيز</button><button data-v="report">📋 تقريري</button><button data-v="profile">👤 ملفي</button><button data-v="settings">⚙️ الإعدادات</button><button data-v="owner" id="ownerNav" style="display:none">👑 لوحة المالك</button>
-<button id="logout">خروج</button>
 </nav>
 <main id="app"></main><div id="toasts" aria-live="polite"></div>
 <footer>الحسابات والتقدم محفوظة على السيرفر وتقدر تدخل من أي جهاز. وضع الضيف للتجربة على الجهاز ده بس. 👑 دخول المالك بنفس إيميله عشان تظهر لوحة المالك.<br>
@@ -233,10 +237,10 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v6';
+const APP_VERSION='v7';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
+let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
 const SUBJ_META={'العربي':['📖','s0'],'الإنجليزي':['🔤','s1'],'الرياضيات':['➗','s2'],'العلوم المتكاملة':['🔬','s3'],'التاريخ':['🏺','s4'],'الفلسفة والمنطق':['🧠','s5']};
 let view='home', filter='الكل', query='', current=null, lessonsLimit=24, customLoading=true, customError='', searchTimer=null;
 const me=()=>profile;
@@ -313,39 +317,76 @@ function writeLocalBackup(){if(!profile)return;const k=localKey();if(!k)return;
 function readLocalBackup(key){try{const raw=JSON.parse(localStorage.getItem(key));if(!raw)return null;
  if(raw.profile)return{savedAt:raw.savedAt||0,profile:{...blankData(),...raw.profile}};
  return{savedAt:0,profile:{...blankData(),...raw}}}catch(e){return null}}
-function setSaveState(txt){const el=document.getElementById('saveState');if(el)el.textContent=txt||''}
+function errorMessage(e){return String((e&&(e.message||e.error_description||e.error))||e||'خطأ غير معروف')}
+function isNetworkError(e){const m=errorMessage(e).toLowerCase();
+ return navigator.onLine===false||e instanceof TypeError||/failed to fetch|networkerror|network request failed|load failed|err_internet|err_network|fetch failed|network connection/.test(m)}
+function arabicReason(e){const m=errorMessage(e),low=m.toLowerCase();
+ let ar='السيرفر رفض العملية';
+ if(isNetworkError(e))ar='مفيش اتصال بالإنترنت دلوقتي';
+ else if(/row-level security|permission denied|not authorized|unauthorized|forbidden|42501/.test(low))ar='مفيش صلاحية لتنفيذ العملية دي بالحساب الحالي';
+ else if(/jwt|token.*expired|invalid.*token|session.*expired/.test(low))ar='جلسة تسجيل الدخول انتهت، سجل دخول تاني';
+ else if(/duplicate|unique|already exists|23505/.test(low))ar='البيانات دي موجودة أصلًا';
+ else if(/bucket.*not found|bucket.*does not exist/.test(low))ar='مكان التخزين لسه مش متفعل على السيرفر';
+ else if(/payload too large|file.*too large|maximum.*size|413/.test(low))ar='حجم الملف أكبر من المسموح';
+ else if(/violates check constraint|check constraint|23514/.test(low))ar='في قيمة مش مطابقة لشروط قاعدة البيانات';
+ else if(/column .* does not exist|relation .* does not exist|schema cache|pgrst204|pgrst205/.test(low))ar='تحديث قاعدة البيانات لسه مش متفعل بالكامل';
+ else if(/foreign key|23503/.test(low))ar='في بيانات مرتبطة ناقصة في قاعدة البيانات';
+ return ar+' ('+m+')'}
+function actionError(prefix,e){console.error(prefix,e);return prefix+': '+arabicReason(e)}
+function setSaveState(txt,canRetry){const el=document.getElementById('saveState');if(el){el.textContent=txt||'';el.title=txt||''}
+ const b=document.getElementById('saveRetry');if(b)b.style.display=canRetry?'':'none'}
+window.retrySave=async()=>{const b=document.getElementById('saveRetry');if(b)b.disabled=true;
+ try{await flushSave(true)}finally{if(b)b.disabled=false}};
 function save(immediate){
  if(!profile)return;
  writeLocalBackup(); // synchronous local backup first, always
  if(guest){setSaveState('✅ اتحفظ على الجهاز');return}
  if(!authUser)return;
- savePending=true;
- setSaveState(navigator.onLine===false?'⚠️ مش متصل، هيتحفظ لما النت يرجع':'⏳ بيتحفظ...');
+ saveRevision++;savePending=true;
+ setSaveState(navigator.onLine===false?'⚠️ مفيش نت، تقدمك محفوظ على الجهاز وهيتحفظ على حسابك لما النت يرجع':'⏳ بيتحفظ...',navigator.onLine===false);
  clearTimeout(saveTimer);
  saveTimer=setTimeout(()=>flushSave(),immediate?0:250);
 }
-async function flushSave(){
- if(guest||!authUser||!profile||!savePending)return;
- if(navigator.onLine===false){setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع');return}
- if(saveInFlight){saveQueued=true;return}
+async function flushSave(force){
+ if(guest)return true;
+ if(!authUser||!profile)return false;
+ if(!savePending&&!force)return true;
+ if(navigator.onLine===false){savePending=true;
+  setSaveState('⚠️ مفيش نت، تقدمك محفوظ على الجهاز وهيتحفظ على حسابك لما النت يرجع',true);return false}
+ if(savePromise){saveQueued=true;const ok=await savePromise;return savePending?flushSave(force):ok}
  saveInFlight=true;setSaveState('⏳ بيتحفظ...');
+ const revisionAtStart=saveRevision;
  const row={id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()};
  if(codeCols!==false){row.student_code=profile.studentCode||null;row.parent_phone=profile.parentPhone||null}
  if(govCol!==false)row.governorate=profile.governorate||null;
- let ok=false;
- for(let attempt=0;attempt<3&&!ok;attempt++){
-  try{let{error}=await sb.from('profiles').upsert(row);
-   if(error&&/governorate/i.test(error.message||'')){govCol=false;delete row.governorate;({error}=await sb.from('profiles').upsert(row))}
-   if(error&&/student_code|parent_phone|column/i.test(error.message||'')){codeCols=false;delete row.student_code;delete row.parent_phone;({error}=await sb.from('profiles').upsert(row))}
-   else if(!error){codeCols=true;if('governorate' in row)govCol=true}
-   if(error)throw error;ok=true}
-  catch(e){console.warn('save profile attempt '+(attempt+1),e&&e.message);
-   if(attempt<2)await new Promise(r=>setTimeout(r,attempt===0?500:1500))}
- }
- saveInFlight=false;
- if(ok){savePending=false;writeLocalBackup();setSaveState('✅ اتحفظ');
-  if(saveQueued){saveQueued=false;savePending=true;flushSave()}}
- else{savePending=true;setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع')}
+ savePromise=(async()=>{
+  let lastError=null;
+  for(let attempt=0;attempt<3;attempt++){
+   try{let{error}=await sb.from('profiles').upsert(row);
+    if(error&&/governorate/i.test(error.message||'')){govCol=false;delete row.governorate;({error}=await sb.from('profiles').upsert(row))}
+    if(error&&/student_code|parent_phone|column/i.test(error.message||'')){codeCols=false;delete row.student_code;delete row.parent_phone;({error}=await sb.from('profiles').upsert(row))}
+    else if(!error){codeCols=true;if('governorate' in row)govCol=true}
+    if(error)throw error;
+    return{ok:true,error:null}}
+   catch(e){lastError=e;console.error('save profile attempt '+(attempt+1)+' failed',e);
+    const status=Number(e&&(e.status||e.statusCode)||0);
+    const retryable=isNetworkError(e)||status===408||status===429||status>=500;
+    if(!retryable||attempt>=2)break;
+    await new Promise(r=>setTimeout(r,attempt===0?500:1500))}}
+  return{ok:false,error:lastError}})();
+ let result;
+ try{result=await savePromise}finally{savePromise=null;saveInFlight=false}
+ if(result.ok){
+  savedRevision=Math.max(savedRevision,revisionAtStart);
+  writeLocalBackup();lastSaveError=null;
+  if(saveRevision>revisionAtStart){savePending=true;saveQueued=false;return flushSave()}
+  savePending=false;saveQueued=false;setSaveState('✅ اتحفظ');return true}
+ savePending=true;lastSaveError=result.error;writeLocalBackup();
+ if(isNetworkError(result.error))
+  setSaveState('⚠️ مفيش نت، تقدمك محفوظ على الجهاز وهيتحفظ على حسابك لما النت يرجع',true);
+ else
+  setSaveState('⚠️ الحفظ فشل: '+arabicReason(result.error)+' — تقدمك محفوظ على الجهاز',true);
+ return false;
 }
 function flushSaveBeacon(){
  writeLocalBackup();
@@ -355,7 +396,7 @@ function flushSaveBeacon(){
   body:JSON.stringify(Object.assign({id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()},Object.assign(codeCols!==false?{student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null}:{},govCol!==false?{governorate:profile.governorate||null}:{})))}).catch(()=>{})}catch(e){}
 }
 window.addEventListener('online',()=>{if(savePending)flushSave()});
-window.addEventListener('offline',()=>{if(savePending)setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع')});
+window.addEventListener('offline',()=>{if(savePending)setSaveState('⚠️ مفيش نت، تقدمك محفوظ على الجهاز وهيتحفظ على حسابك لما النت يرجع',true)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSaveBeacon()});
 window.addEventListener('beforeunload',flushSaveBeacon);
 window.addEventListener('pagehide',flushSaveBeacon);
@@ -409,7 +450,7 @@ function showMaintOverlay(msg,ownerBtn){
 function hideMaintOverlay(){const ov=document.getElementById('maintOverlay');if(ov)ov.style.display='none';maintOverlayShown=false}
 async function fetchAppSettings(){
  try{const{data,error}=await sb.from('app_settings').select('*').eq('id',1).maybeSingle();
-  if(error)return null; // table not created yet: degrade gracefully, platform stays open
+  if(error){console.error('load app settings failed',error);return null} // table not created yet: degrade gracefully, platform stays open
   return data||null}catch(e){return null}
 }
 async function checkMaintenance(){
@@ -433,8 +474,11 @@ window.toggleMaintenance=async()=>{
  const message=(msgEl&&msgEl.value.trim())||'المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨';
  const next=!(appSettings&&appSettings.maintenance);
  if(next&&!confirm('هتقفل المنصة على كل الطلاب وتظهر لهم «المنصة بتتحدث». متأكد؟'))return;
- const{data,error}=await sb.from('app_settings').upsert({id:1,maintenance:next,message,updated_at:new Date().toISOString()}).select().single();
- if(error)return toast('معرفناش نغير وضع الصيانة — اتأكد إن تحديث قاعدة البيانات اتشغل',true);
+ const btn=document.getElementById('maintToggle');if(btn)btn.disabled=true;
+ let data,error;
+ try{({data,error}=await sb.from('app_settings').upsert({id:1,maintenance:next,message,updated_at:new Date().toISOString()}).select().single())}
+ catch(e){error=e}
+ if(error){if(btn)btn.disabled=false;return toast(actionError('معرفناش نغير وضع الصيانة',error),true)}
  appSettings=data;hideMaintOverlay();
  toast(next?'🛠️ وضع التحديث اشتغل، المنصة مقفولة على الطلاب دلوقتي':'✅ المنصة فتحت للطلاب بالنسخة الجديدة',true);
  render('owner');
@@ -445,21 +489,24 @@ async function loadCustom(){
   const{data,error}=await sb.from('custom_lessons').select('*').order('created_at',{ascending:false});
   if(error)throw error;
   if(data)custom=data.map(l=>({id:l.youtube_id||('up-'+l.id),yt:l.youtube_id||null,videoUrl:l.video_url||null,storagePath:l.storage_path||null,unit:l.unit||'',description:l.description||'',title:l.title,subject:l.subject,dbId:l.id}));
- }catch(e){customError='معرفناش نحمّل الدروس المضافة من السيرفر، بس دروس المنصة الأساسية شغالة عادي.'}
+ }catch(e){customError=actionError('معرفناش نحمّل الدروس المضافة من السيرفر، بس دروس المنصة الأساسية شغالة عادي',e)}
  customLoading=false;
 }
 async function loadAnnouncements(){
- const{data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(20);
- announcements=(!error&&data)?data:[];
+ try{const{data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(20);
+  if(error)throw error;announcements=data||[]}
+ catch(e){console.error('load announcements failed',e);announcements=[]}
 }
 async function loadNotes(){
- const{data,error}=await sb.from('lesson_notes').select('*').order('created_at',{ascending:false});
- notes=(!error&&data)?data:[];
+ try{const{data,error}=await sb.from('lesson_notes').select('*').order('created_at',{ascending:false});
+  if(error)throw error;notes=data||[]}
+ catch(e){console.error('load lesson notes failed',e);notes=[]}
 }
+let commentsLoadError=null;
 async function loadComments(lessonKey){
- const{data,error}=await sb.from('lesson_comments').select('*').eq('lesson_key',lessonKey).order('created_at',{ascending:true}).limit(200);
- comments=(!error&&data)?data:[];
- return !error;
+ try{const{data,error}=await sb.from('lesson_comments').select('*').eq('lesson_key',lessonKey).order('created_at',{ascending:true}).limit(200);
+  if(error)throw error;comments=data||[];commentsLoadError=null;return true}
+ catch(e){console.error('load lesson comments failed',e);comments=[];commentsLoadError=e;return false}
 }
 function fmtDate(d){try{return new Date(d).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
 async function loadBoard(){
@@ -474,6 +521,7 @@ async function loadProfile(user){
  if(!data){
   const name=user.user_metadata?.name||(user.email||'طالب').split('@')[0];
   const ins=await sb.from('profiles').insert({id:user.id,name,points:0,data:blankData()}).select().single();
+  if(ins.error)console.error('create profile row failed; save will retry as upsert',ins.error);
   data=ins.data||{name,points:0,data:blankData()};
  }
  const d={...blankData(),...(data.data||{})};
@@ -507,7 +555,7 @@ async function loadProfile(user){
  if(migrated)setTimeout(()=>toast('✅ نقلنا تقدمك كضيف لحسابك، بقى محفوظ على السيرفر',true),600);
 }
 function auth(mode,msg){
- $('#nav').style.display='none';$('#who').textContent='';setSaveState('');const gb=document.getElementById('guestBanner');if(gb)gb.style.display='none';
+ $('#nav').style.display='none';$('#who').textContent='';setSaveState('');const lo=document.getElementById('logoutBtn');if(lo)lo.style.display='none';const bn=document.getElementById('bottomNav');if(bn)bn.style.display='none';const gb=document.getElementById('guestBanner');if(gb)gb.style.display='none';
  app.innerHTML=`<div class="authwrap"><div class="authhero"><div class="mark">🎓</div><h2>منصة أولى ثانوي</h2><p>دروس واختبارات وشهادات — كل مذاكرتك في مكان واحد</p></div><div class="card authcard">
  <h2>${mode==='up'?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
  ${mode==='up'?'<label>الاسم<input id="name" autocomplete="name"></label>':''}
@@ -569,7 +617,7 @@ function auth(mode,msg){
  };
 }
 function showStudentCode(code){
- $('#nav').style.display='none';$('#who').textContent='';
+ $('#nav').style.display='none';$('#who').textContent='';const lo=document.getElementById('logoutBtn');if(lo)lo.style.display='';
  app.innerHTML=`<div class="authwrap"><div class="card authcard" style="text-align:center">
  <div style="font-size:52px">🎉</div><h2>أهلاً بيك في المنصة!</h2>
  <p>ده كود الطالب بتاعك:</p>
@@ -581,7 +629,7 @@ function showStudentCode(code){
  $('#codeGo').onclick=()=>render('home');
 }
 window.copyStudentCode=async()=>{const c=me()&&me().studentCode;if(!c)return;try{await navigator.clipboard.writeText(c);toast('✅ اتنسخ الكود')}catch(e){toast('الكود: '+c,true)}};
-function shell(v){const _u=me();if(_u){_u.favs=_u.favs||[];_u.notes=_u.notes||{};_u.doneAt=_u.doneAt||{};_u.mock=_u.mock||{};_u.weeklyTarget=_u.weeklyTarget||10}view=v;$('#nav').style.display='flex';const gb=document.getElementById('guestBanner');if(gb)gb.style.display=guest?'block':'none';$('#who').textContent=(isOwner()?'👑 ':'')+me().name;$('#ownerNav').style.display=isOwner()?'':'none';
+function shell(v){const _u=me();if(_u){_u.favs=_u.favs||[];_u.notes=_u.notes||{};_u.doneAt=_u.doneAt||{};_u.mock=_u.mock||{};_u.weeklyTarget=_u.weeklyTarget||10}view=v;$('#nav').style.display='flex';const lo=document.getElementById('logoutBtn');if(lo)lo.style.display='';const bn=document.getElementById('bottomNav');if(bn)bn.style.display='';const gb=document.getElementById('guestBanner');if(gb)gb.style.display=guest?'block':'none';$('#who').textContent=(isOwner()?'👑 ':'')+me().name;$('#ownerNav').style.display=isOwner()?'':'none';
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));applyTheme()}
 function progress(u,sub){const all=lessons().filter(l=>!sub||l.subject===sub);const d=all.filter(l=>u.done.includes(l.id)).length;return{done:d,total:all.length,pct:all.length?Math.round(d/all.length*100):0}}
 
@@ -640,10 +688,7 @@ function home(){shell('home');checkBadges();const u=me(),p=progress(u);
  <div class="card"><h3>🏅 أوسمتي (${achievements(u).filter(a=>a[4]).length}/${achievements(u).length})</h3>
  <div class="badgegrid">${achievements(u).map(([id,ic,title,desc,on])=>`<div class="ach ${on?'on':''}"><div class="ic">${ic}</div><b>${title}</b><p style="color:var(--muted);font-size:13px;margin:4px 0">${desc}</p><span class="badge">${on?'✅ مفتوح':'🔒 لسه'}</span></div>`).join('')}</div></div>`})()}
 <h2 style="margin:20px 4px 12px">📚 المواد الدراسية</h2>
- <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s];return `<div class="card subj ${m[1]}"><div class="ic">${m[0]}</div><h3>${s}</h3><div class="bar"><i style="width:${q.pct}%"></i></div><p>${q.done}/${q.total} درس — ${q.pct}%</p><button class="btn" onclick="setFilter('${s}')">دروس ${s} ←</button></div>`}).join('')}</div>`;$('#saveGov').onclick=()=>{const v=$('#pgov').value;
-  if(!GOVERNORATES.includes(v))return $('#gerr').textContent='اختر المحافظة من القائمة 📍';
-  u.governorate=v;save(true);toast('✅ اتحفظت المحافظة: '+v);render('profile')};
- animateCounters()}
+ <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s];return `<div class="card subj ${m[1]}"><div class="ic">${m[0]}</div><h3>${s}</h3><div class="bar"><i style="width:${q.pct}%"></i></div><p>${q.done}/${q.total} درس — ${q.pct}%</p><button class="btn" onclick="setFilter('${s}')">دروس ${s} ←</button></div>`}).join('')}</div>`;animateCounters()}
 function lessonCard(l){const u=me();const fav=(u.favs||[]).includes(l.id);return `<div class="card lesson" onclick="openLesson('${l.id}')">
  <button class="favbtn ${fav?'on':''}" onclick="toggleFav(event,'${l.id}')" aria-label="${fav?'شيل من المفضلة':'ضيف للمفضلة'}" title="المفضلة">${fav?'⭐':'☆'}</button>
  ${l.videoUrl?'<div class="thumb">🎬</div>':`<img loading="lazy" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" alt="">`}
@@ -688,18 +733,22 @@ function bindAddLesson(after){const addBtn=$('#add');if(addBtn)addBtn.onclick=as
   if(!t)return $('#lerr').textContent='اكتب عنوان الدرس';
   if(!m)return $('#lerr').textContent='رابط يوتيوب مش صحيح';
   if(lessons().some(l=>l.id===m[1]))return $('#lerr').textContent='الدرس ده موجود أصلًا';
-  addBtn.disabled=true;
-  const{error}=await sb.from('custom_lessons').insert({title:t,subject:$('#ls').value,youtube_id:m[1],created_by:authUser.id});
-  if(error){addBtn.disabled=false;return $('#lerr').textContent='معرفناش نضيف الدرس: '+error.message}
-  await loadCustom();render(after);
+  addBtn.disabled=true;$('#lerr').textContent='';
+  try{const{error}=await sb.from('custom_lessons').insert({title:t,subject:$('#ls').value,youtube_id:m[1],created_by:authUser.id});
+   if(error)throw error}
+  catch(e){addBtn.disabled=false;return $('#lerr').textContent=actionError('معرفناش نضيف الدرس',e)}
+  await loadCustom();toast('✅ الدرس اتضاف للمنصة');render(after);
  };}
-window.editLesson=async i=>{const l=custom[i];const t=prompt('عنوان الدرس',l.title);if(t){const{error}=await sb.from('custom_lessons').update({title:t}).eq('id',l.dbId);if(error)return toast('معرفناش نعدل الدرس');await loadCustom();render(view)}};
-window.delLesson=async i=>{const l=custom[i];if(!confirm('تحذف الدرس ده؟'))return;
- const{error}=await sb.from('custom_lessons').delete().eq('id',l.dbId);
- if(error)return toast('معرفناش نحذف الدرس');
- if(l.storagePath){const r=await sb.storage.from('lesson-videos').remove([l.storagePath]);
-  if(r.error)toast('الدرس اتحذف من المنصة، بس ملف الفيديو لسه موجود في التخزين: '+r.error.message)}
- await loadCustom();render(view)};
+window.editLesson=async i=>{const l=custom[i];if(!l)return;const t=prompt('عنوان الدرس',l.title);if(!t||!t.trim())return;
+ try{const{error}=await sb.from('custom_lessons').update({title:t.trim()}).eq('id',l.dbId);if(error)throw error}
+ catch(e){return toast(actionError('معرفناش نعدل الدرس',e),true)}
+ await loadCustom();toast('✅ عنوان الدرس اتعدل');render(view)};
+window.delLesson=async i=>{const l=custom[i];if(!l||!confirm('تحذف الدرس ده؟'))return;
+ try{const{error}=await sb.from('custom_lessons').delete().eq('id',l.dbId);if(error)throw error}
+ catch(e){return toast(actionError('معرفناش نحذف الدرس',e),true)}
+ if(l.storagePath){try{const r=await sb.storage.from('lesson-videos').remove([l.storagePath]);
+   if(r.error)throw r.error}catch(e){toast(actionError('الدرس اتحذف من المنصة، بس ملف الفيديو لسه موجود في التخزين',e),true)}}
+ await loadCustom();toast('✅ الدرس اتحذف');render(view)};
 window.openLesson=id=>{current=id;const u=me();if(u){u.watch=[{id,at:Date.now()},...(u.watch||[]).filter(w=>w.id!==id)].slice(0,50);save()}render('player')};
 function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id===current),l=all[i],u=me();
  if(!l)return render('lessons');
@@ -744,23 +793,25 @@ async function bindComments(l){
   box.innerHTML=comments.length?comments.map(c=>`<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}</div><p style="margin:6px 0">${esc(c.body)}</p>${(isOwner()||(authUser&&c.user_id===authUser.id))?`<button class="btn ghost" onclick="delComment(${c.id})">🗑️ حذف</button>`:''}</div>`).join('')
    :'<p style="color:var(--muted)">لسه مفيش أسئلة على الدرس ده. كن أول واحد يسأل 👇</p>';
  };
- if(!ok)box.innerHTML='<p class="err">معرفناش نحمّل الأسئلة دلوقتي، حدّث الصفحة وحاول تاني.</p>';
+ if(!ok)box.innerHTML='<p class="err">'+esc(actionError('معرفناش نحمّل الأسئلة دلوقتي',commentsLoadError))+' — حدّث الصفحة وحاول تاني.</p>';
  else renderList();
  window.delComment=async id=>{
   if(!confirm('تحذف السؤال ده؟'))return;
-  const{error}=await sb.from('lesson_comments').delete().eq('id',id);
-  if(error)return toast('معرفناش نحذف السؤال: '+error.message);
-  comments=comments.filter(c=>c.id!==id);renderList();
+  try{const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)throw error}
+  catch(e){return toast(actionError('معرفناش نحذف السؤال',e),true)}
+  comments=comments.filter(c=>c.id!==id);renderList();toast('✅ السؤال اتحذف');
  };
  const btn=$('#postComment');
  if(btn)btn.onclick=async()=>{
   const body=$('#cbody').value.trim(),err=$('#cerr');
   if(!body)return err.textContent='اكتب سؤالك الأول';
+  if(!authUser)return err.textContent='لازم تسجل دخول بحسابك عشان تنشر سؤال';
   btn.disabled=true;err.textContent='';
-  const{data,error}=await sb.from('lesson_comments').insert({lesson_key:l.id,user_id:authUser.id,name:me().name,body}).select().single();
-  btn.disabled=false;
-  if(error)return err.textContent='معرفناش ننشر السؤال: '+error.message;
-  comments.push(data);$('#cbody').value='';renderList();
+  try{const{data,error}=await sb.from('lesson_comments').insert({lesson_key:String(l.id),user_id:authUser.id,name:me().name,body}).select().single();
+   if(error)throw error;
+   comments.push(data);$('#cbody').value='';renderList();toast('✅ سؤالك اتنشر')}
+  catch(e){err.textContent=actionError('معرفناش ننشر السؤال',e)}
+  finally{btn.disabled=false}
  };
 }
 let quiz=null;
@@ -870,10 +921,11 @@ function notesView(){shell('notes');
  ${isOwner()?`<button class="btn ghost" onclick="delNote(${n.id})">🗑️ حذف</button>`:''}</div></div>`).join('')||'<div class="card">لسه مفيش ملخصات في المادة دي.</div>'}</div>`}
 window.delNote=async id=>{
  const n=notes.find(x=>x.id===id);if(!n||!confirm('تحذف الملخص ده؟'))return;
- const{error}=await sb.from('lesson_notes').delete().eq('id',id);
- if(error)return toast('معرفناش نحذف الملخص: '+error.message);
- if(n.storage_path)await sb.storage.from('lesson-notes').remove([n.storage_path]);
- await loadNotes();render(view);
+ try{const{error}=await sb.from('lesson_notes').delete().eq('id',id);if(error)throw error}
+ catch(e){return toast(actionError('معرفناش نحذف الملخص',e),true)}
+ if(n.storage_path){try{const r=await sb.storage.from('lesson-notes').remove([n.storage_path]);if(r.error)throw r.error}
+  catch(e){toast(actionError('الملخص اتحذف من المنصة، بس الملف لسه موجود في التخزين',e),true)}}
+ await loadNotes();toast('✅ الملخص اتحذف');render(view);
 };
 window.downloadCert=subject=>{
  const u=me(),cv=document.createElement('canvas');cv.width=1600;cv.height=1131;
@@ -916,6 +968,7 @@ function settings(){shell('settings');const u=me();
  <h3>المؤثرات</h3><div class="switchrow"><span>🔊 مؤثرات صوتية (إجابة صح/غلط وأوسمة)</span><button class="btn ${u.sound?'gold':'ghost'}" onclick="toggleSound()">${u.sound?'شغالة 🔊':'مقفولة 🔇'}</button></div>
  <h3>شارك المنصة</h3><button class="btn" onclick="sharePlatform()">📤 ادعُ صاحبك للمنصة</button><h3>تطبيق المنصة</h3><button class="btn gold" onclick="installApp()">📱 نزّل المنصة كتطبيق</button>
  <p id="installMsg" style="color:var(--muted)"></p>
+ <h3>الحساب</h3><button class="btn" style="background:linear-gradient(120deg,#be123c,#e11d48)" onclick="logoutPlatform()">🚪 تسجيل الخروج</button>
  <p style="color:var(--muted)">نسخة المنصة <b dir="ltr">${APP_VERSION}</b></p>
  <p><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت تيليجرام @Islamsamehbot</a></p></div>`}
 window.setColor=c=>{me().color=c;save();render('settings')};
@@ -951,17 +1004,14 @@ function bindUploadLesson(){const btn=$('#uploadBtn');if(!btn)return;
    const videoUrl=pub.data.publicUrl;
    ok.textContent='⏳ الفيديو اترفع، بننشر الدرس للطلاب...';
    const{error}=await sb.from('custom_lessons').insert({title,subject,youtube_id:null,video_url:videoUrl,storage_path:path,unit:unit||null,description:desc||null,created_by:authUser.id});
-   if(error){await sb.storage.from('lesson-videos').remove([path]);throw error}
+   if(error){const cleanup=await sb.storage.from('lesson-videos').remove([path]);if(cleanup.error)console.error('cleanup uploaded video after lesson insert failed',cleanup.error);throw error}
    prog.style.display='none';
    ok.textContent='✅ تمام! الدرس اترفع واتنشر للطلاب';
    await loadCustom();
    setTimeout(()=>render('owner'),900);
   }catch(e){
    prog.style.display='none';btn.disabled=false;ok.textContent='';
-   const m=(e?.message||'').toLowerCase();
-   err.textContent=m.includes('bucket')||m.includes('not found')
-     ?'مكان تخزين الفيديوهات لسه مش متفعل، شغّل تحديث قاعدة البيانات الأول'
-     :'معرفناش نرفع الفيديو: '+(e?.message||'حاول تاني');
+   err.textContent=actionError('معرفناش نرفع الفيديو',e);
   }
  };}
 function bindUploadNote(){const btn=$('#uploadNoteBtn');if(!btn)return;
@@ -983,15 +1033,12 @@ function bindUploadNote(){const btn=$('#uploadNoteBtn');if(!btn)return;
    if(up.error)throw up.error;
    const fileUrl=sb.storage.from('lesson-notes').getPublicUrl(path).data.publicUrl;
    const{error}=await sb.from('lesson_notes').insert({title,subject,file_url:fileUrl,storage_path:path,created_by:authUser.id});
-   if(error){await sb.storage.from('lesson-notes').remove([path]);throw error}
+   if(error){const cleanup=await sb.storage.from('lesson-notes').remove([path]);if(cleanup.error)console.error('cleanup uploaded note after insert failed',cleanup.error);throw error}
    ok.textContent='✅ الملخص اترفع وبقى متاح للطلاب في «الملخصات»';
    await loadNotes();setTimeout(()=>render('owner'),900);
   }catch(e){
    btn.disabled=false;ok.textContent='';
-   const m=(e?.message||'').toLowerCase();
-   err.textContent=m.includes('bucket')||m.includes('not found')
-    ?'مكان تخزين الملخصات لسه مش متفعل، شغّل تحديث قاعدة البيانات الأول'
-    :'معرفناش نرفع الملخص: '+(e?.message||'حاول تاني');
+   err.textContent=actionError('معرفناش نرفع الملخص',e);
   }
  };}
 async function ownerView(){
@@ -1002,14 +1049,18 @@ async function ownerView(){
  let studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone,governorate').order('points',{ascending:false}).limit(200);
  if(studentsRes.error)studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone').order('points',{ascending:false}).limit(200);
  if(studentsRes.error)studentsRes=await sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200);
- const[{data:recentComments},{count:commentsCount}]=await Promise.all([
+ const[recentRes,countRes]=await Promise.all([
   sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
   sb.from('lesson_comments').select('id',{count:'exact',head:true})]);
+ const recentComments=recentRes.data,commentsCount=countRes.count;
+ const ownerDataError=studentsRes.error||recentRes.error||countRes.error;
+ if(ownerDataError)console.error('load owner dashboard data failed',ownerDataError);
  const allStudents=studentsRes.data;
  const students=(allStudents||[]).length;
  const top=(allStudents||[]).slice(0,5);
  await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
  app.innerHTML=`<div class="card ownerhead"><h2>👑 لوحة المالك</h2><p>كل التحكم في المنصة من هنا: الدروس، الإعلانات، وأرقام الطلاب.</p>
+ ${ownerDataError?`<p class="err">⚠️ ${esc(actionError('في بيانات في لوحة المالك معرفناش نحمّلها',ownerDataError))}</p>`:''}
  <div class="stats">
  <div class="stat"><b>${students??'—'}</b><span>طالب مسجل</span></div>
  <div class="stat"><b>${lessons().length}</b><span>درس في المنصة</span></div>
@@ -1030,7 +1081,7 @@ async function ownerView(){
 <div class="card"><h3>🛠️ وضع الصيانة / التحديث</h3>
  <p>${appSettings?(appSettings.maintenance?'🔴 <b>المنصة مقفولة على الطلاب دلوقتي</b> وبيشوفوا «المنصة بتتحدث». انت بس اللي تقدر تدخل.':'🟢 المنصة مفتوحة للطلاب عادي.'):'⚠️ وضع الصيانة لسه مش متفعل على السيرفر (محتاج تحديث قاعدة البيانات).'}</p>
  <label>رسالة التحديث اللي هتظهر للطلاب<textarea id="maintMsg" rows="2" placeholder="المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨">${esc((appSettings&&appSettings.message)||'')}</textarea></label>
- <button class="btn ${appSettings&&appSettings.maintenance?'gold':''}" onclick="toggleMaintenance()">${appSettings&&appSettings.maintenance?'✅ افتح المنصة للطلاب':'🛠️ اقفل المنصة للتحديث'}</button>
+ <button class="btn ${appSettings&&appSettings.maintenance?'gold':''}" id="maintToggle" onclick="toggleMaintenance()">${appSettings&&appSettings.maintenance?'✅ افتح المنصة للطلاب':'🛠️ اقفل المنصة للتحديث'}</button>
  <p style="color:var(--muted)">نسخة المنصة الحالية: <b dir="ltr">${APP_VERSION}</b></p></div>
 <div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
  <label>فلترة بالمحافظة 📍<select id="govFilter" onchange="filterOwnerGov(this.value)"><option value="">كل المحافظات (${students})</option>${GOVERNORATES.map(g=>{const n=(allStudents||[]).filter(t=>(t.governorate||t.data?.governorate)===g).length;return n?`<option value="${g}">${g} (${n})</option>`:''}).join('')}</select></label>
@@ -1074,15 +1125,21 @@ async function ownerView(){
  $('#pubAnn').onclick=async()=>{
   const t=$('#at').value.trim(),b=$('#ab').value.trim();
   if(!t||!b)return $('#aerr').textContent='اكتب عنوان الإعلان ونصه';
-  $('#pubAnn').disabled=true;
-  const{error}=await sb.from('announcements').insert({title:t,body:b});
-  if(error){$('#pubAnn').disabled=false;return $('#aerr').textContent='معرفناش ننشر الإعلان: '+error.message}
-  await loadAnnouncements();render('owner');
+  const pubBtn=$('#pubAnn');pubBtn.disabled=true;$('#aerr').textContent='';
+  try{const{error}=await sb.from('announcements').insert({title:t,body:b});if(error)throw error}
+  catch(e){pubBtn.disabled=false;return $('#aerr').textContent=actionError('معرفناش ننشر الإعلان',e)}
+  await loadAnnouncements();toast('✅ الإعلان اتنشر للطلاب');render('owner');
  };
 }
 window.filterOwnerGov=g=>{document.querySelectorAll('#studentsTable tr[data-gov]').forEach(r=>{r.style.display=(!g||r.dataset.gov===g)?'':'none'})};
-window.delOwnerComment=async id=>{if(confirm('تحذف السؤال ده؟')){const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)return toast('معرفناش نحذف السؤال');render('owner')}};
-window.delAnn=async id=>{if(confirm('تحذف الإعلان ده؟')){const{error}=await sb.from('announcements').delete().eq('id',id);if(error)return toast('معرفناش نحذف الإعلان');await loadAnnouncements();render('owner')}};
+window.delOwnerComment=async id=>{if(!confirm('تحذف السؤال ده؟'))return;
+ try{const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)throw error}
+ catch(e){return toast(actionError('معرفناش نحذف السؤال',e),true)}
+ toast('✅ السؤال اتحذف');render('owner')};
+window.delAnn=async id=>{if(!confirm('تحذف الإعلان ده؟'))return;
+ try{const{error}=await sb.from('announcements').delete().eq('id',id);if(error)throw error}
+ catch(e){return toast(actionError('معرفناش نحذف الإعلان',e),true)}
+ await loadAnnouncements();toast('✅ الإعلان اتحذف');render('owner')};
 let mock=null,mockTimer=null;
 function stopMockTimer(){if(mockTimer){clearInterval(mockTimer);mockTimer=null}}
 window.startMock=s=>{const bank=(QUIZZES[s]||[]).slice().sort(()=>Math.random()-.5).slice(0,15);
@@ -1178,23 +1235,57 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  ${u.governorate?'':'<p style="color:var(--muted)">لسه مخترتش محافظتك، اخترها عشان حسابك يبقى كامل 📍</p>'}
  <div class="err" id="gerr"></div><button class="btn" id="saveGov">💾 حفظ المحافظة</button>
  <div class="switchrow"><span>🔊 مؤثرات صوتية</span><button class="btn ${u.sound?'gold':'ghost'}" onclick="toggleSound()">${u.sound?'شغالة 🔊':'مقفولة 🔇'}</button></div></div>
+ <div class="card"><h3>🚪 تسجيل الخروج</h3><p style="color:var(--muted)">${guest?'تقدمك كضيف هيفضل محفوظ على الجهاز ده.':'هنحفظ تقدمك الأول وبعدين نخرجك من الحساب.'}</p><button class="btn" style="background:linear-gradient(120deg,#be123c,#e11d48)" onclick="logoutPlatform()">🚪 تسجيل الخروج</button></div>
  <div class="card"><h3>🏅 أوسمتي</h3><div class="badgegrid">${achievements(u).map(([id,ic,title,desc,on])=>`<div class="ach ${on?'on':''}"><div class="ic">${ic}</div><b>${title}</b><p style="color:var(--muted);font-size:13px;margin:4px 0">${desc}</p><span class="badge">${on?'✅ مفتوح':'🔒 لسه'}</span></div>`).join('')}</div></div>
  <div class="card"><h3>🏆 شهاداتي (${certList.filter(c=>c.full).length}/${SUBJECTS.length})</h3>
  ${certList.map(c=>c.full?`<p>🏆 <b>${c.s}</b> — شهادة مفتوحة <button class="btn gold" onclick="downloadCert('${c.s}')">⬇️ نزّلها PNG</button></p>`
  :`<div class="chartrow"><span>${c.s}</span><div class="chartbar"><i style="width:${c.p.pct}%"></i></div><span>🔒 ${c.p.pct}%</span></div>`).join('')}</div>`;
- const spp=$('#saveParentPhone');if(spp)spp.onclick=()=>{const v=normalizePhone($('#parentPhoneEdit').value);
+ const spp=$('#saveParentPhone');if(spp)spp.onclick=async()=>{const v=normalizePhone($('#parentPhoneEdit').value);
   if(!v)return $('#pperr').textContent='اكتب رقم صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)';
-  u.parentPhone=v;save(true);toast('✅ اتحفظ رقم ولي الأمر');render('profile')};
- $('#saveName').onclick=()=>{const v=$('#pname').value.trim();
+  spp.disabled=true;$('#pperr').textContent='';u.parentPhone=v;save(true);
+  const ok=await flushSave(true);spp.disabled=false;
+  if(!ok)return $('#pperr').textContent='الرقم اتحفظ على الجهاز، بس الحفظ على الحساب فشل: '+arabicReason(lastSaveError);
+  toast('✅ اتحفظ رقم ولي الأمر');render('profile')};
+ $('#saveName').onclick=async()=>{const btn=$('#saveName'),v=$('#pname').value.trim();
   if(v.length<2)return $('#perr').textContent='اكتب اسم صحيح (حرفين على الأقل)';
-  u.name=v;save(true);toast('✅ اتغير اسمك لـ '+v);render('profile')};
+  btn.disabled=true;$('#perr').textContent='';u.name=v;save(true);
+  const ok=await flushSave(true);btn.disabled=false;
+  if(!ok)return $('#perr').textContent='الاسم اتحفظ على الجهاز، بس الحفظ على الحساب فشل: '+arabicReason(lastSaveError);
+  toast('✅ اتغير اسمك لـ '+v);render('profile')};
+ $('#saveGov').onclick=async()=>{const btn=$('#saveGov'),v=$('#pgov').value;
+  if(!GOVERNORATES.includes(v))return $('#gerr').textContent='اختر المحافظة من القائمة 📍';
+  btn.disabled=true;$('#gerr').textContent='';u.governorate=v;save(true);
+  const ok=await flushSave(true);btn.disabled=false;
+  if(!ok)return $('#gerr').textContent='المحافظة اتحفظت على الجهاز، بس الحفظ على الحساب فشل: '+arabicReason(lastSaveError);
+  toast('✅ اتحفظت المحافظة: '+v);render('profile')};
  animateCounters()}
 function render(v){if(appSettings&&appSettings.maintenance&&!isOwner()){showMaintOverlay(appSettings.message,false);return}if(isOwner())hideMaintOverlay();if(!me())return auth('in');view=v||view;if(view!=='mock')stopMockTimer();
  ({home,lessons:lessonsView,notes:notesView,player,quiz:quizView,certs,board,settings,owner:ownerView,mistakes:mistakesView,cards:cardsView,mock:mockView,profile:profileView}[view]||home)()}
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='quiz')quiz=null;render(b.dataset.v)});
-$('#logout').onclick=async()=>{writeLocalBackup();if(!guest){await flushSave();await sb.auth.signOut()}authUser=null;profile=null;guest=false;authToken=null;savePending=false;auth('in')};
+let loggingOut=false;
+window.logoutPlatform=async()=>{
+ if(loggingOut||!profile)return;
+ const wasGuest=guest;
+ if(!confirm(wasGuest?'تخرج من وضع الضيف؟ تقدمك هيفضل محفوظ على الجهاز ده.':'متأكد إنك عايز تسجل الخروج؟ هنحفظ تقدمك الأول.'))return;
+ loggingOut=true;
+ const btns=document.querySelectorAll('#logoutBtn');btns.forEach(b=>b.disabled=true);
+ try{
+  writeLocalBackup();
+  if(!wasGuest){
+   save(true);
+   const saved=await flushSave(true);
+   if(!saved)toast('تقدمك محفوظ على الجهاز، بس الحفظ على الحساب ما كملش: '+arabicReason(lastSaveError),true);
+   const{error}=await sb.auth.signOut();
+   if(error)throw error;
+  }
+  authUser=null;profile=null;guest=false;authToken=null;savePending=false;lastSaveError=null;
+  setSaveState('');auth('in');toast(wasGuest?'خرجت من وضع الضيف، تقدمك محفوظ على الجهاز':'✅ سجلت الخروج بنجاح');
+ }catch(e){console.error('logout failed',e);toast(actionError('معرفناش نسجل الخروج',e),true)}
+ finally{loggingOut=false;btns.forEach(b=>b.disabled=false)}
+};
 sb.auth.onAuthStateChange(async(event,session)=>{
- if(event==='SIGNED_OUT'){authUser=null;profile=null;guest=false;auth('in')}
+ if(session&&session.access_token)authToken=session.access_token;
+ if(event==='SIGNED_OUT'&&!loggingOut&&profile&&!guest){authUser=null;profile=null;guest=false;authToken=null;auth('in')}
 });
 (async()=>{
  app.innerHTML='<div class="card" style="margin:40px auto;max-width:430px"><h2 style="text-align:center">🎓 منصة أولى ثانوي</h2>'+skeleton(4)+'</div>';
@@ -1259,14 +1350,19 @@ window.setAdv=(k,v)=>{if(k==='status')advStatus=v;else advSort=v;lessonsLimit=24
 /* ---- ratings (local + optional Supabase table lesson_ratings) ---- */
 let remoteRatings={};
 async function loadRatings(){try{const{data,error}=await sb.from('lesson_ratings').select('lesson_key,stars');
- if(error||!data)return;const agg={};data.forEach(r=>{agg[r.lesson_key]=agg[r.lesson_key]||[];agg[r.lesson_key].push(r.stars)});
- remoteRatings={};for(const k in agg)remoteRatings[k]=agg[k].reduce((a,b)=>a+b,0)/agg[k].length}catch(e){}}
+ if(error)throw error;if(!data)return;const agg={};data.forEach(r=>{agg[r.lesson_key]=agg[r.lesson_key]||[];agg[r.lesson_key].push(r.stars)});
+ remoteRatings={};for(const k in agg)remoteRatings[k]=agg[k].reduce((a,b)=>a+b,0)/agg[k].length}catch(e){console.error('load lesson ratings failed',e)}}
 function avgRating(id){const u=me();if(remoteRatings[id])return remoteRatings[id];return u&&u.ratings?u.ratings[id]||0:0}
-window.rateLesson=async(id,stars)=>{const u=ensureWC(me());u.ratings[id]=stars;save(true);
+window.rateLesson=async(id,stars)=>{const u=ensureWC(me());const prev=u.ratings[id]||0;u.ratings[id]=stars;save(true);
  document.querySelectorAll('.stars button').forEach((b,i)=>b.classList.toggle('on',i<stars));
  const m=document.getElementById('rateMsg');if(m)m.textContent='شكرًا! قيّمت الدرس '+stars+' من 5 ⭐';
- toast('⭐ اتحفظ تقييمك للدرس');
- if(!guest&&authUser){try{await sb.from('lesson_ratings').upsert({lesson_key:id,user_id:authUser.id,stars},{onConflict:'lesson_key,user_id'});loadRatings()}catch(e){}}};
+ if(guest||!authUser){toast('⭐ اتحفظ تقييمك على الجهاز');return}
+ try{const{error}=await sb.from('lesson_ratings').upsert({lesson_key:String(id),user_id:authUser.id,stars},{onConflict:'lesson_key,user_id'});
+  if(error)throw error;
+  toast('⭐ اتحفظ تقييمك للدرس');loadRatings()}
+ catch(e){console.error('save lesson rating failed',e);
+  if(m)m.textContent='تقييمك اتحفظ في حسابك، بس متوسط تقييمات الطلاب ما اتحدثش: '+arabicReason(e);
+  toast(actionError('معرفناش نحدّث متوسط تقييم الدرس',e),true)}};
 
 /* ---- pomodoro ---- */
 let pomo={mode:'focus',left:25*60,total:25*60,running:false,timer:null,cycle:0};
