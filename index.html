@@ -222,6 +222,13 @@ main{animation:pageIn .4s var(--ease)}
 .confirmYes{background:linear-gradient(120deg,#7c3aed,#a855f7);color:#fff;border:0;font:inherit;font-weight:900;cursor:pointer}
 .confirmNo{background:var(--mutedBg,#f1eefc);color:inherit;border:1px solid var(--border,#ddd6fe);font:inherit;font-weight:800;cursor:pointer}
 @media print{header,nav,#bottomNav,footer,#guestBanner,#toasts,.noPrint{display:none!important}body{background:#fff}main{max-width:100%;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
+
+#notifBell{position:relative;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;width:42px;height:42px;font-size:18px;cursor:pointer;flex:none}
+#notifBadge{position:absolute;top:-5px;inset-inline-end:-5px;background:#e11d48;color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:12px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+.notifItem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:var(--card);color:var(--text);border:1.5px solid var(--border);border-radius:16px;padding:13px;margin:8px 0;cursor:pointer;font:inherit}
+.notifItem.unread{border-color:#a855f7;background:rgba(168,85,247,.08)}
+.notifIcon{font-size:26px;line-height:1.2}
+.notifDot{width:11px;height:11px;border-radius:50%;background:#e11d48;flex:none;margin-top:6px}
 </style>
 </head>
 <body>
@@ -246,7 +253,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v10';
+const APP_VERSION='v11';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -1593,6 +1600,230 @@ render=function(v){if(!me())return _render(v);const req=v||view;view=req;
   else if(req==='player')enhancePlayer(u)}catch(e){console.warn('wc enhance',e)}};
 const _rlg=window.refreshLessonGrid;if(_rlg)window.refreshLessonGrid=function(){_rlg();try{enhanceLessons(ensureWC(me()))}catch(e){}};
 loadRatings();
+})();
+
+
+/* ===== Certificates with verification + Notification center ===== */
+(function(){
+function ensureCN(u){if(!u)return u;u.certsIssued=u.certsIssued||{};u.notifs=u.notifs||[];u.notifSeen=u.notifSeen||{};return u}
+const _blank2=blankData;blankData=function(){return{..._blank2(),certsIssued:{},notifs:[],notifSeen:{},browserNotif:false}};
+const _pd2=profileData;profileData=function(p){ensureCN(p);return{..._pd2(p),certsIssued:p.certsIssued,notifs:(p.notifs||[]).slice(0,50),notifSeen:p.notifSeen,browserNotif:!!p.browserNotif}};
+const _merge2=mergeProfiles;mergeProfiles=function(base,extra,pref){const m=_merge2(base,extra,pref);ensureCN(base);if(extra)ensureCN(extra);
+ m.certsIssued={...((extra&&extra.certsIssued)||{}),...(base.certsIssued||{})};
+ const nmap={};[...((extra&&extra.notifs)||[]),...(base.notifs||[])].forEach(n=>{if(n&&n.id)nmap[n.id]=n});
+ m.notifs=Object.values(nmap).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,50);
+ m.notifSeen={...((extra&&extra.notifSeen)||{}),...(base.notifSeen||{})};
+ m.browserNotif=!!(base.browserNotif||(extra&&extra.browserNotif));return m};
+
+/* ---------- certificates ---------- */
+function hashStr(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0)*4294967296+(h1>>>0)}
+function certCodeFor(u,subject,issuedAt){const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=hashStr(((authUser&&authUser.id)||u.email||u.name)+'|'+subject+'|'+String(issuedAt).slice(0,10));let code='';for(let i=0;i<6;i++){code+=chars[h%chars.length];h=Math.floor(h/chars.length)+i*97}return 'CERT-'+code}
+function certFull(u,s){const ls=lessons().filter(l=>l.subject===s);return ls.length&&ls.every(l=>u.done.includes(l.id)&&testPassed(u,l.id,'hw')&&testPassed(u,l.id,'exam'))}
+function certScore(u,s){const ls=lessons().filter(l=>l.subject===s);if(!ls.length)return 0;
+ const got=ls.reduce((a,l)=>a+Math.min(3,u.hw?.[l.id]||0)+Math.min(5,u.exam?.[l.id]||0),0);
+ return Math.round(got/(ls.length*8)*100)}
+async function issueCert(subject){const u=ensureCN(me());if(!u||!certFull(u,subject))return null;
+ let rec=u.certsIssued[subject];
+ if(!rec){const issuedAt=new Date().toISOString();
+  rec={code:certCodeFor(u,subject,issuedAt),issuedAt,score:certScore(u,subject),name:u.name,subject};
+  u.certsIssued[subject]=rec;save(true)}
+ if(authUser&&!guest){try{const{error}=await sb.from('certificates').upsert(
+   {code:rec.code,user_id:authUser.id,name:rec.name||u.name,subject,score:rec.score,issued_at:rec.issuedAt},
+   {onConflict:'code'});if(error)console.warn('certificate registry unavailable',error.message)}catch(e){console.warn('certificate registry unavailable',e)}}
+ return rec}
+function drawSeal(x,cx,cy){x.save();x.translate(cx,cy);
+ x.fillStyle='#b45309';x.beginPath();x.moveTo(-34,52);x.lineTo(-58,150);x.lineTo(-8,118);x.lineTo(14,158);x.lineTo(30,54);x.closePath();x.fill();
+ x.fillStyle='#d97706';x.beginPath();x.moveTo(34,52);x.lineTo(62,146);x.lineTo(10,116);x.lineTo(-12,154);x.lineTo(-28,54);x.closePath();x.fill();
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;x.fillStyle=i%2?'#f59e0b':'#fbbf24';x.beginPath();
+  x.ellipse(Math.cos(a)*72,Math.sin(a)*72,20,13,a,0,Math.PI*2);x.fill()}
+ const g=x.createRadialGradient(-24,-24,8,0,0,86);g.addColorStop(0,'#fde68a');g.addColorStop(1,'#d97706');
+ x.fillStyle=g;x.beginPath();x.arc(0,0,80,0,Math.PI*2);x.fill();
+ x.strokeStyle='#92400e';x.lineWidth=4;x.beginPath();x.arc(0,0,64,0,Math.PI*2);x.stroke();
+ x.fillStyle='#78350f';x.font='900 58px Tahoma, Arial';x.textAlign='center';x.fillText('🎓',0,8);
+ x.font='900 25px Tahoma, Arial';x.fillText('منصة أولى ثانوي',0,44);x.restore()}
+function drawCodeGrid(x,code,ox,oy,size){const n=21,cell=size/n;let h=hashStr(code);
+ const rnd=()=>{h=(Math.imul(h,1103515245)+12345)>>>0;return h/4294967296};
+ x.fillStyle='#fff';x.fillRect(ox-10,oy-10,size+20,size+20);
+ x.fillStyle='#2e1065';
+ const finder=(fx,fy)=>{x.fillRect(ox+fx*cell,oy+fy*cell,7*cell,7*cell);x.fillStyle='#fff';x.fillRect(ox+(fx+1)*cell,oy+(fy+1)*cell,5*cell,5*cell);x.fillStyle='#2e1065';x.fillRect(ox+(fx+2)*cell,oy+(fy+2)*cell,3*cell,3*cell)};
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){if((r<8&&c<8)||(r<8&&c>n-9)||(r>n-9&&c<8))continue;if(rnd()>.52)x.fillRect(ox+c*cell,oy+r*cell,cell,cell)}
+ finder(0,0);finder(n-7,0);finder(0,n-7)}
+window.downloadCert=async subject=>{const u=ensureCN(me());const rec=await issueCert(subject);
+ if(!rec){toast('🔒 الشهادة لسه مقفولة، كمّل دروس المادة وواجباتها وامتحاناتها الأول',true);return}
+ const cv=document.createElement('canvas');cv.width=1600;cv.height=1131;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,1600,1131);g.addColorStop(0,'#2e1065');g.addColorStop(.55,'#6d28d9');g.addColorStop(1,'#a855f7');
+ x.fillStyle=g;x.fillRect(0,0,1600,1131);
+ x.strokeStyle='#f59e0b';x.lineWidth=12;x.strokeRect(42,42,1516,1047);
+ x.strokeStyle='rgba(251,191,36,.75)';x.lineWidth=3;x.strokeRect(72,72,1456,987);
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.strokeRect(92,92,1416,947);
+ [[42,42],[1558,42],[42,1089],[1558,1089]].forEach(([cx,cy])=>{x.save();x.translate(cx,cy);x.rotate(Math.PI/4);
+  x.fillStyle='#fbbf24';x.fillRect(-26,-26,52,52);x.fillStyle='#6d28d9';x.fillRect(-14,-14,28,28);x.restore()});
+ x.textAlign='center';
+ x.fillStyle='#fbbf24';x.font='900 88px Tahoma, Arial';x.fillText('🏆 شهادة إتمام',800,215);
+ x.fillStyle='#ede9fe';x.font='700 42px Tahoma, Arial';x.fillText('تشهد منصة أولى ثانوي بأن الطالب',800,318);
+ let fs=96;x.font='900 '+fs+'px Tahoma, Arial';
+ while(x.measureText(u.name).width>1250&&fs>44){fs-=6;x.font='900 '+fs+'px Tahoma, Arial'}
+ x.fillStyle='#fff';x.fillText(u.name,800,452);
+ x.strokeStyle='#fbbf24';x.lineWidth=4;x.beginPath();x.moveTo(420,492);x.lineTo(1180,492);x.stroke();
+ x.fillStyle='#ede9fe';x.font='700 46px Tahoma, Arial';x.fillText('قد أتم بنجاح جميع دروس وواجبات وامتحانات مادة',800,578);
+ x.fillStyle='#fbbf24';x.font='900 80px Tahoma, Arial';x.fillText(subject,800,688);
+ x.fillStyle='#ede9fe';x.font='800 44px Tahoma, Arial';
+ x.fillText('بتقدير '+rec.score+'٪'+(rec.score>=90?' — امتياز 🌟':rec.score>=75?' — جيد جدًا ⭐':''),800,772);
+ const dateStr=new Date(rec.issuedAt).toLocaleDateString('ar-EG',{dateStyle:'long'});
+ x.font='700 38px Tahoma, Arial';x.fillText('تاريخ الإصدار: '+dateStr,800,848);
+ drawSeal(x,300,905);
+ drawCodeGrid(x,rec.code,1180,800,190);
+ x.fillStyle='#ede9fe';x.font='800 30px Tahoma, Arial';x.fillText('كود التحقق',1275,1032);
+ x.fillStyle='#fff';x.font='900 40px monospace';x.fillText(rec.code,800,985);
+ x.fillStyle='#ede9fe';x.font='700 30px Tahoma, Arial';
+ x.fillText('🎓 منصة أولى ثانوي — تحقق من الشهادة بالكود من قسم «الشهادات»',800,1042);
+ confetti();fanfare();
+ const a=document.createElement('a');a.download='شهادة-'+subject+'-'+rec.code+'.png';a.href=cv.toDataURL('image/png');a.click();
+ toast('🏆 شهادتك جاهزة، كود التحقق: '+rec.code,true)};
+function verifyBoxHTML(){return `<div class="card premium"><h3>🔎 تحقق من شهادة</h3>
+ <p style="color:var(--muted)">أي حد يقدر يتأكد إن الشهادة حقيقية: اكتب كود التحقق المكتوب عليها.</p>
+ <div class="row"><input id="certCodeIn" placeholder="CERT-XXXXXX" dir="ltr" style="flex:1;min-width:180px;text-align:center;font-weight:900;letter-spacing:2px" aria-label="كود التحقق من الشهادة">
+ <button class="btn gold" onclick="verifyCert()">تحقق ✅</button></div>
+ <div id="certVerifyRes" aria-live="polite"></div></div>`}
+window.verifyCert=async()=>{const inp=document.getElementById('certCodeIn'),res=document.getElementById('certVerifyRes');
+ if(!inp||!res)return;const code=inp.value.trim().toUpperCase();
+ if(!/^CERT-[A-Z0-9]{6}$/.test(code)){res.innerHTML='<p style="color:#e11d48;font-weight:800">اكتب الكود بصيغة CERT-XXXXXX زي ما هو مكتوب على الشهادة</p>';return}
+ res.innerHTML='<p>⏳ بنتحقق...</p>';
+ const u=me();const local=u&&ensureCN(u).certsIssued?Object.values(u.certsIssued).find(r=>r.code===code):null;
+ if(local){res.innerHTML=certValidHTML(local);return}
+ try{const{data,error}=await sb.from('certificates').select('code,name,subject,score,issued_at').eq('code',code).maybeSingle();
+  if(error)throw error;
+  res.innerHTML=data?certValidHTML({code:data.code,name:data.name,subject:data.subject,score:data.score,issuedAt:data.issued_at})
+   :'<p style="color:#e11d48;font-weight:900">❌ الكود ده مش موجود عندنا، الشهادة دي مش مسجلة في المنصة</p>'}
+ catch(e){console.warn('certificate verify unavailable',e);
+  res.innerHTML='<p style="color:#b45309;font-weight:800">⚠️ سجل التحقق العام لسه مش متفعل على السيرفر، فمش قادرين نتحقق من شهادات طلاب تانيين دلوقتي. شهاداتك انت بتتتحقق على طول من حسابك.</p>'}};
+function certValidHTML(r){return `<div style="border:2px solid #22c55e;background:rgba(34,197,94,.1);border-radius:16px;padding:16px;margin-top:12px;text-align:center">
+ <div style="font-size:40px">✅</div><h3 style="margin:4px">شهادة حقيقية ومسجلة</h3>
+ <p><b>${esc(r.name||'')}</b> أتم مادة <b>${esc(r.subject||'')}</b>${r.score!=null?' بتقدير '+r.score+'٪':''}<br>
+ <span style="color:var(--muted)">صدرت ${new Date(r.issuedAt).toLocaleDateString('ar-EG',{dateStyle:'long'})} · <span dir="ltr">${esc(r.code)}</span></span></p></div>`}
+window.openVerifyCert=()=>{closeWC();const d=document.createElement('div');d.className='wcModal';d.id='wcModal';
+ d.setAttribute('role','dialog');d.setAttribute('aria-label','التحقق من شهادة');
+ d.innerHTML=`<div class="wcBox" style="position:relative"><button type="button" aria-label="إغلاق" onclick="closeWC()" style="position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:20px;font-weight:900;cursor:pointer">✕</button>${verifyBoxHTML()}</div>`;
+ d.onclick=e=>{if(e.target===d)closeWC()};document.body.appendChild(d);
+ const i=document.getElementById('certCodeIn');if(i)i.focus()};
+function certsView2(){shell('certs');const u=ensureCN(me());
+ app.innerHTML=`<div class="card"><h2>🏆 الشهادات</h2><p>الشهادة بتفتح لما تخلص كل دروس المادة وواجباتها وامتحاناتها، وكل شهادة ليها كود تحقق يقدر أي حد يتأكد بيه إنها حقيقية.</p></div>`
+ +verifyBoxHTML()
+ +SUBJECTS.map(s=>{const p=progress(u,s);const ls=lessons().filter(l=>l.subject===s);const full=certFull(u,s);const rec=u.certsIssued[s];
+  return full?`<div class="card cert"><h2>🏆 شهادة إتمام — ${s}</h2><p>تشهد منصة أولى ثانوي بأن</p><h2>${esc(u.name)}</h2>
+   <p>أتم جميع دروس وواجبات وامتحانات مادة <b>${s}</b> بتقدير <b>${certScore(u,s)}٪</b></p>
+   ${rec?`<p>كود التحقق: <b dir="ltr" style="letter-spacing:2px">${esc(rec.code)}</b> · صدرت ${new Date(rec.issuedAt).toLocaleDateString('ar-EG')}</p>`:'<p style="color:var(--muted)">نزّل الشهادة وهيتولد لها كود تحقق خاص بيك</p>'}
+   <button class="btn gold" onclick="downloadCert('${s}')">⬇️ نزّل الشهادة كصورة PNG</button>
+   <button class="btn ghost" onclick="copyCertCode('${s}')">📋 انسخ كود التحقق</button></div>`
+  :`<div class="card"><h3>${s}</h3><div class="bar"><i style="width:${p.pct}%"></i></div><p>🔒 ${p.done}/${p.total} درس — واجبات ${ls.filter(l=>testPassed(u,l.id,'hw')).length}/${ls.length} — امتحانات ${ls.filter(l=>testPassed(u,l.id,'exam')).length}/${ls.length}</p></div>`}).join('')}
+window.copyCertCode=async s=>{const rec=await issueCert(s);if(!rec)return toast('🔒 الشهادة لسه مقفولة',true);
+ try{await navigator.clipboard.writeText(rec.code);toast('✅ اتنسخ كود التحقق '+rec.code)}catch(e){toast('كود التحقق: '+rec.code,true)};render('certs')};
+
+/* ---------- notifications ---------- */
+let notifInitDone=false;
+function unreadCount(u){return (u.notifs||[]).filter(n=>!n.read).length}
+function pushNotif(u,id,icon,title,body,target,silent){u.notifs=u.notifs||[];
+ if(u.notifs.some(n=>n.id===id))return false;
+ u.notifs.unshift({id,icon,title,body,at:Date.now(),read:false,target:target||'home'});
+ u.notifs=u.notifs.slice(0,50);
+ if(!silent)browserNotify(icon+' '+title,body);
+ return true}
+function genNotifs(){const u=me();if(!u)return;ensureCN(u);let changed=false;const silent=!notifInitDone;
+ const seen=u.notifSeen;
+ if(seen.ann===undefined){seen.ann=announcements.length?announcements[0].id:0;changed=true}
+ else if(announcements.length&&announcements[0].id!==seen.ann){
+  const a=announcements[0];changed=pushNotif(u,'ann-'+a.id,'📣','إعلان جديد: '+a.title,a.body,'home',silent)||changed;seen.ann=a.id;changed=true}
+ if(seen.lessons===undefined){seen.lessons=custom.length;changed=true}
+ else if(custom.length>seen.lessons){changed=pushNotif(u,'lessons-'+custom.length,'📚','درس جديد اتنشر','المالك ضاف درس جديد، ادخل شوفه','lessons',silent)||changed;seen.lessons=custom.length;changed=true}
+ if(seen.notes===undefined){seen.notes=notes.length;changed=true}
+ else if(notes.length>seen.notes){changed=pushNotif(u,'notes-'+notes.length,'📄','ملخص جديد','اترفع ملخص PDF جديد في قسم الملخصات','notes',silent)||changed;seen.notes=notes.length;changed=true}
+ if(!(u.daily&&u.daily[today()]))
+  changed=pushNotif(u,'daily-'+today(),'⚡','تحدي اليوم مستنيك','حل سؤال النهاردة واكسب +15 نقطة','home',silent)||changed;
+ if((u.streak||0)>0&&u.lastDay!==today())
+  changed=pushNotif(u,'streak-'+today(),'🔥','الستريك بتاعك في خطر','عندك ستريك '+u.streak+' أيام، ادخل ذاكر النهارده عشان ما يضيعش','home',silent)||changed;
+ const wd=weeklyDone(u),wt=u.weeklyTarget||10,wp=wt?wd/wt:0;
+ const wk=new Date(weekStart()).toISOString().slice(0,10);
+ if(wp>=1)changed=pushNotif(u,'weekly-'+wk+'-100','🎯','حققت هدف الأسبوع','خلصت '+wd+' دروس الأسبوع ده، وحش! 🎉','home',silent)||changed;
+ else if(wp>=.5)changed=pushNotif(u,'weekly-'+wk+'-50','🎯','نص هدف الأسبوع خلص','خلصت '+wd+' من '+wt+' دروس، كمّل كده 💪','home',silent)||changed;
+ if(changed){save();updateBell()}
+ notifInitDone=true}
+function updateBell(){const b=document.getElementById('notifBadge');const bell=document.getElementById('notifBell');
+ if(!bell)return;const u=me();bell.style.display=u?'':'none';
+ const n=u?unreadCount(ensureCN(u)):0;
+ if(b){b.textContent=n>9?'9+':n;b.style.display=n?'flex':'none'}}
+function buildBell(){const hs=document.querySelector('.headside');
+ if(hs&&!document.getElementById('notifBell')){
+  const b=document.createElement('button');b.id='notifBell';b.type='button';
+  b.setAttribute('aria-label','الإشعارات');b.style.display='none';
+  b.innerHTML='🔔<span id="notifBadge"></span>';b.onclick=openNotifs;hs.prepend(b)}
+ updateBell()}
+window.openNotifs=()=>{const u=ensureCN(me());if(!u)return;closeWC();genNotifs();
+ const d=document.createElement('div');d.className='wcModal';d.id='wcModal';
+ d.setAttribute('role','dialog');d.setAttribute('aria-label','الإشعارات');
+ const items=(u.notifs||[]).map(n=>`<button class="notifItem${n.read?'':' unread'}" onclick="openNotif('${n.id}')">
+  <span class="notifIcon">${n.icon}</span><span style="flex:1;text-align:start"><b>${esc(n.title)}</b><br>
+  <small style="color:var(--muted)">${esc(n.body||'')}</small><br>
+  <small style="color:var(--muted)">${fmtDate(n.at)}</small></span>${n.read?'':'<span class="notifDot"></span>'}</button>`).join('');
+ d.innerHTML=`<div class="wcBox" style="position:relative"><button type="button" aria-label="إغلاق الإشعارات" onclick="closeWC()" style="position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:20px;font-weight:900;cursor:pointer">✕</button>
+ <h3 style="margin-top:0;padding-inline-end:52px">🔔 إشعاراتي ${unreadCount(u)?'('+unreadCount(u)+' جديد)':''}</h3>
+ ${items||emptyState('🔔','مفيش إشعارات لسه','لما يحصل حاجة مهمة هتلاقيها هنا')}
+ <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="markAllNotifs()">✔️ علّم الكل كمقروء</button>
+ <button class="btn" onclick="closeWC();render('settings')">⚙️ إعدادات الإشعارات</button></div>
+ <p style="color:var(--muted);font-size:13px">الإشعارات بتوصلك وانت فاتح المنصة.</p></div>`;
+ d.onclick=e=>{if(e.target===d)closeWC()};document.body.appendChild(d)};
+window.openNotif=id=>{const u=ensureCN(me());const n=(u.notifs||[]).find(x=>x.id===id);
+ if(n){n.read=true;save();updateBell();closeWC();render(n.target||'home')}};
+window.markAllNotifs=()=>{const u=ensureCN(me());(u.notifs||[]).forEach(n=>n.read=true);save();updateBell();openNotifs()};
+async function browserNotify(title,body){const u=me();
+ if(!u||!u.browserNotif||!('Notification' in window)||Notification.permission!=='granted')return;
+ try{const reg=navigator.serviceWorker?await navigator.serviceWorker.getRegistration():null;
+  if(reg&&reg.showNotification)await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar'});
+  else new Notification(title,{body,icon:'icon-192.png'})}catch(e){console.warn('browser notification failed',e)}}
+window.enableBrowserNotifs=async()=>{const u=ensureCN(me());
+ if(!('Notification' in window)){toast('المتصفح ده مش بيدعم الإشعارات',true);return}
+ let perm=Notification.permission;
+ if(perm==='default')perm=await Notification.requestPermission();
+ if(perm==='granted'){u.browserNotif=true;save(true);toast('🔔 إشعارات المتصفح اشتغلت');
+  browserNotify('🔔 إشعارات منصة أولى ثانوي','هنفكرك بتحدي اليوم والستريك وانت فاتح المنصة')}
+ else{u.browserNotif=false;save(true);toast('الإشعارات مرفوضة من المتصفح، فعّلها من إعدادات الموقع في Chrome',true)}
+ render('settings')};
+window.disableBrowserNotifs=()=>{const u=ensureCN(me());u.browserNotif=false;save(true);toast('🔕 إشعارات المتصفح اتقفلت');render('settings')};
+function enhanceSettings(){const main=document.getElementById('app');
+ if(!main||document.getElementById('notifSettings'))return;const u=ensureCN(me());
+ const perm=('Notification' in window)?Notification.permission:'unsupported';
+ const card=document.createElement('div');card.className='card';card.id='notifSettings';
+ card.innerHTML=`<h3>🔔 الإشعارات</h3>
+ <p style="color:var(--muted)">إشعارات جوه المنصة (الجرس فوق) شغالة على طول: إعلانات، تحدي اليوم، الستريك، وهدف الأسبوع. إشعارات المتصفح بتوصلك وانت فاتح المنصة بس.</p>
+ ${perm==='unsupported'?'<p>المتصفح ده مش بيدعم إشعارات المتصفح.</p>'
+  :u.browserNotif&&perm==='granted'?'<p>✅ إشعارات المتصفح شغالة</p><button class="btn ghost" onclick="disableBrowserNotifs()">🔕 اقفل إشعارات المتصفح</button>'
+  :'<button class="btn gold" onclick="enableBrowserNotifs()">🔔 فعّل إشعارات المتصفح</button>'}
+ <button class="btn ghost" onclick="openNotifs()">🔔 افتح إشعاراتي</button>`;
+ main.appendChild(card)}
+const _checkBadges=checkBadges;
+checkBadges=function(){const u=me();const before=u?[...(u.badges||[])]:[];_checkBadges();
+ if(!u)return;ensureCN(u);let changed=false;
+ (u.badges||[]).filter(id=>!before.includes(id)).forEach(id=>{
+  const a=achievements(u).find(x=>x[0]===id);
+  changed=pushNotif(u,'badge-'+id,'🏅','وسام جديد: '+(a?a[1]+' '+a[2]:id),'فتحت وسام جديد وكسبت +20 نقطة','profile',false)||changed});
+ if(changed){save();updateBell()}};
+setInterval(()=>{if(me())genNotifs()},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me())genNotifs()});
+
+/* ---------- wrap render + auth ---------- */
+const _render2=render;
+render=function(v){const req=v||view;_render2(v);buildBell();
+ if(!me()){updateBell();return}
+ try{genNotifs();updateBell();
+  if(req==='certs')certsView2();
+  else if(req==='settings')enhanceSettings()}catch(e){console.warn('cert/notif enhance',e)}};
+const _auth2=auth;
+auth=function(mode,msg){_auth2(mode,msg);buildBell();updateBell();
+ const card=document.querySelector('.authcard');
+ if(card&&!document.getElementById('authVerifyBtn')){
+  const b=document.createElement('button');b.id='authVerifyBtn';b.className='btn ghost';
+  b.style.width='100%';b.style.marginTop='10px';b.textContent='🔎 تحقق من شهادة';
+  b.onclick=openVerifyCert;card.appendChild(b)}};
+buildBell();
 })();
 
 </script>

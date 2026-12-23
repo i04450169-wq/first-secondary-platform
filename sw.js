@@ -1,5 +1,5 @@
 // منصة أولى ثانوي — service worker
-const CACHE = 'first-secondary-platform-v10';
+const CACHE = 'first-secondary-platform-v11';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -37,6 +37,16 @@ self.addEventListener('fetch', (event) => {
         return res;
       }).catch(() => cached);
       return cached || network;
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({type:'window',includeUncontrolled:true}).then((list)=>{
+      for(const c of list){if('focus' in c)return c.focus()}
+      if(clients.openWindow)return clients.openWindow('./');
     })
   );
 });
