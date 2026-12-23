@@ -15,7 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - uses: android-actions/setup-android@v3
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
       - name: Init TWA project
@@ -60,8 +59,8 @@ jobs:
           }
           JSON
           mkdir -p ~/.bubblewrap
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json; ls "$ANDROID_HOME" || true; yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "/usr/local/lib/android/sdk" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json; ls /usr/local/lib/android/sdk; yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true; /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
           printf 'n\n' | bubblewrap init --manifest=https://i04450169-wq.github.io/first-secondary-platform/manifest.json --directory=. || true
           ls -la
       - name: Create signing key
