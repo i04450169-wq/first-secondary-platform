@@ -1,0 +1,84 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+      - name: Init TWA project
+        run: |
+          mkdir -p apk-build && cd apk-build
+          cat > twa-manifest.json <<'JSON'
+          {
+            "packageId": "app.firstsecondary.platform",
+            "host": "i04450169-wq.github.io",
+            "name": "منصة أولى ثانوي",
+            "launcherName": "المنصة",
+            "display": "standalone",
+            "themeColor": "#4c1d95",
+            "navigationColor": "#4c1d95",
+            "backgroundColor": "#4c1d95",
+            "enableNotifications": true,
+            "startUrl": "/first-secondary-platform/",
+            "iconUrl": "https://i04450169-wq.github.io/first-secondary-platform/icon-512.png",
+            "maskableIconUrl": "https://i04450169-wq.github.io/first-secondary-platform/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": { "path": "./android.keystore", "alias": "android" },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://i04450169-wq.github.io/first-secondary-platform/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": { "enabled": false },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://i04450169-wq.github.io/first-secondary-platform/",
+            "minSdkVersion": 21,
+            "orientation": "portrait",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": ""
+          }
+          JSON
+          yes | bubblewrap init --manifest=https://i04450169-wq.github.io/first-secondary-platform/manifest.json --directory=. || true
+          ls -la
+      - name: Create signing key
+        working-directory: apk-build
+        run: |
+          if [ ! -f android.keystore ]; then
+            keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass platform123 -keypass platform123 -dname "CN=Eslam Sameh, OU=Platform, O=First Secondary, L=Giza, S=Giza, C=EG"
+          fi
+      - name: Build APK
+        working-directory: apk-build
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: platform123
+          BUBBLEWRAP_KEY_PASSWORD: platform123
+        run: |
+          yes | bubblewrap build --skipPwaValidation || yes | bubblewrap build
+          ls -la *.apk *.aab 2>/dev/null || find . -name "*.apk" -o -name "*.aab"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v1
+          name: منصة أولى ثانوي - تطبيق أندرويد
+          files: |
+            apk-build/app-release-signed.apk
+            apk-build/app-release-bundle.aab
