@@ -1,11 +1,17 @@
 // منصة أولى ثانوي — service worker
-const CACHE = 'first-secondary-platform-v5';
+const CACHE = 'first-secondary-platform-v6';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
+  // Do NOT skipWaiting here: the page shows «المنصة بتتحدث» first,
+  // then asks us to activate via a SKIP_WAITING message.
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(SHELL))
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

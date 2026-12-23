@@ -202,6 +202,12 @@ main{animation:pageIn .4s var(--ease)}
 .obDots i{width:10px;height:10px;border-radius:50%;background:var(--border)}
 .obDots i.on{background:linear-gradient(120deg,#7c3aed,#d946ef);width:28px;border-radius:99px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.maintOverlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(150deg,#2e1065,#4c1d95 55%,#701a75);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+.maintOverlay h2{font-size:clamp(26px,6vw,40px);margin:0}
+.maintOverlay p{font-size:18px;opacity:.92;max-width:520px;margin:0;line-height:1.8}
+.maintSpin{width:64px;height:64px;border-radius:50%;border:7px solid rgba(255,255,255,.25);border-top-color:#fbbf24;animation:maintSpin 1s linear infinite}
+@keyframes maintSpin{to{transform:rotate(360deg)}}
+.maintOverlay .ownerLink{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer;opacity:.85}
 @media print{header,nav,#bottomNav,footer,#guestBanner,#toasts,.noPrint{display:none!important}body{background:#fff}main{max-width:100%;padding:0}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
 </style>
 </head>
@@ -216,7 +222,7 @@ main{animation:pageIn .4s var(--ease)}
 </nav>
 <main id="app"></main><div id="toasts" aria-live="polite"></div>
 <footer>الحسابات والتقدم محفوظة على السيرفر وتقدر تدخل من أي جهاز. وضع الضيف للتجربة على الجهاز ده بس. 👑 دخول المالك بنفس إيميله عشان تظهر لوحة المالك.<br>
-<a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام @Islamsamehbot</a></footer>
+<a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام @Islamsamehbot</a><br><span id="appVersion"></span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUBJECTS=["العربي","الإنجليزي","الرياضيات","العلوم المتكاملة","التاريخ","الفلسفة والمنطق"];
@@ -227,6 +233,8 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
+const APP_VERSION='v6';
+const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
 const SUBJ_META={'العربي':['📖','s0'],'الإنجليزي':['🔤','s1'],'الرياضيات':['➗','s2'],'العلوم المتكاملة':['🔬','s3'],'التاريخ':['🏺','s4'],'الفلسفة والمنطق':['🧠','s5']};
@@ -288,7 +296,7 @@ window.sharePlatform=async()=>{
  catch(e){toast('رابط المنصة: '+url,true)}
 };
 
-let codeCols=null; // null=unknown, true=columns exist, false=missing (pre-SQL)
+let codeCols=null,govCol=null; // null=unknown, true=columns exist, false=missing (pre-SQL)
 function genStudentCode(){const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';const buf=new Uint32Array(5);(window.crypto||{}).getRandomValues?crypto.getRandomValues(buf):buf.forEach((_,i)=>buf[i]=Math.random()*1e9);for(let i=0;i<5;i++)c+=chars[buf[i]%chars.length];return 'IS-'+c}
 function normalizePhone(v){let t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-()]/g,'');
  if(t.startsWith('+20'))t='0'+t.slice(3);else if(t.startsWith('0020'))t='0'+t.slice(4);else if(t.startsWith('20')&&t.length===12)t='0'+t.slice(2);
@@ -296,8 +304,8 @@ function normalizePhone(v){let t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤
 function normalizeCode(v){let t=String(v||'').trim().toUpperCase().replace(/\s/g,'');if(!t)return'';if(!t.startsWith('IS-'))t='IS-'+t.replace(/^IS/,'');return t}
 async function codeTaken(code){try{const{data,error}=await sb.rpc('email_for_student_code',{code});if(error)return null;return !!data}catch(e){return null}}
 async function freshStudentCode(){for(let i=0;i<8;i++){const c=genStudentCode();const taken=await codeTaken(c);if(taken===false||taken===null)return c}return genStudentCode()}
-function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light',mistakes:[],recentSearches:[],badges:[],daily:{},fixedMistakes:0,favs:[],notes:{},sound:false,doneAt:{},weeklyTarget:10,mock:{}}}
-function profileData(p){return{done:p.done||[],streak:p.streak||0,lastDay:p.lastDay||null,color:p.color||'#7c3aed',quiz:p.quiz||{},watch:p.watch||[],hw:p.hw||{},exam:p.exam||{},mode:p.mode||'light',mistakes:p.mistakes||[],recentSearches:p.recentSearches||[],badges:p.badges||[],daily:p.daily||{},fixedMistakes:p.fixedMistakes||0,favs:p.favs||[],notes:p.notes||{},sound:!!p.sound,doneAt:p.doneAt||{},weeklyTarget:p.weeklyTarget||10,mock:p.mock||{},studentCode:p.studentCode||null,parentPhone:p.parentPhone||null}}
+function blankData(){return{done:[],streak:0,lastDay:null,color:'#7c3aed',quiz:{},watch:[],hw:{},exam:{},mode:'light',mistakes:[],recentSearches:[],badges:[],daily:{},fixedMistakes:0,favs:[],notes:{},sound:false,doneAt:{},weeklyTarget:10,mock:{},governorate:null}}
+function profileData(p){return{done:p.done||[],streak:p.streak||0,lastDay:p.lastDay||null,color:p.color||'#7c3aed',quiz:p.quiz||{},watch:p.watch||[],hw:p.hw||{},exam:p.exam||{},mode:p.mode||'light',mistakes:p.mistakes||[],recentSearches:p.recentSearches||[],badges:p.badges||[],daily:p.daily||{},fixedMistakes:p.fixedMistakes||0,favs:p.favs||[],notes:p.notes||{},sound:!!p.sound,doneAt:p.doneAt||{},weeklyTarget:p.weeklyTarget||10,mock:p.mock||{},studentCode:p.studentCode||null,parentPhone:p.parentPhone||null,governorate:p.governorate||null}}
 function localKey(){return guest?'p_guest':(authUser?'p_user_'+authUser.id:null)}
 function writeLocalBackup(){if(!profile)return;const k=localKey();if(!k)return;
  try{const snap={name:profile.name,email:profile.email,points:profile.points||0,...profileData(profile)};
@@ -323,11 +331,13 @@ async function flushSave(){
  saveInFlight=true;setSaveState('⏳ بيتحفظ...');
  const row={id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()};
  if(codeCols!==false){row.student_code=profile.studentCode||null;row.parent_phone=profile.parentPhone||null}
+ if(govCol!==false)row.governorate=profile.governorate||null;
  let ok=false;
  for(let attempt=0;attempt<3&&!ok;attempt++){
   try{let{error}=await sb.from('profiles').upsert(row);
+   if(error&&/governorate/i.test(error.message||'')){govCol=false;delete row.governorate;({error}=await sb.from('profiles').upsert(row))}
    if(error&&/student_code|parent_phone|column/i.test(error.message||'')){codeCols=false;delete row.student_code;delete row.parent_phone;({error}=await sb.from('profiles').upsert(row))}
-   else if(!error)codeCols=true;
+   else if(!error){codeCols=true;if('governorate' in row)govCol=true}
    if(error)throw error;ok=true}
   catch(e){console.warn('save profile attempt '+(attempt+1),e&&e.message);
    if(attempt<2)await new Promise(r=>setTimeout(r,attempt===0?500:1500))}
@@ -342,7 +352,7 @@ function flushSaveBeacon(){
  if(guest||!authUser||!profile||!savePending||!authToken)return;
  try{fetch(SUPABASE_URL+'/rest/v1/profiles?on_conflict=id',{method:'POST',keepalive:true,
   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+authToken,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},
-  body:JSON.stringify(Object.assign({id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()},codeCols!==false?{student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null}:{}))}).catch(()=>{})}catch(e){}
+  body:JSON.stringify(Object.assign({id:authUser.id,name:profile.name,points:profile.points||0,data:profileData(profile),updated_at:new Date().toISOString()},Object.assign(codeCols!==false?{student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null}:{},govCol!==false?{governorate:profile.governorate||null}:{})))}).catch(()=>{})}catch(e){}
 }
 window.addEventListener('online',()=>{if(savePending)flushSave()});
 window.addEventListener('offline',()=>{if(savePending)setSaveState('⚠️ مش متصل، هيتحفظ لما النت يرجع')});
@@ -372,7 +382,7 @@ function mergeProfiles(base,extra,preferExtraPrefs){
   color:preferExtraPrefs?(extra.color||base.color):base.color,
   mode:preferExtraPrefs?(extra.mode||base.mode):base.mode,
   sound:preferExtraPrefs?!!extra.sound:!!base.sound,
-  weeklyTarget:preferExtraPrefs?(extra.weeklyTarget||base.weeklyTarget||10):(base.weeklyTarget||10),studentCode:base.studentCode||extra.studentCode||null,parentPhone:(preferExtraPrefs&&extra.parentPhone)?extra.parentPhone:(base.parentPhone||extra.parentPhone||null)}}
+  weeklyTarget:preferExtraPrefs?(extra.weeklyTarget||base.weeklyTarget||10):(base.weeklyTarget||10),studentCode:base.studentCode||extra.studentCode||null,parentPhone:(preferExtraPrefs&&extra.parentPhone)?extra.parentPhone:(base.parentPhone||extra.parentPhone||null),governorate:(preferExtraPrefs&&extra.governorate)?extra.governorate:(base.governorate||extra.governorate||null)}}
 function hasProgress(p){return!!p&&(((p.points||0)>0)||(p.done||[]).length||(p.favs||[]).length||Object.keys(p.daily||{}).length||Object.keys(p.hw||{}).length||Object.keys(p.exam||{}).length||Object.keys(p.mock||{}).length||Object.keys(p.notes||{}).length||(p.mistakes||[]).length)}
 function touch(u){const t=today();if(u.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.streak=(u.lastDay===y)?(u.streak||0)+1:1;u.lastDay=t;save()}}
 function applyTheme(){const u=me();document.documentElement.style.setProperty('--accent',u?.color||'#7c3aed');document.documentElement.dataset.theme=(u?.mode==='dark')?'dark':'light'}
@@ -385,6 +395,50 @@ function authErr(e){
  if(m.includes('rate limit')||m.includes('too many'))return 'حاولت كتير، استنى شوية وحاول تاني';
  return 'حصلت مشكلة، حاول تاني';
 }
+
+/* ===== Update / maintenance mode ===== */
+let appSettings=null,maintOverlayShown=false,maintPollStarted=false;
+function showMaintOverlay(msg,ownerBtn){
+ let ov=document.getElementById('maintOverlay');
+ if(!ov){ov=document.createElement('div');ov.id='maintOverlay';ov.className='maintOverlay';document.body.appendChild(ov)}
+ ov.innerHTML='<div style="font-size:64px">🛠️</div><h2>المنصة بتتحدث دلوقتي</h2><div class="maintSpin" role="status" aria-label="جاري التحديث"></div><p>'+esc(msg||'ثواني وهنفتح بالنسخة الجديدة ✨')+'</p>'+(ownerBtn?'<button class="ownerLink" id="maintOwnerBtn">👑 دخول المالك</button>':'');
+ ov.style.display='flex';maintOverlayShown=true;
+ const b=document.getElementById('maintOwnerBtn');
+ if(b)b.onclick=()=>{hideMaintOverlay();if(!me())auth('in')};
+}
+function hideMaintOverlay(){const ov=document.getElementById('maintOverlay');if(ov)ov.style.display='none';maintOverlayShown=false}
+async function fetchAppSettings(){
+ try{const{data,error}=await sb.from('app_settings').select('*').eq('id',1).maybeSingle();
+  if(error)return null; // table not created yet: degrade gracefully, platform stays open
+  return data||null}catch(e){return null}
+}
+async function checkMaintenance(){
+ const prev=appSettings;
+ appSettings=await fetchAppSettings();
+ const on=!!(appSettings&&appSettings.maintenance);
+ if(on&&!isOwner()){showMaintOverlay(appSettings.message,!me());return true}
+ if(!on&&maintOverlayShown&&prev&&prev.maintenance){
+  hideMaintOverlay();toast('✅ المنصة فتحت بالنسخة الجديدة',true);
+  setTimeout(()=>location.reload(),700);return false}
+ if(isOwner())hideMaintOverlay();
+ return false;
+}
+function startMaintenancePoll(){
+ if(maintPollStarted)return;maintPollStarted=true;
+ setInterval(()=>{checkMaintenance()},60000);
+}
+window.toggleMaintenance=async()=>{
+ if(!isOwner())return;
+ const msgEl=document.getElementById('maintMsg');
+ const message=(msgEl&&msgEl.value.trim())||'المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨';
+ const next=!(appSettings&&appSettings.maintenance);
+ if(next&&!confirm('هتقفل المنصة على كل الطلاب وتظهر لهم «المنصة بتتحدث». متأكد؟'))return;
+ const{data,error}=await sb.from('app_settings').upsert({id:1,maintenance:next,message,updated_at:new Date().toISOString()}).select().single();
+ if(error)return toast('معرفناش نغير وضع الصيانة — اتأكد إن تحديث قاعدة البيانات اتشغل',true);
+ appSettings=data;hideMaintOverlay();
+ toast(next?'🛠️ وضع التحديث اشتغل، المنصة مقفولة على الطلاب دلوقتي':'✅ المنصة فتحت للطلاب بالنسخة الجديدة',true);
+ render('owner');
+};
 async function loadCustom(){
  customLoading=true;customError='';
  try{
@@ -427,6 +481,8 @@ async function loadProfile(user){
  if('student_code' in data||'parent_phone' in data)codeCols=true;
  profile.studentCode=data.student_code||d.studentCode||user.user_metadata?.student_code||null;
  profile.parentPhone=data.parent_phone||d.parentPhone||user.user_metadata?.parent_phone||null;
+ if('governorate' in data)govCol=true;
+ profile.governorate=data.governorate||d.governorate||user.user_metadata?.governorate||null;
  if(!profile.studentCode)profile.studentCode=await freshStudentCode();
  // Merge local backup (unsaved/offline work) so nothing is lost
  const local=readLocalBackup('p_user_'+user.id);
@@ -443,6 +499,7 @@ async function loadProfile(user){
  }catch(e){}
  if(!profile.studentCode)profile.studentCode=data.student_code||d.studentCode||user.user_metadata?.student_code||await freshStudentCode();
  if(!profile.parentPhone)profile.parentPhone=data.parent_phone||d.parentPhone||user.user_metadata?.parent_phone||null;
+ if(!profile.governorate)profile.governorate=data.governorate||d.governorate||user.user_metadata?.governorate||null;
  profile.email=user.email;
  await Promise.all([loadCustom(),loadBoard(),loadAnnouncements(),loadNotes()]);
  touch(profile);
@@ -454,8 +511,9 @@ function auth(mode,msg){
  app.innerHTML=`<div class="authwrap"><div class="authhero"><div class="mark">🎓</div><h2>منصة أولى ثانوي</h2><p>دروس واختبارات وشهادات — كل مذاكرتك في مكان واحد</p></div><div class="card authcard">
  <h2>${mode==='up'?'إنشاء حساب جديد':'تسجيل الدخول'}</h2>
  ${mode==='up'?'<label>الاسم<input id="name" autocomplete="name"></label>':''}
- <label>${mode==='up'?'الإيميل':'الإيميل أو كود الطالب'}<input id="email" type="${mode==='up'?'email':'text'}" autocomplete="username" placeholder="${mode==='up'?'example@mail.com':'الإيميل أو IS-XXXXX'}"></label>
+ <label>${mode==='up'?'الإيميل':'الإيميل أو كود الطالب'}<input id="email" type="${mode==='up'?'email':'text'}" autocomplete="username" placeholder="${mode==='up'?'example@mail.com':'مثال: IS-7K4P2 أو example@mail.com'}"></label>
  ${mode==='up'?'<label>رقم هاتف ولي الأمر 📱<input id="parentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>':''}
+ ${mode==='up'?'<label>المحافظة 📍<select id="governorate" required><option value="">اختر محافظتك...</option>'+GOVERNORATES.map(g=>'<option>'+g+'</option>').join('')+'</select></label>':'<p style="color:var(--muted);font-size:13px;margin:4px 0 0">تقدر تدخل بكود الطالب بتاعك بدل الإيميل، مثال: <b dir="ltr">IS-7K4P2</b></p>'}
  <label>كلمة السر<input id="pass" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}"></label>
  <div class="err" id="err">${esc(msg||'')}</div>
  <button class="btn" id="go" style="width:100%">${mode==='up'?'إنشاء الحساب':'دخول'}</button>
@@ -480,10 +538,12 @@ function auth(mode,msg){
   try{
    if(mode==='up'){
     const name=$('#name').value.trim();if(!name){go.disabled=false;return err.textContent='اكتب اسمك'}
+    const governorate=$('#governorate').value;
+    if(!GOVERNORATES.includes(governorate)){go.disabled=false;return err.textContent='اختر المحافظة بتاعتك من القائمة 📍'}
     const parentPhone=normalizePhone($('#parentPhone').value);
     if(!parentPhone){go.disabled=false;return err.textContent='اكتب رقم هاتف ولي الأمر صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)'}
     const studentCode=await freshStudentCode();
-    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,parent_phone:parentPhone,student_code:studentCode}}});
+    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,parent_phone:parentPhone,student_code:studentCode,governorate}}});
     if(error)throw error;
     if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)
       return auth('in','الإيميل ده مسجل قبل كده، سجل دخول');
@@ -491,6 +551,7 @@ function auth(mode,msg){
     await loadProfile(data.user);
     if(!profile.studentCode)profile.studentCode=studentCode;
     if(!profile.parentPhone)profile.parentPhone=parentPhone;
+    if(!profile.governorate)profile.governorate=governorate;
     save(true);showStudentCode(profile.studentCode);
    }else{
     if(!ident.includes('@')){
@@ -579,7 +640,10 @@ function home(){shell('home');checkBadges();const u=me(),p=progress(u);
  <div class="card"><h3>🏅 أوسمتي (${achievements(u).filter(a=>a[4]).length}/${achievements(u).length})</h3>
  <div class="badgegrid">${achievements(u).map(([id,ic,title,desc,on])=>`<div class="ach ${on?'on':''}"><div class="ic">${ic}</div><b>${title}</b><p style="color:var(--muted);font-size:13px;margin:4px 0">${desc}</p><span class="badge">${on?'✅ مفتوح':'🔒 لسه'}</span></div>`).join('')}</div></div>`})()}
 <h2 style="margin:20px 4px 12px">📚 المواد الدراسية</h2>
- <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s];return `<div class="card subj ${m[1]}"><div class="ic">${m[0]}</div><h3>${s}</h3><div class="bar"><i style="width:${q.pct}%"></i></div><p>${q.done}/${q.total} درس — ${q.pct}%</p><button class="btn" onclick="setFilter('${s}')">دروس ${s} ←</button></div>`}).join('')}</div>`;animateCounters()}
+ <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s];return `<div class="card subj ${m[1]}"><div class="ic">${m[0]}</div><h3>${s}</h3><div class="bar"><i style="width:${q.pct}%"></i></div><p>${q.done}/${q.total} درس — ${q.pct}%</p><button class="btn" onclick="setFilter('${s}')">دروس ${s} ←</button></div>`}).join('')}</div>`;$('#saveGov').onclick=()=>{const v=$('#pgov').value;
+  if(!GOVERNORATES.includes(v))return $('#gerr').textContent='اختر المحافظة من القائمة 📍';
+  u.governorate=v;save(true);toast('✅ اتحفظت المحافظة: '+v);render('profile')};
+ animateCounters()}
 function lessonCard(l){const u=me();const fav=(u.favs||[]).includes(l.id);return `<div class="card lesson" onclick="openLesson('${l.id}')">
  <button class="favbtn ${fav?'on':''}" onclick="toggleFav(event,'${l.id}')" aria-label="${fav?'شيل من المفضلة':'ضيف للمفضلة'}" title="المفضلة">${fav?'⭐':'☆'}</button>
  ${l.videoUrl?'<div class="thumb">🎬</div>':`<img loading="lazy" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" alt="">`}
@@ -852,6 +916,7 @@ function settings(){shell('settings');const u=me();
  <h3>المؤثرات</h3><div class="switchrow"><span>🔊 مؤثرات صوتية (إجابة صح/غلط وأوسمة)</span><button class="btn ${u.sound?'gold':'ghost'}" onclick="toggleSound()">${u.sound?'شغالة 🔊':'مقفولة 🔇'}</button></div>
  <h3>شارك المنصة</h3><button class="btn" onclick="sharePlatform()">📤 ادعُ صاحبك للمنصة</button><h3>تطبيق المنصة</h3><button class="btn gold" onclick="installApp()">📱 نزّل المنصة كتطبيق</button>
  <p id="installMsg" style="color:var(--muted)"></p>
+ <p style="color:var(--muted)">نسخة المنصة <b dir="ltr">${APP_VERSION}</b></p>
  <p><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت تيليجرام @Islamsamehbot</a></p></div>`}
 window.setColor=c=>{me().color=c;save();render('settings')};
 window.setMode=m=>{me().mode=m;applyTheme();save();render('settings')};
@@ -933,7 +998,9 @@ async function ownerView(){
  if(!isOwner())return render('home');
  shell('owner');
  app.innerHTML='<div class="card"><h2>👑 لوحة المالك</h2>'+skeleton(5)+'</div>';
- let studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone').order('points',{ascending:false}).limit(200);
+ await checkMaintenance();
+ let studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone,governorate').order('points',{ascending:false}).limit(200);
+ if(studentsRes.error)studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone').order('points',{ascending:false}).limit(200);
  if(studentsRes.error)studentsRes=await sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200);
  const[{data:recentComments},{count:commentsCount}]=await Promise.all([
   sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
@@ -960,8 +1027,14 @@ async function ownerView(){
   <div class="card"><h3>📊 نقاط أوائل الطلاب</h3>${studs.slice(0,8).map(t=>`<div class="chartrow"><span>${esc(t.name)}</span><div class="chartbar"><i style="width:${Math.round((t.points||0)/maxP*100)}%"></i></div><span>⭐ ${t.points||0}</span></div>`).join('')||emptyState('👥','لسه مفيش طلاب','أول ما الطلاب تسجل هتظهر أرقامهم هنا.')}</div>
   <div class="card"><h3>📚 الدروس حسب المادة</h3>${SUBJECTS.map(s=>{const n=lessons().filter(l=>l.subject===s).length;return `<div class="chartrow"><span>${s}</span><div class="chartbar"><i style="width:${Math.round(n/maxL*100)}%"></i></div><span>${n} درس</span></div>`}).join('')}
   <p>📝 واجبات ناجحة عند كل الطلاب: <b>${hwPass}</b> — 🧪 امتحانات ناجحة: <b>${exPass}</b></p></div></div>`})()}
+<div class="card"><h3>🛠️ وضع الصيانة / التحديث</h3>
+ <p>${appSettings?(appSettings.maintenance?'🔴 <b>المنصة مقفولة على الطلاب دلوقتي</b> وبيشوفوا «المنصة بتتحدث». انت بس اللي تقدر تدخل.':'🟢 المنصة مفتوحة للطلاب عادي.'):'⚠️ وضع الصيانة لسه مش متفعل على السيرفر (محتاج تحديث قاعدة البيانات).'}</p>
+ <label>رسالة التحديث اللي هتظهر للطلاب<textarea id="maintMsg" rows="2" placeholder="المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨">${esc((appSettings&&appSettings.message)||'')}</textarea></label>
+ <button class="btn ${appSettings&&appSettings.maintenance?'gold':''}" onclick="toggleMaintenance()">${appSettings&&appSettings.maintenance?'✅ افتح المنصة للطلاب':'🛠️ اقفل المنصة للتحديث'}</button>
+ <p style="color:var(--muted)">نسخة المنصة الحالية: <b dir="ltr">${APP_VERSION}</b></p></div>
 <div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
- ${(allStudents||[]).length?`<div style="overflow-x:auto"><table><tr><th>الاسم</th><th>كود الطالب</th><th>رقم ولي الأمر</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>{const code=t.student_code||t.data?.studentCode||'—';const ph=t.parent_phone||t.data?.parentPhone||'';return `<tr><td><b>${esc(t.name)}</b></td><td dir="ltr"><b>${esc(code)}</b></td><td>${ph?`<a href="tel:${esc(ph)}" dir="ltr">📱 ${esc(ph)}</a>`:'—'}</td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`}).join('')}</table></div>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
+ <label>فلترة بالمحافظة 📍<select id="govFilter" onchange="filterOwnerGov(this.value)"><option value="">كل المحافظات (${students})</option>${GOVERNORATES.map(g=>{const n=(allStudents||[]).filter(t=>(t.governorate||t.data?.governorate)===g).length;return n?`<option value="${g}">${g} (${n})</option>`:''}).join('')}</select></label>
+ ${(allStudents||[]).length?`<div style="overflow-x:auto"><table id="studentsTable"><tr><th>الاسم</th><th>كود الطالب</th><th>المحافظة</th><th>رقم ولي الأمر</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>{const code=t.student_code||t.data?.studentCode||'—';const ph=t.parent_phone||t.data?.parentPhone||'';const gv=t.governorate||t.data?.governorate||'';return `<tr data-gov="${esc(gv)}"><td><b>${esc(t.name)}</b></td><td dir="ltr"><b>${esc(code)}</b></td><td>${gv?'📍 '+esc(gv):'—'}</td><td>${ph?`<a href="tel:${esc(ph)}" dir="ltr">📱 ${esc(ph)}</a>`:'—'}</td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`}).join('')}</table></div>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
  <div class="card"><h3>💬 أحدث أسئلة الطلاب</h3>
  ${(recentComments||[]).map(c=>{const l=lessons().find(x=>x.id===c.lesson_key);return `<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}${l?' — على درس: '+esc(l.title):''}</div><p style="margin:6px 0">${esc(c.body)}</p><button class="btn ghost" onclick="delOwnerComment(${c.id})">🗑️ حذف</button></div>`}).join('')||'<p>لسه مفيش أسئلة من الطلاب</p>'}</div>
  <div class="card"><h3>📄 رفع ملخص PDF</h3>
@@ -1007,6 +1080,7 @@ async function ownerView(){
   await loadAnnouncements();render('owner');
  };
 }
+window.filterOwnerGov=g=>{document.querySelectorAll('#studentsTable tr[data-gov]').forEach(r=>{r.style.display=(!g||r.dataset.gov===g)?'':'none'})};
 window.delOwnerComment=async id=>{if(confirm('تحذف السؤال ده؟')){const{error}=await sb.from('lesson_comments').delete().eq('id',id);if(error)return toast('معرفناش نحذف السؤال');render('owner')}};
 window.delAnn=async id=>{if(confirm('تحذف الإعلان ده؟')){const{error}=await sb.from('announcements').delete().eq('id',id);if(error)return toast('معرفناش نحذف الإعلان');await loadAnnouncements();render('owner')}};
 let mock=null,mockTimer=null;
@@ -1073,7 +1147,7 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  app.innerHTML=`<div class="card hero premium" style="text-align:center">
  <div class="avatar big">${esc((u.name||'؟').trim().charAt(0))}</div>
  <h2 style="margin:12px 0 2px">${esc(u.name)}${isOwner()?' 👑':''}</h2>
- <p>${lv.title} — ${esc(u.email||'')}</p>
+ <p>${lv.title} — ${esc(u.email||'')}${u.governorate?' — 📍 '+esc(u.governorate):''}</p>
  <div class="stats">
  <div class="stat"><b>⭐ <span class="countup" data-n="${u.points||0}">0</span></b><span>نقطة</span></div>
  <div class="stat"><b>🔥 <span class="countup" data-n="${u.streak||0}">0</span></b><span>أيام متتالية</span></div>
@@ -1100,6 +1174,9 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  <div class="card"><h3>✏️ تعديل الاسم</h3>
  <label>اسمك اللي بيظهر في المنصة والترتيب<input id="pname" maxlength="40" value="${esc(u.name)}"></label>
  <div class="err" id="perr"></div><button class="btn" id="saveName">💾 حفظ الاسم</button>
+ <label>📍 المحافظة<select id="pgov"><option value="">اختر محافظتك...</option>${GOVERNORATES.map(g=>`<option ${u.governorate===g?'selected':''}>${g}</option>`).join('')}</select></label>
+ ${u.governorate?'':'<p style="color:var(--muted)">لسه مخترتش محافظتك، اخترها عشان حسابك يبقى كامل 📍</p>'}
+ <div class="err" id="gerr"></div><button class="btn" id="saveGov">💾 حفظ المحافظة</button>
  <div class="switchrow"><span>🔊 مؤثرات صوتية</span><button class="btn ${u.sound?'gold':'ghost'}" onclick="toggleSound()">${u.sound?'شغالة 🔊':'مقفولة 🔇'}</button></div></div>
  <div class="card"><h3>🏅 أوسمتي</h3><div class="badgegrid">${achievements(u).map(([id,ic,title,desc,on])=>`<div class="ach ${on?'on':''}"><div class="ic">${ic}</div><b>${title}</b><p style="color:var(--muted);font-size:13px;margin:4px 0">${desc}</p><span class="badge">${on?'✅ مفتوح':'🔒 لسه'}</span></div>`).join('')}</div></div>
  <div class="card"><h3>🏆 شهاداتي (${certList.filter(c=>c.full).length}/${SUBJECTS.length})</h3>
@@ -1112,7 +1189,7 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
   if(v.length<2)return $('#perr').textContent='اكتب اسم صحيح (حرفين على الأقل)';
   u.name=v;save(true);toast('✅ اتغير اسمك لـ '+v);render('profile')};
  animateCounters()}
-function render(v){if(!me())return auth('in');view=v||view;if(view!=='mock')stopMockTimer();
+function render(v){if(appSettings&&appSettings.maintenance&&!isOwner()){showMaintOverlay(appSettings.message,false);return}if(isOwner())hideMaintOverlay();if(!me())return auth('in');view=v||view;if(view!=='mock')stopMockTimer();
  ({home,lessons:lessonsView,notes:notesView,player,quiz:quizView,certs,board,settings,owner:ownerView,mistakes:mistakesView,cards:cardsView,mock:mockView,profile:profileView}[view]||home)()}
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='quiz')quiz=null;render(b.dataset.v)});
 $('#logout').onclick=async()=>{writeLocalBackup();if(!guest){await flushSave();await sb.auth.signOut()}authUser=null;profile=null;guest=false;authToken=null;savePending=false;auth('in')};
@@ -1121,12 +1198,35 @@ sb.auth.onAuthStateChange(async(event,session)=>{
 });
 (async()=>{
  app.innerHTML='<div class="card" style="margin:40px auto;max-width:430px"><h2 style="text-align:center">🎓 منصة أولى ثانوي</h2>'+skeleton(4)+'</div>';
- await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
+ const av=document.getElementById('appVersion');if(av)av.textContent='نسخة المنصة '+APP_VERSION;
+ await Promise.all([loadCustom(),loadAnnouncements(),loadNotes(),checkMaintenance()]);
+ startMaintenancePoll();
  const{data}=await sb.auth.getSession();
  if(data.session?.user){await loadProfile(data.session.user);render()}
- else auth('in');
+ else{auth('in');if(appSettings&&appSettings.maintenance)showMaintOverlay(appSettings.message,true)}
 })();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){
+ let swReloading=false;
+ const applyUpdate=worker=>{
+  if(swReloading||!worker)return;
+  showMaintOverlay('في تحديث جديد للمنصة ✨ ثواني وهنفتح بالنسخة الجديدة',false);
+  setTimeout(()=>{try{worker.postMessage({type:'SKIP_WAITING'})}catch(e){}
+   setTimeout(()=>{if(!swReloading){swReloading=true;location.reload()}},4000)},900);
+ };
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(swReloading)return;swReloading=true;location.reload()});
+ window.addEventListener('load',async()=>{
+  try{
+   const reg=await navigator.serviceWorker.register('sw.js');
+   if(reg.waiting&&navigator.serviceWorker.controller)applyUpdate(reg.waiting);
+   reg.addEventListener('updatefound',()=>{
+    const nw=reg.installing;if(!nw)return;
+    nw.addEventListener('statechange',()=>{
+     if(nw.state==='installed'&&navigator.serviceWorker.controller)applyUpdate(nw)})});
+   setInterval(()=>{reg.update().catch(()=>{})},5*60*1000);
+  }catch(e){}
+ });
+}
 
 /* ===== World-class layer: pomodoro, SRS, report, ratings, filters, onboarding, Ctrl+K ===== */
 (function(){
