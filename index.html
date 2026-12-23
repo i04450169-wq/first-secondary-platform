@@ -85,7 +85,7 @@ h2,h3{color:inherit}a{color:#7c3aed}
 .comment{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(124,58,237,.05)}
 .comment .meta{color:var(--muted);font-size:12.5px;font-weight:700}
 .noteic{font-size:44px;text-align:center;padding:18px;border-radius:14px;background:linear-gradient(135deg,#4c1d95,#9333ea 60%,#db2777);color:#fff}
-@media(max-width:640px){nav{top:66px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:10px}nav button{white-space:nowrap;padding:8px 13px;font-size:14px}main{padding:14px 10px 80px}.card{padding:16px;border-radius:18px}.logo{font-size:17px}}
+@media(max-width:640px){main{padding:14px 10px 80px}.card{padding:16px;border-radius:18px}.logo{font-size:17px}}
 
 .btn,nav button{min-height:48px}.opt{min-height:56px;font-size:17px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -181,7 +181,9 @@ main{animation:pageIn .4s var(--ease)}
 :root[data-theme=dark] .card{box-shadow:0 14px 36px rgba(0,0,0,.45)}
 #bottomNav{display:none}
 @media(max-width:760px){
- nav#nav{top:64px}
+ /* Top sections bar hidden on mobile: bottom nav + global search cover navigation.
+    !important beats the inline display:flex set by shell(). Header stays visible. */
+ nav#nav{display:none!important}
  #bottomNav{display:flex;position:fixed;bottom:0;right:0;left:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 30px rgba(76,29,149,.18)}
  :root[data-theme=dark] #bottomNav{background:rgba(30,14,64,.97)}
  #bottomNav button{flex:1;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:14px;cursor:pointer;min-height:52px}
@@ -213,7 +215,7 @@ main{animation:pageIn .4s var(--ease)}
 .maintSpin{width:64px;height:64px;border-radius:50%;border:7px solid rgba(255,255,255,.25);border-top-color:#fbbf24;animation:maintSpin 1s linear infinite}
 @keyframes maintSpin{to{transform:rotate(360deg)}}
 .maintOverlay .ownerLink{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer;opacity:.85}
-@media(max-width:760px){header{gap:8px}.logo{white-space:nowrap;flex:0 1 auto;min-width:0;font-size:15px}.logo .mark{flex:none}.headside{flex-wrap:nowrap;min-width:0}#saveState{max-width:26vw}nav#nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:12px}nav#nav::-webkit-scrollbar{display:none}nav#nav button{flex:none;white-space:nowrap}}
+@media(max-width:760px){header{gap:8px}.logo{white-space:nowrap;flex:0 1 auto;min-width:0;font-size:15px}.logo .mark{flex:none}.headside{flex-wrap:nowrap;min-width:0}#saveState{max-width:26vw}}
 .confirmOverlay{position:fixed;inset:0;z-index:100000;background:rgba(20,8,45,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;animation:toastIn .25s both}
 .confirmBox{background:var(--card,#fff);color:var(--text,#1e1b2e);border-radius:22px;padding:26px 22px;width:min(92vw,400px);text-align:center;box-shadow:0 24px 60px rgba(30,10,70,.5)}
 .confirmBox p{font-size:18px;font-weight:800;line-height:1.8;margin:0 0 20px}
@@ -253,7 +255,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v11';
+const APP_VERSION='v12';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -539,7 +541,7 @@ async function loadComments(lessonKey){
   if(error)throw error;comments=data||[];commentsLoadError=null;return true}
  catch(e){console.error('load lesson comments failed',e);comments=[];commentsLoadError=e;return false}
 }
-function fmtDate(d){try{return new Date(d).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
+function fmtDate(d){try{return new Date(d).toLocaleString('ar-EG-u-nu-arab',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
 async function loadBoard(){
  if(guest){boardRows=[{name:profile.name,points:profile.points,done:(profile.done||[]).length,me:true}];return}
  try{const{data,error}=await sb.rpc('leaderboard');if(error)throw error;
@@ -801,7 +803,7 @@ function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id==
  <button class="btn ghost" onclick="startQuiz('${l.subject}')">اختبار ${esc(l.subject)} العام</button>
  <button class="btn ${(u.favs||[]).includes(l.id)?'gold':'ghost'}" onclick="toggleFav(event,'${l.id}')">${(u.favs||[]).includes(l.id)?'⭐ في المفضلة':'☆ ضيف للمفضلة'}</button></div>
   <div class="card" style="margin:16px 0 0"><h3>🗒️ ملاحظاتي الشخصية على الدرس</h3>
-  <p style="color:var(--muted);font-size:14px">اكتب اللي فهمته أو اللي عايز ترجعله، وبيتحفظ في حسابك تلقائيًا.</p>
+  <p style="color:var(--muted);font-size:14px">🔒 دي ملاحظاتك الخاصة: بتتحفظ في حسابك تلقائيًا ومحدش غيرك يقدر يشوفها، ومش بتتنشر في قسم «الملخصات». اكتب اللي فهمته أو اللي عايز ترجعله.</p>
   <textarea id="myNote" rows="4" maxlength="3000" placeholder="مثال: أهم قانون في الدرس ده...">${esc((u.notes||{})[l.id]||'')}</textarea>
   <div class="row"><button class="btn" id="saveNote">💾 حفظ الملاحظة</button>
   <button class="btn ghost" id="delNote">🗑️ مسح</button><span id="noteMsg" style="color:var(--muted);font-weight:700"></span></div></div>
@@ -816,7 +818,7 @@ function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id==
   </div></div>`;
  bindComments(l);
  const noteEl=$('#myNote');let noteTimer=null;
- const persistNote=()=>{u.notes=u.notes||{};const v=noteEl.value.trim();if(v)u.notes[l.id]=v;else delete u.notes[l.id];save(true);const m=$('#noteMsg');if(m)m.textContent='✅ اتحفظت '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
+ const persistNote=()=>{u.notes=u.notes||{};const v=noteEl.value.trim();if(v)u.notes[l.id]=v;else delete u.notes[l.id];save(true);const m=$('#noteMsg');if(m)m.textContent='✅ اتحفظت '+new Date().toLocaleTimeString('ar-EG-u-nu-arab',{hour:'numeric',minute:'2-digit'})};
  noteEl.oninput=()=>{clearTimeout(noteTimer);noteTimer=setTimeout(persistNote,400)};noteEl.onblur=()=>{clearTimeout(noteTimer);persistNote()};
  $('#saveNote').onclick=()=>{persistNote();toast('🗒️ ملاحظتك اتحفظت')};
  $('#delNote').onclick=()=>{noteEl.value='';persistNote();toast('اتمسحت الملاحظة')};
@@ -963,7 +965,7 @@ window.openSummary=id=>{const n=BUILTIN_SUMMARIES.find(x=>x.id===id);if(!n)retur
 function notesView(){shell('notes');
  const builtins=BUILTIN_SUMMARIES.filter(n=>noteFilter==='الكل'||n.subject===noteFilter);
  const list=notes.filter(n=>noteFilter==='الكل'||n.subject===noteFilter);
- app.innerHTML=`<div class="card"><h2>📄 الملخصات (${builtins.length+list.length})</h2><p>ملخصات جاهزة من المنصة تقرأها على طول، وملخصات PDF يرفعها المالك للتنزيل والمذاكرة.</p>
+ app.innerHTML=`<div class="card"><h2>📄 الملخصات (${builtins.length+list.length})</h2><p>ملخصات جاهزة من المنصة تقرأها على طول، وملخصات PDF يرفعها المالك للتنزيل والمذاكرة. دي ملخصات عامة لكل الطلاب — ملاحظاتك الشخصية على الدروس خاصة بيك ومش بتظهر هنا.</p>
  <div class="row">${['الكل',...SUBJECTS].map(s=>`<button class="btn ${noteFilter===s?'':'ghost'}" onclick="noteFilter='${s}';render('notes')">${s}</button>`).join('')}</div></div>
  <h2 style="margin:18px 4px 12px">✨ ملخصات جاهزة من المنصة (${builtins.length})</h2>
  <div class="grid">${builtins.map(builtinSummaryCard).join('')}</div>
@@ -1266,6 +1268,7 @@ function profileView(){shell('profile');const u=me(),p=progress(u),lv=levelOf(u.
  <div class="stat"><b>🔥 <span class="countup" data-n="${u.streak||0}">${u.streak||0}</span></b><span>أيام متتالية</span></div>
  <div class="stat"><b class="countup" data-n="${p.done}">${p.done}</b><span>درس خلصته</span></div>
  <div class="stat"><b class="countup" data-n="${p.pct}" data-suf="%">${p.pct}%</b><span>تقدمك الكلي</span></div></div></div>
+ ${isOwner()?`<div class="card" style="text-align:center"><h3>👑 لوحة المالك</h3><p style="color:var(--muted)">التحكم في الدروس والملخصات والإعلانات وأرقام الطلاب.</p><button class="btn gold" onclick="render('owner')">👑 افتح لوحة المالك</button></div>`:''}
  <div class="grid">
  <div class="card" style="text-align:center"><h3>🎯 هدفي الأسبوعي</h3>
  <div class="goalring" style="--deg:${Math.round(wpct*3.6)}deg"><div><b>${wd}/${wt}</b><br><span>درس الأسبوع ده</span></div></div>
