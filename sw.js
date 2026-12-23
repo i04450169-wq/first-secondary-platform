@@ -1,5 +1,5 @@
 // منصة أولى ثانوي — service worker
-const CACHE = 'first-secondary-platform-v1';
+const CACHE = 'first-secondary-platform-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
