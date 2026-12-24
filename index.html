@@ -239,6 +239,16 @@ header{flex-wrap:wrap;height:auto!important;min-height:56px}
 @media(max-width:760px){#logoutBtn{font-size:0}#logoutBtn:after{content:'خروج';font-size:13px}#saveRetry{padding:6px 10px}}
 .card{border-radius:20px}
 button{min-height:44px}
+
+/* v16 legendary polish, purple kept */
+:root{--radius:22px}
+body{background:radial-gradient(1000px 500px at 80% -10%,#7c3aed55,transparent),radial-gradient(800px 400px at 0 110%,#db277733,transparent),var(--bg)}
+.card,.lesson-card,.subject-card{border-radius:22px!important;box-shadow:0 10px 30px #0003;transition:transform .2s,box-shadow .2s}
+.card:hover,.lesson-card:hover{transform:translateY(-3px)}
+.btn,button{border-radius:14px}
+.hero h1{letter-spacing:-.5px}
+img{loading:lazy}
+@media(max-width:760px){main{padding-bottom:90px}.card{padding:16px}}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -263,7 +273,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v15';
+const APP_VERSION='v16';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
