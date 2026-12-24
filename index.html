@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v25';
+const APP_VERSION='v26';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2905,6 +2905,147 @@ auth=function(mode,msg){
  enhanceAuth24(mode);
 };
 window.__v24={landing24,enhanceAuth24};
+})();
+</script>
+
+<!-- ===== v26: video-inspired organization, original design/content ===== -->
+<style>
+header{background:linear-gradient(90deg,#16a34a,#15803d 55%,#166534)!important}
+.v26-search{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:4px 6px 4px 12px;min-width:min(340px,42vw)}
+.v26-search input{border:0!important;box-shadow:none!important;padding:6px;background:transparent;color:#10231f;width:100%}
+.v26-search button{border:0;background:#dcfce7;border-radius:999px;padding:7px 10px;cursor:pointer}
+.v26-points{background:#fef3c7;color:#92400e;border-radius:999px;padding:7px 12px;font-weight:900;white-space:nowrap}
+.v26-dash{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.v26-stat{border-radius:20px;padding:18px;color:#fff;box-shadow:var(--shadow)}
+.v26-stat b{font-size:34px;display:block}.v26-stat span{font-weight:800}
+.v26-saved{background:linear-gradient(135deg,#2563eb,#1d4ed8)}.v26-current{background:linear-gradient(135deg,#f59e0b,#d97706)}.v26-done{background:linear-gradient(135deg,#16a34a,#15803d)}
+.v26-chart{display:flex;align-items:end;gap:10px;height:150px;padding-top:16px}
+.v26-day{flex:1;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
+.v26-day i{display:block;margin:0 auto 6px;width:min(42px,80%);border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,#22c55e,#15803d);min-height:6px}
+.v26-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.v26-course{overflow:hidden;padding:0!important;text-align:right;cursor:pointer}
+.v26-cover{height:120px;display:grid;place-items:center;color:#fff;font-size:46px;background:linear-gradient(135deg,#14532d,#16a34a 60%,#e8a33d)}
+.v26-course .in{padding:16px}.v26-course h3{margin:0 0 6px}
+.v26-acc{border:1px solid var(--border);border-radius:18px;margin:12px 0;overflow:hidden;background:var(--card)}
+.v26-acc>summary{list-style:none;cursor:pointer;padding:16px 18px;background:linear-gradient(120deg,#1d4ed8,#2563eb);color:#fff;font-weight:900;font-size:18px}
+.v26-acc>summary::-webkit-details-marker{display:none}
+.v26-sec{border-top:1px solid var(--border)}
+.v26-sec>summary{cursor:pointer;padding:13px 16px;background:#dcfce7;color:#14532d;font-weight:900}
+:root[data-theme=dark] .v26-sec>summary{background:#123c2b;color:#bbf7d0}
+.v26-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;border-top:1px dashed var(--border)}
+.v26-watch{background:#16a34a;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:900;cursor:pointer;white-space:nowrap}
+.v26-result{border-radius:18px;padding:16px;background:#f0fdf4;border:1px solid #86efac;margin:10px 0}
+:root[data-theme=dark] .v26-result{background:#0d2a1c}
+@media(max-width:700px){.v26-dash{grid-template-columns:1fr 1fr 1fr;gap:7px}.v26-stat{padding:12px 8px}.v26-stat b{font-size:24px}.v26-stat span{font-size:12px}.v26-search{min-width:0;flex:1}.logo{font-size:14px}}
+</style>
+<script>
+(function(){
+const $26=id=>document.getElementById(id);
+const eid=id=>String(id).replace(/'/g,'');
+function lecturesOf(subject){
+ const ls=lessons().filter(l=>l.subject===subject),out=[];
+ for(let i=0;i<ls.length;i+=3){const parts=ls.slice(i,i+3);
+  const lec=window.__v21?window.__v21.lectureOf21(parts[0]):null;
+  out.push({no:out.length+1,parts,key:parts[0].id,labels:lec?lec.labels:parts.map((_,j)=>'الجزء '+(j+1))});}
+ return out;
+}
+function resultCard(u,lec,kind){
+ const sub=((kind==='hw'?u.lectureHw:u.lectureExam)||{})[lec.key];
+ if(!sub)return '';
+ return '<div class="v26-result"><b>'+(kind==='hw'?'📝 نتيجة الواجب':'🧪 نتيجة الامتحان')+': '+sub.score+' / '+sub.total+'</b> '
+  +(sub.passed?'✅ ناجح':'💪 محتاج مراجعة')+' — النجاح من '+sub.need
+  +' <button class="v26-watch" onclick="viewSolution21(\''+eid(lec.key)+'\',\''+kind+'\',\''+eid(lec.parts[0].id)+'\')">عرض النتيجة والحل</button></div>';
+}
+function lectureAcc(u,lec,open){
+ const done=lec.parts.filter(p=>(u.done||[]).includes(p.id)).length;
+ return '<details class="v26-acc" '+(open?'open':'')+'><summary>📘 المحاضرة '+lec.no+' — '+esc(lec.labels.join(' + '))
+  +' <span style="float:left">شاهدت '+done+'/'+lec.parts.length+' ▾</span></summary>'
+  +'<details class="v26-sec" open><summary>▶️ الشرح</summary>'
+  +lec.parts.map((p,i)=>'<div class="v26-row"><span>'+((u.done||[]).includes(p.id)?'✅ ':'▶️ ')+'<b>'+esc(lec.labels[i])+'</b> — '+esc(p.title)+'</span>'
+    +'<button class="v26-watch" onclick="openLesson(\''+eid(p.id)+'\')">مشاهدة</button></div>').join('')+'</details>'
+  +'<details class="v26-sec"><summary>✍️ التطبيق التفاعلي</summary><div class="v26-row"><span>أسئلة سريعة على المادة قبل الواجب</span>'
+  +'<button class="v26-watch" onclick="startQuiz(\''+esc(lec.parts[0].subject)+'\')">ابدأ التطبيق</button></div></details>'
+  +'<details class="v26-sec"><summary>📝 تسليم الواجب</summary><div style="padding:4px 16px 14px">'+resultCard(u,lec,'hw')
+  +'<div class="v26-row"><span>واجب مؤقت 15 دقيقة — الحل يفتح بعد التسليم بس 🔒</span>'
+  +'<button class="v26-watch" onclick="startLectureHw21(\''+eid(lec.key)+'\',\''+eid(lec.parts[0].id)+'\')">سلّم الواجب</button></div></div></details>'
+  +'<details class="v26-sec"><summary>🧪 الامتحان</summary><div style="padding:4px 16px 14px">'+resultCard(u,lec,'exam')
+  +'<div class="v26-row"><span>امتحان المحاضرة مؤقت 20 دقيقة</span>'
+  +'<button class="v26-watch" onclick="startLectureExam21(\''+eid(lec.key)+'\',\''+eid(lec.parts[0].id)+'\')">ابدأ الامتحان</button></div></div></details>'
+  +'</details>';
+}
+window.openCourse26=s=>{filter=s;query='';lessonsLimit=24;render('lessons');window.scrollTo(0,0)};
+window.search26=()=>{const v=$26('v26q').value.trim();if(!v)return;filter='الكل';query=v;lessonsLimit=24;render('lessons')};
+function topBar(){
+ const h=document.querySelector('header');if(!h||$26('v26q'))return;
+ const u=me();
+ const d=document.createElement('div');d.className='v26-search';
+ d.innerHTML='<input id="v26q" placeholder="ابحث هنا عن محاضرة أو درس…" aria-label="بحث"><button onclick="search26()" aria-label="ابحث">🔍</button>';
+ h.appendChild(d);
+ const pts=document.createElement('span');pts.className='v26-points';pts.id='v26pts';
+ pts.textContent='⭐ '+(u?(u.points||0):0);h.appendChild(pts);
+ $26('v26q').addEventListener('keydown',e=>{if(e.key==='Enter')search26()});
+}
+function dashboard(){
+ const app=$26('app'),u=me();if(!app||!u||$26('v26dash'))return;
+ const p=progress(u);
+ const saved=(u.favs||[]).length;
+ const current=[...new Set((u.watch||[]).map(w=>w.id))].filter(id=>!(u.done||[]).includes(id)).length;
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d});
+ const counts=days.map(d=>{const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),b=a+864e5;
+  return Object.values(u.doneAt||{}).filter(t=>t>=a&&t<b).length+(u.watch||[]).filter(w=>w.at>=a&&w.at<b).length});
+ const max=Math.max(1,...counts);
+ const icons={'العربي':'📚','الإنجليزي':'🌍','الرياضيات':'➗','العلوم المتكاملة':'🔬','التاريخ':'🏺','الفلسفة والمنطق':'🧠'};
+ const sec=document.createElement('section');sec.id='v26dash';
+ sec.innerHTML='<div class="v26-dash">'
+  +'<div class="v26-stat v26-saved"><b>'+saved+'</b><span>⭐ محفوظة</span></div>'
+  +'<div class="v26-stat v26-current"><b>'+current+'</b><span>▶️ جارية دلوقتي</span></div>'
+  +'<div class="v26-stat v26-done"><b>'+p.done+'</b><span>✅ مكتملة</span></div></div>'
+  +'<div class="card"><h3>📈 نشاطك آخر 7 أيام</h3><div class="v26-chart">'
+  +days.map((d,i)=>'<div class="v26-day"><b>'+counts[i]+'</b><i style="height:'+(8+counts[i]/max*92)+'px"></i>'
+    +d.toLocaleDateString('ar-EG',{weekday:'short'})+'</div>').join('')+'</div>'
+  +'<h3>🎯 تقدمك الكلي '+p.pct+'%</h3><div class="bar"><i style="width:'+p.pct+'%"></i></div>'
+  +'<p>خلصت '+p.done+' من '+p.total+' درس — كل خطوة بتقربك 💪</p></div>'
+  +'<div class="card"><h3>🎓 كورساتك</h3><div class="v26-courses">'
+  +SUBJECTS.map(s=>{const ls=lessons().filter(l=>l.subject===s);
+    const dn=ls.filter(l=>(u.done||[]).includes(l.id)).length;
+    const pct=ls.length?Math.round(dn/ls.length*100):0;
+    return '<div class="card v26-course" onclick="openCourse26(\''+s+'\')"><div class="v26-cover">'+icons[s]+'</div><div class="in">'
+     +'<h3>كورس '+s+'</h3><p>'+lecturesOf(s).length+' محاضرة • '+ls.length+' جزء</p>'
+     +'<div class="bar"><i style="width:'+pct+'%"></i></div><p>تقدمك '+pct+'% ('+dn+'/'+ls.length+')</p>'
+     +'<button class="btn">ادخل الكورس ←</button></div></div>'}).join('')
+  +'</div></div>';
+ app.prepend(sec);
+}
+function coursePage(){
+ const app=$26('app'),u=me();if(!app||!u||$26('v26course'))return;
+ if(!SUBJECTS.includes(filter))return;
+ const lecs=lecturesOf(filter);
+ const sec=document.createElement('section');sec.id='v26course';sec.className='card';
+ sec.innerHTML='<button class="btn ghost" onclick="filter=\'الكل\';render(\'lessons\')">→ العودة للكورسات</button>'
+  +'<h2>🎓 كورس '+esc(filter)+'</h2><p>المحاضرات بالترتيب. افتح أي محاضرة وهتلاقي جواها: الشرح، التطبيق، الواجب، الامتحان — وكل زرار مكتوب عليه بيعمل إيه.</p>'
+  +lecs.map((lec,i)=>lectureAcc(u,lec,i===0)).join('');
+ const head=app.querySelector('.courses-head');
+ if(head)head.after(sec);else app.prepend(sec);
+ const grid=$26('lessonGrid');if(grid&&!query)grid.style.display='none';
+}
+function playerSections(){
+ const app=$26('app'),u=me();if(!app||!u||!current||$26('v26player'))return;
+ const l=lessons().find(x=>x.id===current);if(!l)return;
+ const lec=lecturesOf(l.subject).find(x=>x.parts.some(p=>p.id===l.id));if(!lec)return;
+ const sec=document.createElement('section');sec.id='v26player';
+ sec.innerHTML='<div class="card"><h3>📘 محاضرة '+lec.no+' — '+esc(l.subject)+'</h3>'
+  +resultCard(u,lec,'hw')+resultCard(u,lec,'exam')+'</div>'+lectureAcc(u,lec,true);
+ app.prepend(sec);
+}
+const _render26=render;
+render=function(v){_render26(v);try{
+ topBar();const pts=$26('v26pts'),u=me();if(pts&&u)pts.textContent='⭐ '+(u.points||0);
+ const cur=v||view;
+ if(cur==='home')dashboard();
+ else if(cur==='lessons')coursePage();
+ else if(cur==='player')playerSections();
+}catch(e){console.warn('v26',e)}};
+window.__v26={lecturesOf,lectureAcc,dashboard,coursePage};
 })();
 </script>
 </body>
