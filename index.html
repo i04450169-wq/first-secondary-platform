@@ -299,6 +299,25 @@ img{loading:lazy}
 .v20-next{background:linear-gradient(140deg,#4c1d95,#9333ea);color:#fff;border:0;text-align:center}
 .v20-next p{color:#ede9fe}
 @media(max-width:640px){.v20-node{min-width:148px;max-width:148px}.v20-ring{width:80px;height:80px}.v20-ring>div{width:62px;height:62px}}
+
+/* ===== v21: grouped lecture parts, timed homework, next-lecture exam ===== */
+.v21-lecture{background:linear-gradient(150deg,#2e1065,#6d28d9 60%,#a21caf);color:#fff;border:0}
+.v21-lecture p{color:#ede9fe}
+.v21-prevexam{background:rgba(255,255,255,.14);border:1.5px solid #fbbf24;border-radius:18px;padding:14px;margin-bottom:6px}
+.v21-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.v21-part{text-align:right;background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:16px;padding:12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:7px;transition:.18s}
+.v21-part:hover{transform:translateY(-2px);border-color:#fbbf24}
+.v21-part.cur{background:rgba(251,191,36,.25);border-color:#fbbf24}
+.v21-part small{color:#e9d5ff;font-weight:700}
+.v21-hwbox,.v21-examnote{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:14px;margin-top:12px}
+.v21-test .v21-timerbar{display:flex;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#4c1d95,#7c3aed);color:#fff;border-radius:14px;padding:11px 14px;font-weight:800;margin:10px 0}
+.v21-urgent{color:#fca5a5}
+.v21-locknote{background:#7c3aed18;border:1px solid #7c3aed55;border-radius:14px;padding:11px 14px;font-weight:700}
+.v21-q{border:1.5px solid var(--border);border-radius:16px;padding:14px;margin:12px 0}
+.v21-q.right{border-color:#16a34a88;background:rgba(22,163,74,.07)}
+.v21-q.wrong{border-color:#dc262688;background:rgba(220,38,38,.05)}
+.v21-opt.sel{border-color:var(--purple2,#7c3aed);background:linear-gradient(120deg,#7c3aed22,#db277722);font-weight:900;box-shadow:0 0 0 2px #7c3aed55 inset}
+.v21-submit{width:100%;padding:16px;font-size:18px;margin:10px 0}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -323,7 +342,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v20';
+const APP_VERSION='v21';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2185,6 +2204,312 @@ if(_rlg20)window.refreshLessonGrid=function(){_rlg20();
  const u=me();if(u)try{enhanceLessons20(u)}catch(e){}};
 
 window.__v20={normAr,lecState,courseStats,allStats,nextSteps};
+})();
+</script>
+
+/* ===== v21: lecture = grouped parts (Arabic: أدب/بلاغة/نحو), timed homework
+   submission with the solution locked until submit, and each lecture's exam
+   placed at the START of the next lecture. Purple kept, nothing is locked:
+   every part/lecture stays open; only the homework SOLUTION waits for submit. */
+(function(){
+const PARTS_PER_LECTURE=3, HW_MINUTES=15, EXAM_MINUTES=20;
+const escId21=id=>String(id).replace(/'/g,'');
+let test21=null, timer21=null;
+
+function course21(subject){return lessons().filter(l=>l.subject===subject)}
+function partLabel21(l,pos){
+ if(l.subject!=='العربي')return 'الجزء '+(pos+1);
+ const t=(l.title||'')+' '+(l.unit||'');
+ if(/بلاغ|تشبيه|استعار|كناي|طباق|جناس|سجع|أسلوب|صورة بيانية|محسن/.test(t))return 'بلاغة';
+ if(/نحو|إعراب|اعراب|مبتدأ|خبر|كان|إنّ|فاعل|مفعول|حال|تمييز|ممنوع|صرف|اسم الفاعل|اسم المفعول|مشتق|أفعال خمسة|مضارع|جملة/.test(t))return 'نحو';
+ if(/أدب|ادب|نص|قصيد|شاعر|قراءة|قصة|شعر|كاتب/.test(t))return 'أدب';
+ return ['أدب','بلاغة','نحو'][pos%3];
+}
+function lectureOf21(l){
+ const ls=course21(l.subject), idx=ls.findIndex(x=>x.id===l.id);
+ if(idx<0)return null;
+ const g=Math.floor(idx/PARTS_PER_LECTURE);
+ const parts=ls.slice(g*PARTS_PER_LECTURE,(g+1)*PARTS_PER_LECTURE);
+ const prevParts=g>0?ls.slice((g-1)*PARTS_PER_LECTURE,g*PARTS_PER_LECTURE):[];
+ const nextParts=ls.slice((g+1)*PARTS_PER_LECTURE,(g+2)*PARTS_PER_LECTURE);
+ const labels=parts.map((p,i)=>partLabel21(p,i));
+ if(l.subject==='العربي'){const used=new Set();
+  labels.forEach((lab,i)=>{if(used.has(lab)){
+    const free=['أدب','بلاغة','نحو'].find(x=>!used.has(x));if(free)labels[i]=free}
+   used.add(labels[i])})}
+ return {subject:l.subject,idx,pos:idx%PARTS_PER_LECTURE,no:g+1,parts,labels,
+  key:parts[0].id,prevParts,nextParts,
+  totalLectures:Math.ceil(ls.length/PARTS_PER_LECTURE),
+  isLast:nextParts.length===0};
+}
+function lectureByKey21(key){
+ const l=lessons().find(x=>x.id===key);return l?lectureOf21(l):null;
+}
+function ensure21(u){
+ u.lectureHw=u.lectureHw||{};u.lectureExam=u.lectureExam||{};
+ u.hwDrafts=u.hwDrafts||{};u.examDrafts=u.examDrafts||{};return u;
+}
+function questions21(lec,kind){
+ const per=kind==='hw'?2:3, seen=new Set(), out=[];
+ lec.parts.forEach((p,i)=>{
+  prepQs(lessonQuestions(p,kind),lessonIndex(p)+i*7).slice(0,per).forEach(q=>{
+   if(!seen.has(q[0])){seen.add(q[0]);out.push(q)}
+  });
+ });
+ return out;
+}
+function passNeed21(kind,total){return Math.ceil(total*(kind==='hw'?2/3:3/5))}
+function fmtClock21(ts){
+ try{return new Date(ts).toLocaleTimeString('ar-EG-u-nu-arab',{hour:'numeric',minute:'2-digit'})}
+ catch(e){return ''}
+}
+function fmtLeft21(ms){
+ const s=Math.max(0,Math.ceil(ms/1000));
+ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+
+/* ---- timed test (homework + lecture exam): no correction before submit ---- */
+function startTest21(key,kind,returnId){
+ const u=ensure21(me()), lec=lectureByKey21(key);
+ if(!u||!lec)return;
+ const drafts=kind==='hw'?u.hwDrafts:u.examDrafts;
+ const qs=questions21(lec,kind);
+ let draft=drafts[lec.key];
+ if(!draft||!Array.isArray(draft.answers)||draft.answers.length!==qs.length){
+  draft={answers:Array(qs.length).fill(null),startedAt:Date.now(),
+   deadline:Date.now()+(kind==='hw'?HW_MINUTES:EXAM_MINUTES)*60000};
+  drafts[lec.key]=draft;save(true);
+ }
+ test21={key:lec.key,kind,lec,qs,answers:draft.answers.slice(),
+  startedAt:draft.startedAt,deadline:draft.deadline,
+  returnId:returnId||lec.parts[0].id,submitted:false};
+ quiz=null;view='quiz';
+ shell('quiz');renderTest21();
+ if(Date.now()>=test21.deadline)submitTest21(true);
+}
+window.startLectureHw21=(key,returnId)=>startTest21(key,'hw',returnId);
+window.startLectureExam21=(key,returnId)=>startTest21(key,'exam',returnId);
+
+function renderTest21(){
+ const main=document.getElementById('app');if(!main||!test21)return;
+ clearInterval(timer21);
+ const {lec,kind,qs,answers}=test21;
+ const answered=answers.filter(a=>a!=null).length;
+ const isHw=kind==='hw';
+ main.innerHTML='<div class="card v21-test">'
+  +'<p><span class="lecture-no">محاضرة '+lec.no+'</span> <span class="badge">'+esc(lec.subject)+'</span> '
+  +lec.parts.map((p,i)=>'<span class="badge">'+esc(lec.labels[i])+'</span>').join(' ')+'</p>'
+  +'<h2 style="margin:8px 0">'+(isHw?'📝 تسليم واجب المحاضرة '+lec.no:'🧪 امتحان المحاضرة '+lec.no)+'</h2>'
+  +'<div class="v21-timerbar"><span>⏱️ الوقت الباقي: <b id="v21Left">'+fmtLeft21(test21.deadline-Date.now())+'</b></span>'
+  +'<span>آخر ميعاد للتسليم: <b>'+fmtClock21(test21.deadline)+'</b></span>'
+  +'<span>جاوبت <b id="v21Answered">'+answered+'</b> من '+qs.length+'</span></div>'
+  +'<p class="v21-locknote">🔒 '+(isHw?'حل الواجب مقفول ومش هيظهر غير لما تسلّم. اختار إجاباتك براحتك وغيّرها قبل التسليم، ومفيش تصحيح قبل ما تدوس تسليم.':'الإجابات مش هتتصحح غير بعد التسليم.')+'</p>'
+  +qs.map((q,i)=>'<div class="v21-q"><h3>سؤال '+(i+1)+' من '+qs.length+'</h3><p><b>'+esc(q[0])+'</b></p>'
+    +q[1].map((o,j)=>'<button class="opt v21-opt'+(answers[i]===j?' sel':'')+'" onclick="answer21('+i+','+j+')" aria-pressed="'+(answers[i]===j)+'"><span class="badge">'+(j+1)+'</span> '+esc(o)+'</button>').join('')
+    +'</div>').join('')
+  +'<button class="btn gold v21-submit" onclick="submit21()">'+(isHw?'📤 تسليم الواجب وفتح الحل':'📤 تسليم الامتحان')+'</button>'
+  +'<button class="btn ghost" onclick="openLesson(\''+escId21(test21.returnId)+'\')">رجوع للمحاضرة (إجاباتك والوقت محفوظين)</button>'
+  +'</div>';
+ window.scrollTo({top:0,behavior:'smooth'});
+ timer21=setInterval(()=>{
+  const el=document.getElementById('v21Left');
+  if(!el||!test21||test21.submitted){clearInterval(timer21);return}
+  const left=test21.deadline-Date.now();
+  el.textContent=fmtLeft21(left);
+  if(left<=60000)el.classList.add('v21-urgent');
+  if(left<=0){clearInterval(timer21);submitTest21(true)}
+ },500);
+}
+window.answer21=(i,j)=>{
+ if(!test21||test21.submitted)return;
+ if(Date.now()>=test21.deadline){submitTest21(true);return}
+ test21.answers[i]=j;
+ const u=ensure21(me());
+ const drafts=test21.kind==='hw'?u.hwDrafts:u.examDrafts;
+ if(drafts[test21.key]){drafts[test21.key].answers=test21.answers.slice();save(true)}
+ const qEl=document.querySelectorAll('.v21-q')[i];if(qEl)qEl.querySelectorAll('.v21-opt')
+  .forEach((b,k)=>{b.classList.toggle('sel',k===j);b.setAttribute('aria-pressed',k===j)});
+ const c=document.getElementById('v21Answered');
+ if(c)c.textContent=test21.answers.filter(a=>a!=null).length;
+};
+window.submit21=async()=>{
+ if(!test21||test21.submitted)return;
+ const left=test21.answers.filter(a=>a==null).length;
+ if(left&&!await askConfirm('لسه فيه '+left+' سؤال من غير إجابة. تسلّم كده ويتفتح الحل؟'))return;
+ submitTest21(false);
+};
+function submitTest21(auto){
+ if(!test21||test21.submitted)return;
+ test21.submitted=true;clearInterval(timer21);
+ const u=ensure21(me()),{lec,kind,qs,answers}=test21,isHw=kind==='hw';
+ const score=qs.reduce((a,q,i)=>a+(answers[i]===q[2]?1:0),0);
+ const need=passNeed21(kind,qs.length),passed=score>=need;
+ const store=isHw?u.lectureHw:u.lectureExam;
+ const prev=store[lec.key];
+ const firstPass=passed&&!(prev&&prev.passed);
+ if(!prev)u.points=(u.points||0)+score*5;
+ if(firstPass)u.points=(u.points||0)+(isHw?10:15);
+ store[lec.key]={score,total:qs.length,need,passed,answers:answers.slice(),
+  submittedAt:Date.now(),auto:!!auto,parts:lec.parts.map(p=>p.id)};
+ /* keep old per-lesson scores in sync (scaled to /3 hw, /5 exam) */
+ u[kind]=u[kind]||{};
+ const scaled=Math.round(score/qs.length*(isHw?3:5));
+ lec.parts.forEach(p=>{u[kind][p.id]=Math.max(u[kind][p.id]||0,scaled)});
+ const drafts=isHw?u.hwDrafts:u.examDrafts;delete drafts[lec.key];
+ qs.forEach((q,i)=>{if(answers[i]!==q[2])
+  recordMistake(lec.subject,kind,lec.key,q,answers[i]==null?'من غير إجابة':q[1][answers[i]])});
+ touch(u);checkBadges();save(true);
+ if(passed){confetti();fanfare()}
+ renderSolution21(auto);
+}
+function renderSolution21(auto){
+ const main=document.getElementById('app');if(!main||!test21)return;
+ const u=ensure21(me()),{lec,kind,qs,answers}=test21,isHw=kind==='hw';
+ const sub=(isHw?u.lectureHw:u.lectureExam)[lec.key];
+ const nextFirst=lec.nextParts[0];
+ main.innerHTML='<div class="card v21-test">'
+  +'<h2 style="text-align:center">'+(isHw?'📝 نتيجة واجب المحاضرة ':'🧪 نتيجة امتحان المحاضرة ')+lec.no+': '+sub.score+' / '+sub.total+'</h2>'
+  +'<p style="text-align:center">'+(auto?'⏰ الوقت خلص فاتسلّم تلقائيًا. ':'✅ اتسلّم الساعة '+fmtClock21(sub.submittedAt)+'. ')
+  +(sub.passed?'ناجح ✅ جامد جدًا 🔥':'لسه محتاج مراجعة، تقدر تحل تاني في أي وقت 💪')
+  +' النجاح من '+sub.need+'.</p>'
+  +'<h3>🔓 '+(isHw?'حل الواجب':'حل الامتحان')+' — اتفتح بعد التسليم</h3>'
+  +qs.map((q,i)=>'<div class="v21-q '+(answers[i]===q[2]?'right':'wrong')+'">'
+    +'<p><b>'+(i+1)+'. '+esc(q[0])+'</b></p>'
+    +'<p class="'+(answers[i]===q[2]?'ok':'err')+'">'+(answers[i]==null?'ما جاوبتش ❌':answers[i]===q[2]?'إجابتك صح ✅':'إجابتك: '+esc(q[1][answers[i]])+' ❌')+'</p>'
+    +'<p class="ok">✅ الإجابة الصح: '+esc(q[1][q[2]])+'</p>'
+    +'<p style="color:var(--muted)">'+esc(q[3])+'</p></div>').join('')
+  +'<div class="row">'
+  +'<button class="btn" onclick="openLesson(\''+escId21(test21.returnId)+'\')">رجوع للمحاضرة</button>'
+  +(isHw&&nextFirst?'<button class="btn gold" onclick="openLesson(\''+escId21(nextFirst.id)+'\')">المحاضرة اللي بعدها ⬅️ (امتحان المحاضرة دي في أولها)</button>':'')
+  +'<button class="btn ghost" onclick="'+(isHw?'startLectureHw21':'startLectureExam21')+'(\''+escId21(lec.key)+'\',\''+escId21(test21.returnId)+'\')">حل تاني</button>'
+  +'</div></div>';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+window.viewSolution21=(key,kind,returnId)=>{
+ const u=ensure21(me()),lec=lectureByKey21(key);if(!lec)return;
+ const sub=(kind==='hw'?u.lectureHw:u.lectureExam)[lec.key];
+ if(!sub)return toast('لسه ما سلّمتش، الحل مقفول لحد التسليم 🔒');
+ test21={key:lec.key,kind,lec,qs:questions21(lec,kind),answers:sub.answers.slice(),
+  startedAt:sub.submittedAt,deadline:sub.submittedAt,
+  returnId:returnId||lec.parts[0].id,submitted:true};
+ quiz=null;view='quiz';shell('quiz');renderSolution21(sub.auto);
+};
+
+/* ---- intercept old per-lesson test buttons ---- */
+const _startLessonTest21=window.startLessonTest;
+window.startLessonTest=(id,kind)=>{
+ const l=lessons().find(x=>x.id===id);if(!l)return _startLessonTest21(id,kind);
+ const lec=lectureOf21(l);
+ if(kind==='hw')return startTest21(lec.key,'hw',id);
+ if(kind==='exam'){
+  if(lec.isLast)return startTest21(lec.key,'exam',id);
+  toast('🧪 امتحان محاضرة '+lec.no+' هتلاقيه في أول المحاضرة اللي بعدها');
+  return openLesson(lec.nextParts[0].id);
+ }
+ return _startLessonTest21(id,kind);
+};
+
+/* ---- player: prev-lecture exam first, then parts, homework, exam note ---- */
+function enhancePlayer21(u){
+ const main=document.getElementById('app');
+ if(!main||!current||document.getElementById('v21Lecture'))return;
+ const l=lessons().find(x=>x.id===current);
+ if(!l||!SUBJECTS.includes(l.subject))return;
+ ensure21(u);
+ const lec=lectureOf21(l);
+ const prevLec=lec.prevParts.length?lectureOf21(lec.prevParts[0]):null;
+ const prevExam=prevLec?u.lectureExam[prevLec.key]:null;
+ const hwSub=u.lectureHw[lec.key],hwDraft=u.hwDrafts[lec.key];
+ const examSub=u.lectureExam[lec.key];
+ const card=document.createElement('div');
+ card.className='card v21-lecture';card.id='v21Lecture';
+ card.innerHTML=
+  (prevLec?'<div class="v21-prevexam"><h3 style="margin:0">🧪 امتحان المحاضرة اللي فاتت — في أول المحاضرة دي</h3>'
+   +'<p>قبل ما تبدأ محاضرة '+lec.no+'، ده امتحان محاضرة '+prevLec.no+' ('+prevLec.parts.map((p,i)=>esc(prevLec.labels[i])).join(' + ')+') — '
+   +(prevExam?'أفضل نتيجة: <b>'+prevExam.score+' / '+prevExam.total+'</b> '+(prevExam.passed?'✅ ناجح':''):'لسه ما اتحلش')
+   +' · '+EXAM_MINUTES+' دقيقة · النجاح من '+passNeed21('exam',questions21(prevLec,'exam').length)+'</p>'
+   +'<div class="row"><button class="btn gold" onclick="startLectureExam21(\''+escId21(prevLec.key)+'\',\''+escId21(l.id)+'\')">'+(prevExam?'حل امتحان المحاضرة اللي فاتت تاني':'ابدأ امتحان المحاضرة اللي فاتت')+'</button>'
+   +(prevExam?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(prevLec.key)+'\',\'exam\',\''+escId21(l.id)+'\')">🔓 شوف الحل</button>':'')
+   +'</div></div>':'')
+  +'<h2 style="margin:14px 0 4px">🎓 محاضرة '+lec.no+' — '+esc(lec.subject)+'</h2>'
+  +'<p style="color:var(--muted);margin:0 0 10px">المحاضرة دي '+lec.parts.length+' أجزاء'
+  +(lec.subject==='العربي'?' ('+lec.parts.map((p,i)=>esc(lec.labels[i])).join(' + ')+')':'')
+  +'، وكل الأجزاء مفتوحة. انت دلوقتي في جزء «'+esc(lec.labels[lec.pos])+'».</p>'
+  +'<div class="v21-parts">'+lec.parts.map((p,i)=>
+     '<button class="v21-part'+(p.id===l.id?' cur':'')+'" onclick="openLesson(\''+escId21(p.id)+'\')">'
+     +'<span class="lecture-no">'+esc(lec.labels[i])+'</span>'
+     +'<b>'+esc(p.title)+'</b>'
+     +'<small>'+((u.done||[]).includes(p.id)?'✅ خلصته':'○ لسه ما اتشافش')+(p.id===l.id?' · انت هنا':'')+'</small></button>').join('')
+  +'</div>'
+  +'<div class="v21-hwbox"><h3 style="margin:0">📝 واجب المحاضرة '+lec.no+' — تسليم بوقت</h3>'
+  +'<p>'+questions21(lec,'hw').length+' أسئلة على أجزاء المحاضرة كلها · معاك <b>'+HW_MINUTES+' دقيقة</b> من أول ما تبدأ'
+  +(hwDraft?' · آخر ميعاد للتسليم: <b>'+fmtClock21(hwDraft.deadline)+'</b>':'')
+  +' · النجاح من '+passNeed21('hw',questions21(lec,'hw').length)
+  +'<br>🔒 حل الواجب مقفول ومش هيتفتح غير لما تسلّم، ولو الوقت خلص هيتسلّم لوحده.'
+  +(hwSub?'<br>آخر تسليم: <b>'+hwSub.score+' / '+hwSub.total+'</b> الساعة '+fmtClock21(hwSub.submittedAt)+' '+(hwSub.passed?'✅ ناجح':''):'')
+  +'</p><div class="row">'
+  +'<button class="btn" onclick="startLectureHw21(\''+escId21(lec.key)+'\',\''+escId21(l.id)+'\')">'+(hwDraft?'كمّل الواجب وسلّمه':hwSub?'حل الواجب تاني':'ابدأ الواجب')+'</button>'
+  +(hwSub?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(lec.key)+'\',\'hw\',\''+escId21(l.id)+'\')">🔓 شوف حل الواجب</button>'
+         :'<button class="btn ghost" disabled title="الحل مقفول لحد التسليم">🔒 الحل مقفول لحد التسليم</button>')
+  +'</div></div>'
+  +'<div class="v21-examnote"><h3 style="margin:0">🧪 امتحان المحاضرة '+lec.no+'</h3><p>'
+  +(lec.isLast
+    ?'دي آخر محاضرة في الكورس، فامتحانها هنا: '+questions21(lec,'exam').length+' أسئلة · '+EXAM_MINUTES+' دقيقة'
+      +(examSub?' · آخر نتيجة: <b>'+examSub.score+' / '+examSub.total+'</b> '+(examSub.passed?'✅ ناجح':''):'')
+      +'</p><div class="row"><button class="btn gold" onclick="startLectureExam21(\''+escId21(lec.key)+'\',\''+escId21(l.id)+'\')">'+(examSub?'حل الامتحان تاني':'ابدأ الامتحان')+'</button>'
+      +(examSub?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(lec.key)+'\',\'exam\',\''+escId21(l.id)+'\')">🔓 شوف الحل</button>':'')+'</div>'
+    :'امتحان المحاضرة دي مش هنا — هتلاقيه في <b>أول المحاضرة اللي بعدها (محاضرة '+(lec.no+1)+')</b> قبل ما تبدأها.'
+      +(examSub?' آخر نتيجة: <b>'+examSub.score+' / '+examSub.total+'</b> '+(examSub.passed?'✅ ناجح':''):'')
+      +'</p><div class="row"><button class="btn gold" onclick="openLesson(\''+escId21(lec.nextParts[0].id)+'\')">روح للمحاضرة اللي بعدها ⬅️</button></div>')
+  +'</div>';
+ const first=main.querySelector('.card');
+ if(first)main.insertBefore(card,first);else main.appendChild(card);
+ /* steps + old duplicated hw/exam cards */
+ const steps=main.querySelectorAll('.lecture-steps div');
+ if(steps[0])steps[0].innerHTML='1️⃣ أجزاء المحاضرة ('+lec.parts.map((p,i)=>esc(lec.labels[i])).join(' + ')+')';
+ if(steps[1])steps[1].innerHTML='2️⃣ تسليم الواجب بوقت '+(hwSub&&hwSub.passed?'✅':'📝');
+ if(steps[2])steps[2].innerHTML=lec.isLast?'3️⃣ امتحان المحاضرة '+(examSub&&examSub.passed?'✅':'🧪'):'3️⃣ امتحانها في أول اللي بعدها 🧪';
+ main.querySelectorAll('h3').forEach(h=>{
+  if(h.textContent.trim()==='📝 واجب المحاضرة'||h.textContent.trim()==='🧪 امتحان المحاضرة'){
+   const c=h.closest('.card');if(c&&c.id!=='v21Lecture')c.style.display='none';
+  }
+ });
+ /* roadmap nodes are parts now */
+ main.querySelectorAll('.v20-node').forEach(node=>{
+  const m=(node.getAttribute('onclick')||'').match(/openLesson\('([^']+)'\)/);
+  if(!m)return;
+  const pl=lessons().find(x=>x.id===m[1]);if(!pl)return;
+  const pl2=lectureOf21(pl),tag=node.querySelector('.lecture-no');
+  if(tag)tag.textContent='محاضرة '+pl2.no+' · '+pl2.labels[pl2.pos];
+ });
+}
+
+/* ---- lesson cards: lecture number + part label ---- */
+function relabelCards21(){
+ document.querySelectorAll('.card.lesson').forEach(cardEl=>{
+  const m=(cardEl.getAttribute('onclick')||'').match(/openLesson\('([^']+)'\)/);
+  if(!m)return;
+  const l=lessons().find(x=>x.id===m[1]);if(!l)return;
+  const lec=lectureOf21(l),tag=cardEl.querySelector('.lecture-no');
+  if(tag)tag.textContent='محاضرة '+lec.no+' · '+lec.labels[lec.pos];
+ });
+}
+
+const _render21=render;
+render=function(v){
+ const req=v||view;
+ if(req!=='quiz'&&timer21){clearInterval(timer21);timer21=null}
+ _render21(v);
+ const u=me();if(!u)return;
+ try{
+  if(req==='player')enhancePlayer21(u);
+  relabelCards21();
+ }catch(e){console.warn('v21 enhance',e)}
+};
+const _rlg21=window.refreshLessonGrid;
+if(_rlg21)window.refreshLessonGrid=function(){_rlg21();try{relabelCards21()}catch(e){}};
+
+window.__v21={lectureOf21,partLabel21,questions21,passNeed21,startTest21};
 })();
 </script>
 </body>
