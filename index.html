@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة أولى ثانوي</title>
 <meta name="description" content="منصة تعليمية للصف الأول الثانوي: دروس واختبارات وشهادات">
-<meta name="theme-color" content="#4c1d95">
+<meta name="theme-color" content="#075e4f">
 <meta property="og:title" content="منصة أولى ثانوي 🎓">
 <meta property="og:description" content="دروس وواجبات وامتحانات وشهادات للصف الأول الثانوي — كل مذاكرتك في مكان واحد">
 <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="منصة أولى ثانوي">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d28d9'/><text x='50' y='68' font-size='52' text-anchor='middle'>🎓</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23075e4f'/><text x='50' y='68' font-size='52' text-anchor='middle'>🎓</text></svg>">
 <style>
 :root{--accent:#7c3aed;--purple:#7c3aed;--purple2:#a855f7;--deep:#2e1065;--deep2:#4c1d95;--gold:#f59e0b;--gold2:#fbbf24;--bg:#f3efff;--card:#fff;--text:#241243;--muted:#6d5b8f;--border:#e3d7fb;--radius:20px;--shadow:0 10px 30px rgba(76,29,149,.14)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Segoe UI',system-ui,Tahoma,sans-serif;background:radial-gradient(900px 420px at 85% -80px,rgba(168,85,247,.32),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(245,158,11,.18),transparent 55%),radial-gradient(600px 500px at 50% 110%,rgba(124,58,237,.14),transparent 60%),var(--bg);color:var(--text);line-height:1.65}
@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v23';
+const APP_VERSION='v24';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2649,6 +2649,262 @@ const _render23=render;
 render=function(v){_render23(v);
  try{if((v||view)==='lessons')fixCount23()}catch(e){}};
 window.__v23={lectures23,lectureCard23,lectureCount23};
+})();
+</script>
+<!-- ===== v24: public landing + clear login + stepped signup.
+     Original design/copy (no copied layout text or assets).
+     Palette chosen to suit studying: deep emerald + warm gold on ivory. ===== -->
+<style>
+:root{--accent:#0e7c66;--purple:#0e7c66;--purple2:#159a7c;--deep:#052e28;--deep2:#075e4f;--gold:#e8a33d;--gold2:#f4bc63;--bg:#f6f2e9;--card:#fffdf8;--text:#10231f;--muted:#5c6f68;--border:#d8e6dd;--shadow:0 10px 30px rgba(5,46,40,.13);--shadow-lg:0 24px 60px rgba(5,46,40,.20)}
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(21,154,124,.20),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(232,163,61,.16),transparent 55%),var(--bg)}
+header{background:linear-gradient(120deg,#052e28,#075e4f 55%,#0e7c66);box-shadow:0 6px 24px rgba(5,46,40,.40)}
+.logo .mark,.authhero .mark{background:linear-gradient(135deg,#f4bc63,#e8a33d);box-shadow:0 6px 16px rgba(232,163,61,.45)}
+nav button:hover{border-color:var(--purple2);color:var(--deep2)}
+nav button.on,#bottomNav button.on{background:linear-gradient(120deg,#075e4f,#159a7c);box-shadow:0 6px 16px rgba(14,124,102,.40)}
+.hero,.authhero{background:radial-gradient(600px 300px at 90% -20%,rgba(232,163,61,.45),transparent 60%),linear-gradient(125deg,#052e28,#075e4f 55%,#0e7c66)}
+.hero p,.authhero p{color:#d9f2e7}
+.btn{background:linear-gradient(120deg,#075e4f,#159a7c);box-shadow:0 6px 16px rgba(14,124,102,.38)}
+.btn.gold{background:linear-gradient(120deg,#d98a1f,#f4bc63);color:#3a2403;box-shadow:0 6px 16px rgba(232,163,61,.45)}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(21,154,124,.25)}
+.badge{background:#e2f3ec;color:#075e4f;border-color:#a9d8c6}
+.bar{background:#e3eee7}.chartbar i{background:linear-gradient(90deg,#075e4f,#159a7c,#e8a33d)}
+.opt:hover{border-color:var(--purple2);background:#f2faf6}
+.opt.sel{background:#e2f3ec;border-color:#0e7c66;box-shadow:0 0 0 3px rgba(21,154,124,.28)}
+.maintOverlay{background:linear-gradient(150deg,#052e28,#075e4f 60%,#0e7c66)}
+.confirmYes{background:linear-gradient(120deg,#075e4f,#159a7c)}
+.pomoTime{background:linear-gradient(120deg,#075e4f,#159a7c,#e8a33d);-webkit-background-clip:text;background-clip:text}
+.pomoRing{background:conic-gradient(#0e7c66 var(--pct,0%),var(--border) 0)}
+.obDots i.on{background:linear-gradient(120deg,#075e4f,#159a7c)}
+#splash{background:linear-gradient(160deg,#052e28,#0e7c66)!important}
+:root[data-theme=dark]{--bg:#071713;--card:#0d2a24;--text:#eef7f2;--muted:#a9c6ba;--border:#1d4a3f}
+:root[data-theme=dark] body{background:radial-gradient(900px 420px at 85% -80px,rgba(21,154,124,.25),transparent 60%),var(--bg)}
+:root[data-theme=dark] nav{background:rgba(13,42,36,.94)}
+:root[data-theme=dark] nav button,:root[data-theme=dark] .btn.ghost,:root[data-theme=dark] .opt{background:#123830;color:var(--text)}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:#0a211c;color:var(--text)}
+:root[data-theme=dark] .badge{background:#123830;color:#bfe9d8;border-color:#1d6a58}
+:root[data-theme=dark] .bar,:root[data-theme=dark] .uprog{background:#1d4a3f}
+@media(max-width:760px){:root[data-theme=dark] #bottomNav{background:rgba(13,42,36,.97)}}
+/* landing */
+.lp{max-width:1080px;margin:0 auto}
+.lp-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,253,248,.94);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
+.lp-logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:19px;color:var(--deep)}
+.lp-logo .mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#f4bc63,#e8a33d);display:grid;place-items:center;font-size:21px}
+.lp-links{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.lp-links a{color:var(--deep2);font-weight:800;text-decoration:none;padding:9px 12px;border-radius:999px}
+.lp-links a:hover{background:#e2f3ec}
+.lp-bar .btn{padding:10px 18px;min-height:46px}
+.lp-hero{margin-top:16px;border-radius:28px;padding:clamp(28px,6vw,54px) clamp(18px,5vw,48px);color:#fff;text-align:center;overflow:hidden;position:relative;background:radial-gradient(560px 300px at 88% -10%,rgba(232,163,61,.55),transparent 62%),radial-gradient(460px 300px at 5% 115%,rgba(21,154,124,.65),transparent 60%),linear-gradient(130deg,#052e28,#075e4f 58%,#0e7c66);box-shadow:var(--shadow-lg)}
+.lp-hero .tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 16px;font-weight:900;font-size:14px}
+.lp-hero h1{font-size:clamp(29px,6vw,50px);line-height:1.3;margin:16px 0 10px}
+.lp-hero h1 .hl{color:#f4bc63}
+.lp-hero p{color:#d9f2e7;font-size:clamp(16px,2.6vw,19px);max-width:640px;margin:0 auto 22px}
+.lp-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.lp-cta .btn{font-size:18px;padding:15px 32px;border-radius:16px;min-height:56px}
+.lp-cta .btn.white{background:#fff;color:#075e4f;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.lp-guest{display:inline-block;margin-top:14px;color:#d9f2e7;font-weight:800}
+.lp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:26px;position:relative;z-index:1}
+.lp-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px 8px}
+.lp-stat b{display:block;font-size:26px;color:#f4bc63}
+.lp-stat span{font-weight:800;font-size:14px;color:#eafaf2}
+.lp-sec{margin-top:34px}
+.lp-sec>h2{text-align:center;font-size:clamp(23px,4.5vw,32px);color:var(--deep);margin:0 0 6px}
+.lp-sec>.sub{text-align:center;color:var(--muted);margin:0 auto 20px;max-width:560px;font-weight:700}
+.lp-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.lp-step{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:20px 16px;text-align:center;box-shadow:var(--shadow)}
+.lp-step .n{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#075e4f,#159a7c);color:#fff;font-weight:900;font-size:21px;box-shadow:0 8px 18px rgba(14,124,102,.35)}
+.lp-step h3{margin:0 0 6px;font-size:17px;color:var(--deep)}
+.lp-step p{margin:0;color:var(--muted);font-size:14.5px;font-weight:600}
+.lp-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lp-course{background:var(--card);border:1.5px solid var(--border);border-radius:24px;padding:22px;box-shadow:var(--shadow);text-align:right;font:inherit;color:var(--text);cursor:pointer;transition:transform .18s,border-color .18s;width:100%}
+.lp-course:hover{transform:translateY(-4px);border-color:#159a7c}
+.lp-course .ic{font-size:38px}
+.lp-course h3{margin:8px 0 4px;font-size:21px;color:var(--deep)}
+.lp-course p{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:14.5px}
+.lp-course .go{font-weight:900;color:#0e7c66}
+.lp-note{text-align:center;color:var(--muted);font-weight:800;margin-top:16px}
+.lp-foot{text-align:center;color:var(--muted);font-weight:700;margin:30px 0 6px}
+.lp-foot a{color:#0e7c66;font-weight:900}
+/* auth extras */
+.auth-back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;font:inherit;font-weight:900;color:#0e7c66;cursor:pointer;padding:8px 4px;min-height:44px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-inline-end:52px!important}
+.pw-eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:#e2f3ec;border-radius:10px;width:42px;height:42px;font-size:18px;cursor:pointer}
+.wiz-prog{height:10px;background:#e3eee7;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.wiz-prog i{display:block;height:100%;background:linear-gradient(90deg,#075e4f,#159a7c,#e8a33d);border-radius:999px;transition:width .35s}
+.wiz-meta{display:flex;justify-content:space-between;font-weight:900;color:var(--muted);font-size:14px;margin-bottom:8px}
+.wiz-nav{display:flex;gap:10px;margin-top:14px}
+.wiz-nav .btn{flex:1;min-height:54px;font-size:17px}
+.wiz-hide{display:none!important}
+:root[data-theme=dark] .lp-sec>h2,:root[data-theme=dark] .lp-step h3,:root[data-theme=dark] .lp-course h3{color:#eafaf2}
+:root[data-theme=dark] .lp-links a{color:#075e4f}
+:root[data-theme=dark] .auth-back{color:#2dd4a8}
+</style>
+<script>
+/* ===== v24 layer: landing before login, clear login, stepped signup ===== */
+(function(){
+const SUBJ_ICON24={'العربي':'📖','الإنجليزي':'🔤','الرياضيات':'➗','العلوم المتكاملة':'🔬','التاريخ':'🏛️','الفلسفة والمنطق':'🧠'};
+function chrome24(show){
+ const h=document.querySelector('header'),f=document.querySelector('footer');
+ if(h)h.style.display=show?'':'none';
+ if(f)f.style.display=show?'':'none';
+}
+const _shell24=shell;
+shell=function(v){chrome24(true);_shell24(v)};
+const _applyTheme24=applyTheme;
+applyTheme=function(){_applyTheme24();document.documentElement.style.setProperty('--accent','#0e7c66')};
+function landing24(){
+ chrome24(false);
+ const nav=document.getElementById('nav');if(nav)nav.style.display='none';
+ const bn=document.getElementById('bottomNav');if(bn)bn.style.display='none';
+ const gb=document.getElementById('guestBanner');if(gb)gb.style.display='none';
+ const who=document.getElementById('who');if(who)who.textContent='';
+ setSaveState('');
+ const all=lessons();
+ const cards=SUBJECTS.map(s=>{
+  const n=all.filter(l=>l.subject===s).length;
+  const lec=Math.max(1,Math.ceil(n/3));
+  return '<button type="button" class="lp-course" data-subj="'+esc(s)+'"><span class="ic">'+(SUBJ_ICON24[s]||'📚')+'</span><h3>كورس '+esc(s)+'</h3><p>'+lec+' محاضرة · '+n+' درس · واجب وامتحان لكل محاضرة</p><span class="go">ابدأ المادة ←</span></button>';
+ }).join('');
+ app.innerHTML='<div class="lp">'
+ +'<div class="lp-bar"><span class="lp-logo"><span class="mark">🎓</span>منصة أولى ثانوي</span>'
+ +'<span class="lp-links"><a href="#lpCourses">الكورسات</a><a href="#lpHow">إزاي بتشتغل؟</a></span>'
+ +'<button type="button" class="btn ghost" id="lpLogin">تسجيل الدخول</button>'
+ +'<button type="button" class="btn gold" id="lpSignup">حساب جديد</button></div>'
+ +'<section class="lp-hero"><span class="tag">🎓 الصف الأول الثانوي · 6 مواد</span>'
+ +'<h1>مذاكرتك كلها…<br><span class="hl">مرتبة محاضرة محاضرة</span></h1>'
+ +'<p>شاهد أجزاء المحاضرة، سلّم الواجب في وقته وافتح الحل، وامتحن في أول المحاضرة اللي بعدها. تقدمك بيتحفظ على حسابك وتدخل من أي جهاز.</p>'
+ +'<div class="lp-cta"><button type="button" class="btn gold" id="lpStart">🚀 ابدأ رحلتك</button>'
+ +'<button type="button" class="btn white" id="lpHave">عندي حساب، هدخل</button></div>'
+ +'<a href="#" class="lp-guest" id="lpGuest">أو جرّب كضيف على الجهاز ده بس</a>'
+ +'<div class="lp-stats"><div class="lp-stat"><b>'+all.length+'</b><span>درس جاهز</span></div>'
+ +'<div class="lp-stat"><b>6</b><span>مواد كاملة</span></div>'
+ +'<div class="lp-stat"><b>واجب + امتحان</b><span>لكل محاضرة</span></div>'
+ +'<div class="lp-stat"><b>🏆</b><span>شهادات ونقط وترتيب</span></div></div></section>'
+ +'<section class="lp-sec" id="lpHow"><h2>إزاي المنصة بتشتغل؟</h2><p class="sub">خمس خطوات بسيطة من أول ما تعمل حسابك لحد ما تخلص المحاضرة.</p>'
+ +'<div class="lp-steps">'
+ +'<div class="lp-step"><span class="n">1</span><h3>اعمل حسابك</h3><p>بخطوات سريعة، وبيطلعلك كود طالب تدخل بيه بعد كده.</p></div>'
+ +'<div class="lp-step"><span class="n">2</span><h3>اختار المادة</h3><p>كل مادة كورس لوحده، متقسم محاضرات مرقمة بالترتيب.</p></div>'
+ +'<div class="lp-step"><span class="n">3</span><h3>شاهد المحاضرة</h3><p>المحاضرة أجزاء صغيرة، في العربي: أدب وبلاغة ونحو.</p></div>'
+ +'<div class="lp-step"><span class="n">4</span><h3>سلّم الواجب</h3><p>واجب بوقت محدد، والحل ما بيفتحش غير بعد التسليم.</p></div>'
+ +'<div class="lp-step"><span class="n">5</span><h3>امتحن واكسب</h3><p>امتحان المحاضرة في أول اللي بعدها، ونقط وشهادات على تقدمك.</p></div>'
+ +'</div></section>'
+ +'<section class="lp-sec" id="lpCourses"><h2>كورسات المواد الستة</h2><p class="sub">اختار مادة وابدأ، كل المحاضرات مفتوحة ومفيش حاجة مقفولة عليك.</p>'
+ +'<div class="lp-courses">'+cards+'</div>'
+ +'<p class="lp-note">✅ كل المحاضرات مفتوحة · تقدمك بيتحفظ على طول · تدخل بالإيميل أو كود الطالب</p></section>'
+ +'<p class="lp-foot">كمان عندنا <a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام @Islamsamehbot</a><br>نسخة المنصة '+APP_VERSION+'</p>'
+ +'</div>';
+ const go=id=>document.getElementById(id);
+ go('lpLogin').onclick=()=>auth('login');
+ go('lpHave').onclick=()=>auth('login');
+ go('lpSignup').onclick=()=>auth('up');
+ go('lpStart').onclick=()=>auth('up');
+ go('lpGuest').onclick=e=>{e.preventDefault();auth('login');const g=document.getElementById('guest');if(g)g.click()};
+ document.querySelectorAll('.lp-course').forEach(b=>b.onclick=()=>auth('up'));
+ window.scrollTo({top:0});
+}
+function eye24(input){
+ if(!input||!input.parentNode||input.dataset.eye24)return;input.dataset.eye24='1';
+ const wrap=document.createElement('span');wrap.className='pw-wrap';wrap.style.display='block';
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ const b=document.createElement('button');b.type='button';b.className='pw-eye';b.textContent='👁️';
+ b.setAttribute('aria-label','إظهار أو إخفاء كلمة السر');
+ b.onclick=()=>{input.type=input.type==='password'?'text':'password';b.textContent=input.type==='password'?'👁️':'🙈';input.focus()};
+ wrap.appendChild(b);
+}
+function enhanceAuth24(mode){
+ chrome24(false);
+ const wrap=document.querySelector('.authwrap');if(!wrap)return;
+ const back=document.createElement('button');back.type='button';back.className='auth-back';
+ back.textContent='← الرجوع للرئيسية';back.onclick=()=>auth('home');
+ wrap.insertBefore(back,wrap.firstChild);
+ eye24(document.getElementById('pass'));
+ const sw=document.getElementById('sw');
+ if(sw)sw.onclick=e=>{e.preventDefault();auth(mode==='up'?'login':'up')};
+ if(mode!=='up'){
+  const em=document.getElementById('email');if(em)setTimeout(()=>em.focus(),60);
+  return;
+ }
+ /* stepped signup over the existing fields/handlers */
+ const card=document.querySelector('.authcard');if(!card)return;
+ const labelOf=id=>{const el=document.getElementById(id);return el?el.closest('label'):null};
+ const steps=[
+  {title:'بياناتك',fields:['name','email']},
+  {title:'ولي الأمر والمحافظة',fields:['parentPhone','governorate']},
+  {title:'كلمة السر',fields:['pass']}
+ ];
+ const passLabel=labelOf('pass');
+ const confirmLabel=document.createElement('label');
+ confirmLabel.innerHTML='أكد كلمة السر<input id="pass2" type="password" autocomplete="new-password">';
+ if(passLabel)passLabel.after(confirmLabel);
+ eye24(document.getElementById('pass2'));
+ const head=document.createElement('div');
+ head.innerHTML='<div class="wiz-meta"><span id="wizStepTxt"></span><span id="wizPct"></span></div><div class="wiz-prog"><i id="wizBar"></i></div>';
+ const h2=card.querySelector('h2');if(h2)h2.after(head);
+ const nav=document.createElement('div');nav.className='wiz-nav';
+ nav.innerHTML='<button type="button" class="btn ghost" id="wizBack">→ اللي قبلها</button><button type="button" class="btn" id="wizNext">التالي ←</button>';
+ const err=document.getElementById('err');
+ if(err)err.after(nav);
+ let cur=0;
+ const goBtn=document.getElementById('go'),guestBtn=document.getElementById('guest'),
+       swP=sw?sw.closest('p'):null,verifyBtn=document.getElementById('authVerifyBtn');
+ if(verifyBtn)verifyBtn.classList.add('wiz-hide');
+ function showStep(){
+  steps.forEach((st,i)=>st.fields.forEach(id=>{
+   const l=id==='pass'?[labelOf('pass'),confirmLabel]:[labelOf(id)];
+   l.forEach(x=>{if(x)x.classList.toggle('wiz-hide',i!==cur)});
+  }));
+  const pct=Math.round((cur+1)/steps.length*100);
+  document.getElementById('wizStepTxt').textContent='الخطوة '+(cur+1)+' من '+steps.length+': '+steps[cur].title;
+  document.getElementById('wizPct').textContent=pct+'%';
+  document.getElementById('wizBar').style.width=pct+'%';
+  document.getElementById('wizBack').classList.toggle('wiz-hide',cur===0);
+  document.getElementById('wizNext').classList.toggle('wiz-hide',cur===steps.length-1);
+  const last=cur===steps.length-1;
+  if(goBtn)goBtn.classList.toggle('wiz-hide',!last);
+  if(guestBtn)guestBtn.classList.toggle('wiz-hide',!last);
+  if(swP)swP.classList.toggle('wiz-hide',!last);
+  const first=document.getElementById(steps[cur].fields[0]);
+  if(first)setTimeout(()=>first.focus(),60);
+ }
+ function validStep(){
+  const e=document.getElementById('err');
+  const fail=m=>{if(e)e.textContent=m;return false};
+  if(cur===0){
+   if(!document.getElementById('name').value.trim())return fail('اكتب اسمك');
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(document.getElementById('email').value.trim().toLowerCase()))return fail('اكتب إيميل صحيح');
+  }else if(cur===1){
+   if(!normalizePhone(document.getElementById('parentPhone').value))return fail('اكتب رقم هاتف ولي الأمر صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)');
+   if(!GOVERNORATES.includes(document.getElementById('governorate').value))return fail('اختر المحافظة بتاعتك من القائمة 📍');
+  }else{
+   const p=document.getElementById('pass').value,p2=document.getElementById('pass2').value;
+   if(p.length<6)return fail('كلمة السر لازم 6 حروف على الأقل');
+   if(p!==p2)return fail('كلمة السر والتأكيد مش زي بعض');
+  }
+  if(e)e.textContent='';return true;
+ }
+ document.getElementById('wizNext').onclick=()=>{if(validStep()&&cur<steps.length-1){cur++;showStep()}};
+ document.getElementById('wizBack').onclick=()=>{if(cur>0){cur--;showStep()}};
+ if(goBtn){
+  const origGo=goBtn.onclick;
+  goBtn.onclick=function(ev){if(!validStep())return;return origGo&&origGo.call(this,ev)};
+ }
+ card.querySelectorAll('input,select').forEach(el=>{
+  el.addEventListener('keydown',ev=>{
+   if(ev.key!=='Enter')return;ev.preventDefault();
+   if(cur<steps.length-1)document.getElementById('wizNext').click();
+   else if(goBtn)goBtn.click();
+  });
+ });
+ showStep();
+}
+const _auth24=auth;
+auth=function(mode,msg){
+ if(mode==='home'||(mode==='in'&&!msg)){landing24();return}
+ if(mode==='login')mode='in';
+ _auth24(mode,msg);
+ enhanceAuth24(mode);
+};
+window.__v24={landing24,enhanceAuth24};
 })();
 </script>
 </body>
