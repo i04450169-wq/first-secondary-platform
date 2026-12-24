@@ -335,6 +335,10 @@ img{loading:lazy}
 .v22-step p{margin:8px 0}
 .v22-video iframe,.v22-video video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;margin-top:10px}
 .v22-nextlec{margin-top:12px;background:rgba(0,0,0,.25);border:1px dashed rgba(251,191,36,.7);border-radius:16px;padding:12px 14px}
+/* ===== v23: courses page shows lectures only (no duplicate part cards) ===== */
+.lecture-card h3{margin:8px 0 4px;font-size:20px}
+.lecture-card .lec-parts{font-weight:800;color:var(--muted);margin:4px 0}
+.lecture-card .bar{margin:10px 0 6px}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -359,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v22';
+const APP_VERSION='v23';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2540,7 +2544,7 @@ function enhancePlayer21(u){
 
 /* ---- lesson cards: lecture number + part label ---- */
 function relabelCards21(){
- document.querySelectorAll('.card.lesson').forEach(cardEl=>{
+ document.querySelectorAll('.card.lesson:not(.lecture-card)').forEach(cardEl=>{
   const m=(cardEl.getAttribute('onclick')||'').match(/openLesson\('([^']+)'\)/);
   if(!m)return;
   const l=lessons().find(x=>x.id===m[1]);if(!l)return;
@@ -2564,6 +2568,87 @@ const _rlg21=window.refreshLessonGrid;
 if(_rlg21)window.refreshLessonGrid=function(){_rlg21();try{relabelCards21()}catch(e){}};
 
 window.__v21={lectureOf21,partLabel21,questions21,passNeed21,startTest21};
+})();
+</script>
+
+<script>
+/* ===== v23: courses page = lectures only. Each lecture (its grouped parts,
+   e.g. Arabic أدب/بلاغة/نحو) appears ONCE as a single card; the individual
+   parts live inside the lecture page, not repeated here. Search/favourite/
+   status filters still match parts, but the result is deduplicated to the
+   lecture that contains the match. Purple kept, nothing is locked. */
+(function(){
+function lectures23(list){
+ const seen=new Map();
+ (list||[]).forEach(l=>{
+  const lec=window.__v21&&window.__v21.lectureOf21(l);
+  if(!lec)return;
+  const key=lec.subject+'|'+lec.no;
+  if(!seen.has(key))seen.set(key,{lec,matched:l});
+ });
+ return [...seen.values()];
+}
+function lectureCount23(){return lectures23(filteredLessons()).length}
+function fixCount23(){
+ const c=document.getElementById('lessonCount');
+ if(c)c.textContent='🎓 الكورسات والمحاضرات ('+lectureCount23()+' محاضرة)';
+}
+window.toggleLectureFav23=(ev,firstId)=>{
+ ev.stopPropagation();
+ const u=me();if(!u)return;
+ const l=lessons().find(x=>x.id===firstId);if(!l)return;
+ const lec=window.__v21.lectureOf21(l);if(!lec)return;
+ u.favs=u.favs||[];
+ const ids=lec.parts.map(p=>p.id);
+ const anyFav=ids.some(id=>u.favs.includes(id));
+ u.favs=anyFav?u.favs.filter(id=>!ids.includes(id))
+              :[...new Set([...u.favs,...ids])];
+ save();refreshLessonGrid();
+};
+function lectureCard23(entry){
+ const u=me(),lec=entry.lec,first=lec.parts[0];
+ const doneParts=lec.parts.filter(p=>(u.done||[]).includes(p.id)).length;
+ const fav=lec.parts.some(p=>(u.favs||[]).includes(p.id));
+ const hw=(u.lectureHw||{})[lec.key],ex=(u.lectureExam||{})[lec.key];
+ const openPart=query?entry.matched
+   :(lec.parts.find(p=>!(u.done||[]).includes(p.id))||first);
+ const pct=lec.parts.length?Math.round(doneParts/lec.parts.length*100):0;
+ return '<div class="card lesson lecture-card" onclick="openLesson(\''+openPart.id.replace(/'/g,'')+'\')" '
+  +'data-lecture="'+lec.subject+'|'+lec.no+'">'
+  +'<button class="favbtn'+(fav?' on':'')+'" onclick="toggleLectureFav23(event,\''+first.id.replace(/'/g,'')+'\')" '
+  +'aria-label="'+(fav?'شيل المحاضرة من المفضلة':'ضيف المحاضرة للمفضلة')+'" title="المفضلة">'+(fav?'⭐':'☆')+'</button>'
+  +(first.videoUrl?'<div class="thumb">🎬</div>'
+    :'<img loading="lazy" src="https://i.ytimg.com/vi/'+first.id+'/hqdefault.jpg" alt="">')
+  +'<p><span class="badge">'+esc(lec.subject)+'</span> '
+  +'<span class="lecture-no">محاضرة '+lec.no+' من '+lec.totalLectures+'</span></p>'
+  +'<h3>محاضرة '+lec.no+' — '+esc(lec.subject)+'</h3>'
+  +'<p class="lec-parts">'+lec.labels.map(esc).join(' + ')+'</p>'
+  +(query?'<p style="color:var(--muted);margin:4px 0">🔍 نتيجة بحثك جوه المحاضرة دي (جزء '+esc(lec.labels[lec.parts.indexOf(entry.matched)]||'')+')</p>':'')
+  +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+  +'<p style="margin:4px 0"><span class="badge">🎬 شاهدت '+doneParts+'/'+lec.parts.length+' أجزاء</span> '
+  +'<span class="badge">'+(hw?(hw.passed?'📝 الواجب ✓':'📝 الواجب اتسلّم'):'📝 الواجب لسه')+'</span> '
+  +'<span class="badge">'+(ex?(ex.passed?'🧪 الامتحان ✓':'🧪 الامتحان اتحل'):'🧪 الامتحان لسه')+'</span></p>'
+  +'<button class="btn gold" onclick="event.stopPropagation();openLesson(\''+openPart.id.replace(/'/g,'')+'\')">افتح المحاضرة ←</button>'
+  +'</div>';
+}
+lessonGridHTML=function(){
+ const list=lectures23(filteredLessons()),shown=list.slice(0,lessonsLimit);
+ return '<div class="grid">'+(shown.map(lectureCard23).join('')
+   ||(filter==='المفضلة'
+     ?'<div class="card">'+emptyState('⭐','لسه معندكش محاضرات مفضلة','دوس على النجمة ☆ على أي محاضرة وهتظهر هنا على طول.')+'</div>'
+     :'<div class="card">مفيش محاضرات مطابقة لبحثك</div>'))+'</div>'
+  +(list.length>shown.length
+    ?'<div style="text-align:center;margin:18px 0"><button class="btn gold" onclick="lessonsLimit+=24;refreshLessonGrid()">عرض المزيد ('+(list.length-shown.length)+' محاضرة فاضلة)</button></div>'
+    :'');
+};
+const _rlg23=window.refreshLessonGrid;
+if(_rlg23)window.refreshLessonGrid=function(){_rlg23();try{fixCount23()}catch(e){}};
+const _setAdv23=window.setAdv;
+if(_setAdv23)window.setAdv=function(k,v){_setAdv23(k,v);try{fixCount23()}catch(e){}};
+const _render23=render;
+render=function(v){_render23(v);
+ try{if((v||view)==='lessons')fixCount23()}catch(e){}};
+window.__v23={lectures23,lectureCard23,lectureCount23};
 })();
 </script>
 </body>
