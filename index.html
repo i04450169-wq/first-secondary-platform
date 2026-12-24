@@ -273,7 +273,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v16';
+const APP_VERSION='v17';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -420,8 +420,8 @@ async function flushSave(force){
     if(error)throw error;
     return{ok:true,error:null}}
    catch(e){lastError=e;console.error('save profile attempt '+(attempt+1)+' failed',e);
-    const status=Number(e&&(e.status||e.statusCode)||0);
-    const retryable=isNetworkError(e)||status===408||status===429||status>=500;
+    const status=Number(e&&(e.status||e.statusCode)||0); if(status===401){try{await sb.auth.refreshSession()}catch(_){} }
+    const retryable=isNetworkError(e)||status===401||status===408||status===429||status>=500;
     if(!retryable||attempt>=2)break;
     await new Promise(r=>setTimeout(r,attempt===0?500:1500))}}
   return{ok:false,error:lastError}})();
