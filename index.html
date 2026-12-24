@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v26';
+const APP_VERSION='v27';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3046,6 +3046,64 @@ render=function(v){_render26(v);try{
  else if(cur==='player')playerSections();
 }catch(e){console.warn('v26',e)}};
 window.__v26={lecturesOf,lectureAcc,dashboard,coursePage};
+})();
+</script>
+
+<!-- ===== v27: clean video page like the reference organization, original design ===== -->
+<style>
+.v27-hero{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;margin:0 0 16px;box-shadow:var(--shadow)}
+.v27-back{background:none;border:0;color:var(--text);font-weight:900;font-size:16px;cursor:pointer;padding:6px 0}
+.v27-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.v27-nav button{background:#111827;color:#fff;border:0;border-radius:12px;padding:13px 8px;font-weight:900;cursor:pointer;font-size:15px}
+.v27-nav button:disabled{opacity:.35}
+.v27-title{text-align:center;font-size:clamp(24px,6vw,38px);margin:8px 0 4px;color:#14532d}
+:root[data-theme=dark] .v27-title{color:#86efac}
+.v27-sub{text-align:center;color:var(--muted);font-weight:800;margin:0 0 12px}
+.v27-tabs{display:flex;justify-content:center;gap:26px;border-bottom:2px solid var(--border);margin-bottom:12px;font-weight:900}
+.v27-tabs span{padding:8px 4px;color:var(--muted)} .v27-tabs .on{color:#16a34a;border-bottom:3px solid #16a34a}
+.v27-fav{display:block;margin:0 auto 10px;background:none;border:0;color:#16a34a;font-weight:900;cursor:pointer;font-size:15px}
+.v27-hero iframe,.v27-hero video.player{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block}
+.v27-done{width:100%;margin-top:12px;background:#16a34a!important;color:#fff!important;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:900;cursor:pointer}
+.v27-done:disabled{background:#15803d!important;opacity:.85}
+.v27-hint{text-align:center;color:var(--muted);font-weight:700;margin:10px 0 0}
+.v27-loading{text-align:center;font-weight:900;color:var(--muted);padding:10px}
+</style>
+<script>
+(function(){
+function hero27(){
+ const app=document.getElementById('app');if(!app||!current||document.getElementById('v27hero'))return;
+ const all=lessons(),i=all.findIndex(l=>l.id===current),l=all[i];if(!l)return;
+ const vid=app.querySelector('iframe,video.player');if(!vid)return;
+ const u=me(),done=u&&(u.done||[]).includes(l.id);
+ const hero=document.createElement('section');hero.className='v27-hero';hero.id='v27hero';
+ hero.innerHTML='<button class="v27-back" id="v27back">الرجوع للكورس ←</button>'
+  +'<div class="v27-nav"><button id="v27prev" '+(i<=0?'disabled':'')+'>‹ الدرس السابق</button>'
+  +'<button id="v27next" '+(i>=all.length-1?'disabled':'')+'>الدرس التالي ›</button></div>'
+  +'<h2 class="v27-title">'+esc(l.title)+'</h2>'
+  +'<p class="v27-sub">'+esc(l.subject)+(l.unit?' • '+esc(l.unit):'')+'</p>'
+  +'<div class="v27-tabs"><span class="on">عن الدرس</span><span>أسئلة الطلاب تحت 👇</span></div>'
+  +'<button class="v27-fav" id="v27fav">'+((u&& (u.favs||[]).includes(l.id))?'💚 في المفضلة':'🤍 إضافة إلى المفضلة')+'</button>'
+  +'<div class="v27-loading" id="v27load">يتم الآن تحميل الفيديو… ⏳</div><div id="v27slot"></div>'
+  +'<div id="v27doneSlot"></div>'
+  +'<p class="v27-hint">اضغط الزر الأخضر بعد ما تخلص الفيديو عشان يتحسب إنك شاهدته ✅</p>';
+ app.prepend(hero);
+ const slot=document.getElementById('v27slot');slot.appendChild(vid);
+ const hideLoad=()=>{const x=document.getElementById('v27load');if(x)x.remove()};
+ vid.addEventListener('load',hideLoad);vid.addEventListener('canplay',hideLoad);setTimeout(hideLoad,6000);
+ if(vid.tagName==='IFRAME'){try{const src=vid.getAttribute('src')||'';if(src&&!src.includes('autoplay=1'))vid.setAttribute('src',src+(src.includes('?')?'&':'?')+'autoplay=1&playsinline=1')}catch(e){}}
+ else{vid.setAttribute('autoplay','');vid.setAttribute('playsinline','');const pr=vid.play&&vid.play();if(pr&&pr.catch)pr.catch(()=>{})}
+ const doneBtn=document.getElementById('done');
+ if(doneBtn){doneBtn.className='v27-done';doneBtn.textContent=done?'✅ تم مشاهدة الفيديو':'تم مشاهدة الفيديو';document.getElementById('v27doneSlot').appendChild(doneBtn)}
+ document.getElementById('v27back').onclick=()=>{if(window.openCourse26)openCourse26(l.subject);else render('lessons')};
+ const pv=document.getElementById('v27prev'),nx=document.getElementById('v27next');
+ if(pv&&i>0)pv.onclick=()=>openLesson(all[i-1].id);
+ if(nx&&i<all.length-1)nx.onclick=()=>openLesson(all[i+1].id);
+ document.getElementById('v27fav').onclick=e=>{if(window.toggleFav)toggleFav(e,l.id)};
+ window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
+}
+const _render27=render;
+render=function(v){_render27(v);try{if((v||view)==='player')hero27()}catch(e){console.warn('v27',e)}};
+window.__v27={hero27};
 })();
 </script>
 </body>
