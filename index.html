@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v27';
+const APP_VERSION='v28';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3104,6 +3104,66 @@ function hero27(){
 const _render27=render;
 render=function(v){_render27(v);try{if((v||view)==='player')hero27()}catch(e){console.warn('v27',e)}};
 window.__v27={hero27};
+})();
+</script>
+
+<style>
+#v28burger{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-size:24px;cursor:pointer;flex:none}
+#v28overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;opacity:0;pointer-events:none;transition:.25s}
+#v28overlay.open{opacity:1;pointer-events:auto}
+#v28drawer{position:fixed;top:0;right:0;height:100dvh;width:min(82vw,340px);background:linear-gradient(180deg,#0e7c66,#075e4f);color:#fff;z-index:91;transform:translateX(105%);transition:transform .28s ease;overflow-y:auto;padding:18px 16px 28px;box-shadow:-12px 0 40px rgba(0,0,0,.35)}
+#v28drawer.open{transform:none}
+.v28-logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;margin:4px 2px 20px}
+.v28-logo .mark{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px}
+.v28-item{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:transparent;border:0;color:#eafff6;font:inherit;font-weight:800;font-size:17px;padding:15px 14px;border-radius:14px;cursor:pointer}
+.v28-item .ic{font-size:21px;width:28px;text-align:center}
+.v28-item.on{background:#fff;color:#075e4f}
+.v28-sep{border-top:1px solid rgba(255,255,255,.35);margin:14px 4px}
+.v28-sub{display:none;padding:2px 10px 8px}.v28-sub.open{display:block}
+.v28-note{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.6}
+.v28-wallet{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.16);border-radius:14px;padding:14px;margin:8px 0;font-weight:900}
+.v28-switch{width:56px;height:32px;border-radius:999px;border:0;background:rgba(255,255,255,.35);position:relative;cursor:pointer;flex:none}
+.v28-switch::after{content:'';position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.v28-switch[aria-checked=true]{background:#fbbf24}.v28-switch[aria-checked=true]::after{transform:translateX(-24px)}
+.v28-support{display:flex;align-items:center;gap:10px;background:#fff;color:#075e4f;text-decoration:none;font-weight:900;border-radius:999px;padding:14px 18px;margin-top:18px;justify-content:center}
+.v28-out{color:#fecaca}
+</style>
+<script>
+(function(){
+function build(){
+ const h=document.querySelector('header');if(!h||document.getElementById('v28burger'))return;
+ const b=document.createElement('button');b.id='v28burger';b.type='button';b.textContent='☰';b.setAttribute('aria-label','فتح القائمة');h.prepend(b);
+ const ov=document.createElement('div');ov.id='v28overlay';
+ const d=document.createElement('aside');d.id='v28drawer';d.setAttribute('aria-label','القائمة الجانبية');
+ document.body.append(ov,d);
+ const close=()=>{d.classList.remove('open');ov.classList.remove('open')};
+ const go=v=>{close();render(v)};
+ function draw(){
+  const u=typeof me==='function'?me():null,pts=u?(u.points||0):0,dark=u&&u.mode==='dark';
+  const notifs=(u&&u.notifs)||[];
+  const item=(v,ic,t)=>'<button class="v28-item'+(((v==='lessons'&&(view==='lessons'||view==='player'))||view===v)?' on':'')+'" data-go="'+v+'"><span class="ic">'+ic+'</span>'+t+'</button>';
+  d.innerHTML='<div class="v28-logo"><span class="mark">🎓</span>منصة أولى ثانوي</div>'
+   +item('home','▦','الرئيسية')+item('lessons','📖','الكورسات')+item('board','👥','المنتدى')+item('profile','👤','حسابي')
+   +'<button class="v28-item" id="v28live"><span class="ic">▶️</span>اللايفات المباشرة</button>'
+   +'<div class="v28-sep"></div>'
+   +'<button class="v28-item" id="v28notif"><span class="ic">🔔</span>الإشعارات<span style="margin-inline-start:auto">⌄</span></button>'
+   +'<div class="v28-sub" id="v28notifSub">'+(notifs.length?notifs.slice(0,5).map(n=>'<div class="v28-note">'+esc(n.icon||'🔔')+' <b>'+esc(n.title||'')+'</b><br>'+esc(n.body||'')+'</div>').join(''):'<div class="v28-note">مفيش إشعارات لسه</div>')+'</div>'
+   +'<div class="v28-wallet"><span>👛 محفظة النقاط</span><span>⭐ '+pts+' نقطة</span></div>'
+   +'<div class="v28-item" style="cursor:default"><span class="ic">'+(dark?'🌙':'☀️')+'</span>الوضع الليلي<button class="v28-switch" id="v28dark" role="switch" aria-checked="'+!!dark+'" aria-label="الوضع الليلي" style="margin-inline-start:auto"></button></div>'
+   +'<button class="v28-item v28-out" id="v28out"><span class="ic">🚪</span>تسجيل خروج</button>'
+   +'<a class="v28-support" href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">💬 تواصل مع الدعم</a>';
+  d.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+  d.querySelector('#v28live').onclick=()=>{close();if(window.toast)toast('مفيش لايف شغال دلوقتي 📺')};
+  d.querySelector('#v28notif').onclick=()=>d.querySelector('#v28notifSub').classList.toggle('open');
+  d.querySelector('#v28dark').onclick=()=>{const u2=me();if(u2){u2.mode=dark?'light':'dark';applyTheme();save()}setTimeout(draw,50)};
+  d.querySelector('#v28out').onclick=()=>{close();if(window.logoutPlatform)logoutPlatform()};
+ }
+ b.onclick=()=>{draw();d.classList.add('open');ov.classList.add('open')};
+ ov.onclick=close;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+}
+build();setInterval(build,1500);
+window.__v28={build};
 })();
 </script>
 </body>
