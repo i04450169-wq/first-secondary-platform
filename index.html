@@ -254,13 +254,27 @@ img{loading:lazy}
 .subject-card,.card{border:1px solid #ffffff22}
 .lesson-card{overflow:hidden}
 .lesson-card img{aspect-ratio:16/9;object-fit:cover;width:100%}
+
+/* v19 original purple courses & lectures */
+.courses-head{background:linear-gradient(135deg,#2e1065,#7c3aed 55%,#c026d3);color:#fff;border:0}
+.courses-head p{color:#ede9fe}
+.course-card{position:relative;overflow:hidden;background:linear-gradient(160deg,#3b0764,#6d28d9);color:#fff;border:1px solid #a78bfa66}
+.course-card .ic{font-size:34px}
+.course-card p{color:#ede9fe}
+.course-meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.course-meta span{background:#ffffff22;border:1px solid #ffffff33;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}
+.lecture-no{background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff;border-radius:999px;padding:3px 10px;font-weight:900;font-size:13px}
+.lecture-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.lecture-steps div{background:#7c3aed18;border:1px solid #7c3aed44;border-radius:16px;padding:10px;text-align:center;font-weight:800}
+.lecture-steps div.done{background:#16a34a22;border-color:#16a34a66}
+@media(max-width:640px){.lecture-steps{grid-template-columns:1fr}}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
 <header><div class="logo"><span class="mark">🎓</span>منصة أولى ثانوي</div><div class="headside"><span id="saveState" aria-live="polite"></span><button id="saveRetry" type="button" style="display:none" onclick="retrySave()">🔁 حاول تاني</button><span id="who"></span><button id="logoutBtn" type="button" style="display:none" onclick="logoutPlatform()">🚪 تسجيل الخروج</button></div></header>
 <div id="guestBanner">👤 انت ضيف: تقدمك محفوظ على الجهاز ده بس، سجل دخول عشان يتحفظ على حسابك</div>
 <nav id="nav" style="display:none">
-<button data-v="home">🏠 الرئيسية</button><button data-v="lessons">📚 الدروس</button>
+<button data-v="home">🏠 الرئيسية</button><button data-v="lessons">🎓 الكورسات</button>
 <button data-v="notes">📄 الملخصات</button><button data-v="quiz">📝 الاختبارات</button><button data-v="certs">🏆 الشهادات</button>
 <button data-v="mistakes">🎯 أخطائي</button><button data-v="cards">🃏 بطاقات</button><button data-v="mock">🧪 امتحان شامل</button><button data-v="board">🥇 الترتيب</button><button data-v="focus">🍅 تركيز</button><button data-v="report">📋 تقريري</button><button data-v="profile">👤 ملفي</button><button data-v="settings">⚙️ الإعدادات</button><button data-v="owner" id="ownerNav" style="display:none">👑 لوحة المالك</button>
 </nav>
@@ -278,7 +292,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v18';
+const APP_VERSION='v19';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -748,12 +762,13 @@ function home(){shell('home');checkBadges();const u=me(),p=progress(u);
  </div></div>
  <div class="card"><h3>🏅 أوسمتي (${achievements(u).filter(a=>a[4]).length}/${achievements(u).length})</h3>
  <div class="badgegrid">${achievements(u).map(([id,ic,title,desc,on])=>`<div class="ach ${on?'on':''}"><div class="ic">${ic}</div><b>${title}</b><p style="color:var(--muted);font-size:13px;margin:4px 0">${desc}</p><span class="badge">${on?'✅ مفتوح':'🔒 لسه'}</span></div>`).join('')}</div></div>`})()}
-<h2 style="margin:20px 4px 12px">📚 المواد الدراسية</h2>
- <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s];return `<div class="card subj ${m[1]}"><div class="ic">${m[0]}</div><h3>${s}</h3><div class="bar"><i style="width:${q.pct}%"></i></div><p>${q.done}/${q.total} درس — ${q.pct}%</p><button class="btn" onclick="setFilter('${s}')">دروس ${s} ←</button></div>`}).join('')}</div>`;animateCounters()}
-function lessonCard(l){const u=me();const fav=(u.favs||[]).includes(l.id);return `<div class="card lesson" onclick="openLesson('${l.id}')">
+<h2 style="margin:20px 4px 12px">🎓 كورسات المواد</h2>
+ <p style="color:var(--muted);margin:0 4px 12px">كل مادة كورس كامل، وكل محاضرة فيها فيديو + واجب + امتحان. كل المحاضرات مفتوحة.</p>
+ <div class="grid">${SUBJECTS.map(s=>{const q=progress(u,s),m=SUBJ_META[s],ls=lessons().filter(l=>l.subject===s),hw=ls.filter(l=>testPassed(u,l.id,'hw')).length,ex=ls.filter(l=>testPassed(u,l.id,'exam')).length;return `<div class="card course-card"><div class="ic">${m[0]}</div><h3>كورس ${s}</h3><div class="course-meta"><span>🎬 ${ls.length} محاضرة</span><span>📝 واجب ${hw}/${ls.length}</span><span>🧪 امتحان ${ex}/${ls.length}</span></div><div class="bar"><i style="width:${q.pct}%"></i></div><p>خلصت ${q.done}/${q.total} محاضرة — ${q.pct}%</p><button class="btn gold" onclick="setFilter('${s}')">افتح كورس ${s} ←</button></div>`}).join('')}</div>`;animateCounters()}
+function lessonCard(l){const u=me();const fav=(u.favs||[]).includes(l.id);const lecNo=lessons().filter(x=>x.subject===l.subject).findIndex(x=>x.id===l.id)+1;return `<div class="card lesson" onclick="openLesson('${l.id}')">
  <button class="favbtn ${fav?'on':''}" onclick="toggleFav(event,'${l.id}')" aria-label="${fav?'شيل من المفضلة':'ضيف للمفضلة'}" title="المفضلة">${fav?'⭐':'☆'}</button>
  ${l.videoUrl?'<div class="thumb">🎬</div>':`<img loading="lazy" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" alt="">`}
- <p><span class="badge">${esc(l.subject)}</span> ${l.videoUrl?'<span class="badge up">📱 مرفوع</span>':'<span class="badge">▶️ يوتيوب</span>'} ${l.unit?`<span class="badge">${esc(l.unit)}</span>`:''} ${u.done.includes(l.id)?'<span class="ok">✅ خلصته</span>':''} ${testPassed(u,l.id,'hw')?'<span class="badge">📝 واجب ✓</span>':''} ${testPassed(u,l.id,'exam')?'<span class="badge">🧪 امتحان ✓</span>':''}</p>
+ <p><span class="badge">${esc(l.subject)}</span> ${l.videoUrl?'<span class="badge up">📱 مرفوع</span>':'<span class="badge">▶️ يوتيوب</span>'} ${l.unit?`<span class="badge">${esc(l.unit)}</span>`:''} ${u.done.includes(l.id)?'<span class="ok">✅ خلصته</span>':''} <span class="lecture-no">محاضرة ${lecNo}</span> <span class="badge">${testPassed(u,l.id,'hw')?'📝 الواجب ✓':'📝 الواجب لسه'}</span> <span class="badge">${testPassed(u,l.id,'exam')?'🧪 الامتحان ✓':'🧪 الامتحان لسه'}</span></p>
  <b>${highlight(l.title,query)}</b></div>`}
 function filteredLessons(){const u=me();return lessons().filter(l=>(filter==='الكل'||(filter==='المفضلة'?(u.favs||[]).includes(l.id):l.subject===filter))&&(l.title.includes(query)||l.subject.includes(query)))}
 function lessonGridHTML(){
@@ -762,7 +777,7 @@ function lessonGridHTML(){
  ${list.length>shown.length?`<div style="text-align:center;margin:18px 0"><button class="btn gold" onclick="lessonsLimit+=24;refreshLessonGrid()">عرض المزيد (${list.length-shown.length} درس فاضل)</button></div>`:''}`;
 }
 window.refreshLessonGrid=()=>{const g=$('#lessonGrid');if(g)g.innerHTML=lessonGridHTML();
- const c=$('#lessonCount');if(c)c.textContent='📚 الدروس ('+filteredLessons().length+')'};
+ const c=$('#lessonCount');if(c)c.textContent='🎓 الكورسات والمحاضرات ('+filteredLessons().length+')'};
 window.setFilter=f=>{filter=f;lessonsLimit=24;render('lessons')};
 window.onSearch=v=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{query=v.trim();lessonsLimit=24;refreshLessonGrid();refreshNoteResults();
  if(query.length>=2){const u=me();u.recentSearches=[query,...(u.recentSearches||[]).filter(x=>x!==query)].slice(0,6);save()}},250)};
@@ -774,7 +789,7 @@ window.refreshNoteResults=()=>{const box=$('#noteResults');if(!box)return;
  box.innerHTML=(found.length||built.length)?`<div class="card"><h3>📄 ملخصات مطابقة لبحثك (${found.length+built.length})</h3>${built.map(n=>`<p><span class="badge">${esc(n.subject)}</span> <span class="badge">✨ جاهز</span> ${highlight(n.title,query)} <button class="btn gold" onclick="openSummary('${n.id}')">اقرأ</button></p>`).join('')}${found.map(n=>`<p><span class="badge">${esc(n.subject)}</span> ${highlight(n.title,query)} <a class="btn gold" style="text-decoration:none" href="${esc(n.file_url)}" target="_blank" rel="noopener">فتح</a></p>`).join('')}</div>`
  :`<div class="card">${emptyState('🔍','مفيش ملخصات مطابقة','جرب كلمة تانية أو شوف قسم الملخصات كله.')}</div>`};
 function lessonsView(){shell('lessons');
- app.innerHTML=`<div class="card"><h2 id="lessonCount">📚 الدروس (${filteredLessons().length})</h2>
+ app.innerHTML=`<div class="card courses-head"><h2 id="lessonCount">🎓 الكورسات والمحاضرات (${filteredLessons().length})</h2><p>${filter==='الكل'?'اختار كورس مادة، وكل محاضرة جواه ليها واجب وامتحان.':filter==='المفضلة'?'محاضراتك المفضلة من كل الكورسات.':'كورس '+esc(filter)+' — المحاضرات بالترتيب، وكل محاضرة: شاهد ثم واجب ثم امتحان.'}</p>
  ${customLoading?'<p>⏳ بنحمّل الدروس المضافة...</p>':''}
  ${customError?`<p class="err">⚠️ ${customError}</p>`:''}
  <div class="row">${['الكل','⭐ المفضلة',...SUBJECTS].map(x=>{const v=x==='⭐ المفضلة'?'المفضلة':x;return `<button class="btn ${filter===v?'':'ghost'}" onclick="setFilter('${v}')">${x}${v==='المفضلة'?' ('+(me().favs||[]).length+')':''}</button>`}).join('')}</div>
@@ -815,7 +830,8 @@ window.openLesson=id=>{current=id;const u=me();if(u){u.watch=[{id,at:Date.now()}
 function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id===current),l=all[i],u=me();
  if(!l)return render('lessons');
  const done=u.done.includes(l.id);
- app.innerHTML=`<div class="card"><button class="btn ghost" onclick="render('lessons')">← كل الدروس</button>
+ app.innerHTML=`<div class="card"><button class="btn ghost" onclick="setFilter('${l.subject}')">← كورس ${esc(l.subject)}</button> <button class="btn ghost" onclick="render('lessons')">كل الكورسات</button>
+ <div class="lecture-steps"><div class="${done?'done':''}">1️⃣ شاهد المحاضرة ${done?'✅':''}</div><div class="${testPassed(u,l.id,'hw')?'done':''}">2️⃣ واجب المحاضرة ${testPassed(u,l.id,'hw')?'✅':'📝'}</div><div class="${testPassed(u,l.id,'exam')?'done':''}">3️⃣ امتحان المحاضرة ${testPassed(u,l.id,'exam')?'✅':'🧪'}</div></div>
  <h2>${esc(l.title)}</h2><p><span class="badge">${esc(l.subject)}</span> ${l.videoUrl?'<span class="badge up">📱 مرفوع</span>':'<span class="badge">▶️ يوتيوب</span>'} ${l.unit?`<span class="badge">${esc(l.unit)}</span>`:''}</p>
  ${l.description?`<p>${esc(l.description)}</p>`:''}
  ${l.videoUrl?`<video class="player" controls playsinline preload="metadata" src="${esc(l.videoUrl)}"></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${l.id}?rel=0" title="${esc(l.title)}" allowfullscreen allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe>`}
@@ -1427,7 +1443,7 @@ filteredLessons=function(){const u=ensureWC(me());let list=_filtered();
  else if(advSort==='rated')list=[...list].sort((a,b)=>((avgRating(b.id)||0)-(avgRating(a.id)||0)));
  else if(advSort==='new')list=[...list].reverse();
  return list};
-window.setAdv=(k,v)=>{if(k==='status')advStatus=v;else advSort=v;lessonsLimit=24;if(typeof refreshLessonGrid==='function')refreshLessonGrid();const c=document.getElementById('lessonCount');if(c)c.textContent='📚 الدروس ('+filteredLessons().length+')'};
+window.setAdv=(k,v)=>{if(k==='status')advStatus=v;else advSort=v;lessonsLimit=24;if(typeof refreshLessonGrid==='function')refreshLessonGrid();const c=document.getElementById('lessonCount');if(c)c.textContent='🎓 الكورسات والمحاضرات ('+filteredLessons().length+')'};
 
 /* ---- ratings (local + optional Supabase table lesson_ratings) ---- */
 let remoteRatings={};
@@ -1523,7 +1539,7 @@ function reportView(){shell('report');const u=ensureWC(me()),p=progress(u),lv=le
  <div class="noPrint" style="text-align:center"><button class="btn gold" onclick="window.print()">🖨️ اطبع / احفظ PDF</button></div></div>`}
 
 /* ---- Ctrl+K global search ---- */
-const SECTIONS=[['home','🏠 الرئيسية'],['lessons','📚 الدروس'],['notes','📄 الملخصات'],['quiz','📝 الاختبارات'],['mock','🧪 امتحان شامل'],['mistakes','🎯 أخطائي'],['cards','🃏 بطاقات'],['focus','🍅 مؤقت التركيز'],['board','🥇 الترتيب'],['certs','🏆 الشهادات'],['report','📋 تقريري'],['profile','👤 ملفي'],['settings','⚙️ الإعدادات']];
+const SECTIONS=[['home','🏠 الرئيسية'],['lessons','🎓 الكورسات'],['notes','📄 الملخصات'],['quiz','📝 الاختبارات'],['mock','🧪 امتحان شامل'],['mistakes','🎯 أخطائي'],['cards','🃏 بطاقات'],['focus','🍅 مؤقت التركيز'],['board','🥇 الترتيب'],['certs','🏆 الشهادات'],['report','📋 تقريري'],['profile','👤 ملفي'],['settings','⚙️ الإعدادات']];
 window.openGlobalSearch=()=>{closeWC();
  const d=document.createElement('div');d.className='wcModal';d.id='wcModal';d.setAttribute('role','dialog');d.setAttribute('aria-label','بحث شامل');
  d.innerHTML=`<div class="wcBox" style="position:relative"><button type="button" aria-label="إغلاق البحث" onclick="closeWC()" style="position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:20px;font-weight:900;cursor:pointer">✕</button><h3 style="margin-top:0;padding-inline-end:52px">🔍 ابحث في كل حاجة</h3>
@@ -1569,7 +1585,7 @@ window.obDone=()=>{const u=me();if(u){u.onboarded=true;save(true)}closeWC()};
 function buildChrome(){
  if(!document.getElementById('bottomNav')){
   const bn=document.createElement('div');bn.id='bottomNav';bn.setAttribute('aria-label','تنقل سريع');
-  bn.innerHTML=[['home','🏠','الرئيسية'],['lessons','📚','الدروس'],['search','🔍','بحث'],['mock','🧪','امتحان'],['profile','👤','ملفي']]
+  bn.innerHTML=[['home','🏠','الرئيسية'],['lessons','🎓','الكورسات'],['search','🔍','بحث'],['mock','🧪','امتحان'],['profile','👤','ملفي']]
    .map(x=>`<button data-bn="${x[0]}" aria-label="${x[2]}"><span class="ic">${x[1]}</span>${x[2]}</button>`).join('');
   document.body.appendChild(bn);
   bn.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.bn==='search')openGlobalSearch();else render(b.dataset.bn)})}
