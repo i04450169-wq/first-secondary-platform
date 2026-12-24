@@ -268,6 +268,37 @@ img{loading:lazy}
 .lecture-steps div{background:#7c3aed18;border:1px solid #7c3aed44;border-radius:16px;padding:10px;text-align:center;font-weight:800}
 .lecture-steps div.done{background:#16a34a22;border-color:#16a34a66}
 @media(max-width:640px){.lecture-steps{grid-template-columns:1fr}}
+
+/* ===== v20: smart path, weighted course completion, lecture roadmap, mistake lab ===== */
+.v20-path{background:linear-gradient(140deg,#2e1065,#6d28d9 58%,#a21caf);color:#fff;border:0;overflow:hidden;position:relative}
+.v20-path:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.5),transparent 65%);top:-140px;inset-inline-end:-70px}
+.v20-path h3,.v20-path p{position:relative;z-index:1}.v20-path p{color:#ede9fe}
+.v20-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;position:relative;z-index:1;margin-top:14px}
+.v20-step{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:15px;backdrop-filter:blur(4px);display:flex;flex-direction:column;gap:7px}
+.v20-step .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#f97316);font-weight:900;color:#fff}
+.v20-step b{line-height:1.55}.v20-step small{color:#e9d5ff;line-height:1.6;flex:1}
+.v20-step .btn{align-self:flex-start}
+.v20-meter{display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.v20-ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fbbf24 var(--deg,0deg),rgba(255,255,255,.22) 0);flex:none}
+.v20-ring>div{width:72px;height:72px;border-radius:50%;background:#4c1d95;display:grid;place-items:center;text-align:center}
+.v20-ring b{font-size:21px;line-height:1}.v20-ring span{font-size:10.5px;color:#e9d5ff;font-weight:800}
+.v20-coursebar{margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:11px 13px;position:relative;z-index:1}
+.v20-coursebar .bar{background:rgba(255,255,255,.32)}.v20-coursebar .bar i{background:linear-gradient(90deg,#fbbf24,#fff)}
+.v20-dash{background:linear-gradient(140deg,#3b0764,#7c3aed 62%,#c026d3);color:#fff;border:0}
+.v20-dash p{color:#ede9fe}.v20-dash .bar{background:rgba(255,255,255,.3)}.v20-dash .bar i{background:linear-gradient(90deg,#fbbf24,#fff)}
+.v20-road{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x proximity}
+.v20-node{min-width:168px;max-width:168px;scroll-snap-align:start;text-align:right;border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:16px;padding:12px;cursor:pointer;font:inherit;transition:.18s}
+.v20-node:hover{transform:translateY(-3px);border-color:var(--purple2)}
+.v20-node.cur{border-color:var(--gold);box-shadow:0 10px 26px rgba(245,158,11,.35);background:linear-gradient(160deg,rgba(124,58,237,.14),rgba(245,158,11,.12))}
+.v20-node.done{border-color:#16a34a66}.v20-node small{display:block;color:var(--muted);line-height:1.55;margin-top:5px}
+.v20-node .st{font-size:12.5px;font-weight:900;color:var(--deep2)}:root[data-theme=dark] .v20-node .st{color:#e9d5ff}
+.v20-chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.v20-chip{border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.v20-chip.on{background:linear-gradient(120deg,#6d28d9,#c026d3);color:#fff;border-color:transparent}
+.v20-hideans .v20-ans{display:none!important}
+.v20-next{background:linear-gradient(140deg,#4c1d95,#9333ea);color:#fff;border:0;text-align:center}
+.v20-next p{color:#ede9fe}
+@media(max-width:640px){.v20-node{min-width:148px;max-width:148px}.v20-ring{width:80px;height:80px}.v20-ring>div{width:62px;height:62px}}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -292,7 +323,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v19';
+const APP_VERSION='v20';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -1868,6 +1899,293 @@ auth=function(mode,msg){_auth2(mode,msg);buildBell();updateBell();
 buildBell();
 })();
 
+
+/* ===== v20 layer: smart study path + weighted course completion + lecture roadmap
+   + normalized Arabic search + mistake lab + quiz next-step.
+   Original purple design; all 6 subjects only, every lecture stays open.
+   No new saved fields: everything is derived from done/hw/exam/mistakes/watch,
+   so existing sessions, local backup and server save keep working unchanged. ===== */
+(function(){
+const escId=id=>String(id).replace(/'/g,'');
+function normAr(v){return String(v??'').toLowerCase()
+ .replace(/[ً-ٰٟـ]/g,'')
+ .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+ .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+ .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+ .replace(/\s+/g,' ').trim()}
+function courseLessons(subject){return lessons().filter(l=>l.subject===subject)}
+function lecState(u,l){
+ const done=(u.done||[]).includes(l.id);
+ const hwScore=(u.hw&&u.hw[l.id])||0, exScore=(u.exam&&u.exam[l.id])||0;
+ const hw=hwScore>=passScore('hw'), exam=exScore>=passScore('exam');
+ const pct=Math.round((done?40:0)+Math.min(1,hwScore/3)*30+Math.min(1,exScore/5)*30);
+ return{done,hw,exam,hwScore,exScore,pct,complete:done&&hw&&exam,
+  stage:!done?'watch':!hw?'hw':!exam?'exam':'complete'}}
+function courseStats(u,subject){
+ const ls=courseLessons(subject);
+ const st=ls.map(l=>lecState(u,l));
+ const sum=k=>st.filter(x=>x[k]).length;
+ const pct=ls.length?Math.round(st.reduce((a,x)=>a+x.pct,0)/ls.length):0;
+ const nextIdx=st.findIndex(x=>!x.complete);
+ return{subject,lessons:ls,total:ls.length,done:sum('done'),hw:sum('hw'),
+  exam:sum('exam'),complete:sum('complete'),pct,
+  next:nextIdx>=0?ls[nextIdx]:null,nextNo:nextIdx>=0?nextIdx+1:null,
+  nextState:nextIdx>=0?st[nextIdx]:null,
+  remainingSteps:st.reduce((a,x)=>a+(x.done?0:1)+(x.hw?0:1)+(x.exam?0:1),0)}}
+function allStats(u){
+ const courses=SUBJECTS.map(s=>courseStats(u,s));
+ const total=courses.reduce((a,c)=>a+c.total,0);
+ const pct=total?Math.round(courses.reduce((a,c)=>a+c.pct*c.total,0)/total):0;
+ return{courses,total,pct,
+  complete:courses.reduce((a,c)=>a+c.complete,0),
+  remainingSteps:courses.reduce((a,c)=>a+c.remainingSteps,0)}}
+function lecNo(l){return courseLessons(l.subject).findIndex(x=>x.id===l.id)+1}
+function stepFor(u,l,why){
+ const st=lecState(u,l),no=lecNo(l);
+ if(st.stage==='watch')return{icon:'🎬',title:'محاضرة '+no+' — '+l.subject,
+  sub:why+' «'+l.title+'»',btn:'▶ شاهد المحاضرة',act:"openLesson('"+escId(l.id)+"')"};
+ if(st.stage==='hw')return{icon:'📝',title:'واجب محاضرة '+no+' — '+l.subject,
+  sub:why+' 3 أسئلة والنجاح من 2، على «'+l.title+'»',btn:'ابدأ الواجب',
+  act:"startLessonTest('"+escId(l.id)+"','hw')"};
+ if(st.stage==='exam')return{icon:'🧪',title:'امتحان محاضرة '+no+' — '+l.subject,
+  sub:why+' 5 أسئلة والنجاح من 3، على «'+l.title+'»',btn:'ابدأ الامتحان',
+  act:"startLessonTest('"+escId(l.id)+"','exam')"};
+ return null}
+function nextSteps(u){
+ const steps=[],used=new Set();
+ const push=st=>{if(st&&steps.length<4&&!used.has(st.title+st.btn)){used.add(st.title+st.btn);steps.push(st)}};
+ /* 1) finish what you already started, most recently watched first */
+ (u.watch||[]).forEach(w=>{
+  const l=lessons().find(x=>x.id===w.id);
+  if(l&&SUBJECTS.includes(l.subject)&&lecState(u,l).stage!=='watch'&&lecState(u,l).stage!=='complete')
+   push(stepFor(u,l,'بدأتها قبل كده، كمّلها:'))});
+ /* 2) a pile of mistakes beats new lectures */
+ const mk=(u.mistakes||[]).length;
+ if(mk>=3)push({icon:'🎯',title:'راجع أخطاءك ('+mk+')',
+  sub:'عندك '+mk+' سؤال غلطت فيهم. حلّهم تاني وكل إجابة صح بتمسح الخطأ.',
+  btn:'🔁 راجع أخطائي',act:"render('mistakes')"});
+ /* 3) next lecture of the least-complete courses, weakest first */
+ allStats(u).courses.filter(c=>c.next).sort((a,b)=>a.pct-b.pct)
+  .forEach(c=>push(stepFor(u,c.next,'كورس '+c.subject+' إكماله '+c.pct+'٪، ودي خطوتك الجاية فيه:')));
+ /* 4) everything complete: mock exam */
+ if(!steps.length)push({icon:'🏆',title:'خلصت كل المحاضرات وواجباتها وامتحاناتها',
+  sub:'وقت الامتحان الشامل التجريبي: 15 سؤال بمؤقت 20 دقيقة ومراجعة كاملة.',
+  btn:'🧪 ابدأ امتحان شامل',act:"render('mock')"});
+ return steps.slice(0,4)}
+
+/* ---- home: smart path card + weighted completion on each course card ---- */
+function enhanceHome20(u){
+ const main=document.getElementById('app');if(!main)return;
+ if(!document.getElementById('v20Path')){
+  const a=allStats(u),steps=nextSteps(u);
+  const card=document.createElement('div');card.className='card v20-path';card.id='v20Path';
+  card.innerHTML='<div class="v20-meter"><div class="v20-ring" style="--deg:'+Math.round(a.pct*3.6)+'deg"><div><div><b>'+a.pct+'٪</b><br><span>إكمال حقيقي</span></div></div></div>'
+   +'<div style="flex:1;min-width:220px"><h3 style="margin:0">🧭 مسارك الذكي — خطواتك الجاية بالترتيب</h3>'
+   +'<p style="margin:6px 0 0">الإكمال الحقيقي بيتحسب: مشاهدة 40٪ + واجب 30٪ + امتحان 30٪ لكل محاضرة. '
+   +'خلصت '+a.complete+' محاضرة بالكامل من '+a.total+'، وفاضلك '+a.remainingSteps+' خطوة. كل المحاضرات مفتوحة، والمسار ده مجرد ترتيب مقترح.</p></div></div>'
+   +'<div class="v20-steps">'+steps.map((st,i)=>'<div class="v20-step"><span class="n">'+(i+1)+'</span>'
+     +'<b>'+st.icon+' '+esc(st.title)+'</b><small>'+esc(st.sub)+'</small>'
+     +'<button class="btn gold" onclick="'+st.act+'">'+esc(st.btn)+'</button></div>').join('')+'</div>';
+  const hero=main.querySelector('.hero');
+  if(hero&&hero.nextSibling)main.insertBefore(card,hero.nextSibling);else main.prepend(card);
+ }
+ document.querySelectorAll('.course-card').forEach((el,i)=>{
+  const s=SUBJECTS[i];if(!s||el.querySelector('.v20-coursebar'))return;
+  const c=courseStats(u,s),box=document.createElement('div');box.className='v20-coursebar';
+  box.innerHTML='<b>إكمال الكورس الحقيقي: '+c.pct+'٪</b> — '+c.complete+'/'+c.total+' محاضرة كاملة'
+   +'<div class="bar" style="margin:8px 0"><i style="width:'+c.pct+'%"></i></div>'
+   +(c.next?'<small>الخطوة الجاية: محاضرة '+c.nextNo+' ('+(c.nextState.stage==='watch'?'مشاهدة':c.nextState.stage==='hw'?'واجب':'امتحان')+')</small>'
+           :'<small>🏆 الكورس كامل، مبروك!</small>');
+  const btn=el.querySelector('.btn');if(btn)el.insertBefore(box,btn);else el.appendChild(box);
+ });
+}
+
+/* ---- lessons: course dashboard when a subject is open + extra filters ---- */
+function enhanceLessons20(u){
+ const sel=document.querySelector('#advFilters select[aria-label="فلترة حسب الحالة"]');
+ if(sel&&!sel.querySelector('option[value="exam"]')){
+  const o=document.createElement('option');o.value='exam';o.textContent='عليها امتحان 🧪';sel.appendChild(o);
+  const o2=document.createElement('option');o2.value='open';o2.textContent='لسه مش كاملة 🧭';sel.appendChild(o2);}
+ const ssel=document.querySelector('#advFilters select[aria-label="ترتيب الدروس"]');
+ if(ssel&&!ssel.querySelector('option[value="path"]')){
+  const o=document.createElement('option');o.value='path';o.textContent='الأقرب للإكمال 🧭';ssel.appendChild(o);}
+ const grid=document.getElementById('lessonGrid');
+ if(grid&&SUBJECTS.includes(filter)&&!document.getElementById('v20Dash')){
+  const c=courseStats(u,filter);
+  const last=(u.watch||[]).map(w=>c.lessons.find(l=>l.id===w.id)).filter(Boolean)[0];
+  const dash=document.createElement('div');dash.className='card v20-dash';dash.id='v20Dash';
+  dash.innerHTML='<h3 style="margin:0">'+(SUBJ_META[filter]?SUBJ_META[filter][0]:'🎓')+' كورس '+esc(filter)+' — إكمالك '+c.pct+'٪</h3>'
+   +'<div class="bar" style="margin:12px 0"><i style="width:'+c.pct+'%"></i></div>'
+   +'<p style="margin:0 0 12px">🎬 شاهدت '+c.done+'/'+c.total+' · 📝 واجب ناجح '+c.hw+'/'+c.total
+   +' · 🧪 امتحان ناجح '+c.exam+'/'+c.total+' · ✅ محاضرة كاملة '+c.complete+'/'+c.total
+   +' · فاضلك '+c.remainingSteps+' خطوة</p>'
+   +'<div class="row">'
+   +(c.next?'<button class="btn gold" onclick="'+stepFor(u,c.next,'').act+'">🧭 الخطوة الجاية: محاضرة '+c.nextNo+'</button>':'<span class="badge">🏆 الكورس كامل</span>')
+   +(last&&(!c.next||last.id!==c.next.id)?'<button class="btn ghost" onclick="openLesson(\''+escId(last.id)+'\')">▶️ أكمل آخر محاضرة فتحتها</button>':'')
+   +'<button class="btn ghost" onclick="startQuiz(\''+esc(filter)+'\')">📝 اختبار '+esc(filter)+' العام</button></div>';
+  grid.parentNode.insertBefore(dash,grid);
+ }
+}
+
+/* ---- player: course roadmap, prev/next inside the same course ---- */
+function enhancePlayer20(u){
+ const main=document.getElementById('app');if(!main||!current||document.getElementById('v20Road'))return;
+ const l=lessons().find(x=>x.id===current);if(!l||!SUBJECTS.includes(l.subject))return;
+ const c=courseStats(u,l.subject),idx=c.lessons.findIndex(x=>x.id===l.id);
+ const prev=c.lessons[idx-1],next=c.lessons[idx+1];
+ const stTxt=st=>st.complete?'✅ محاضرة كاملة':st.stage==='hw'?'📝 فاضل الواجب':st.stage==='exam'?'🧪 فاضل الامتحان':'○ لسه ما اتشافتش';
+ const card=document.createElement('div');card.className='card';card.id='v20Road';
+ card.innerHTML='<h3 style="margin:0">🗺️ خارطة كورس '+esc(l.subject)+' — إكمالك '+c.pct+'٪</h3>'
+  +'<p style="color:var(--muted);margin:6px 0 4px">انت في محاضرة '+(idx+1)+' من '+c.total+'. كل المحاضرات مفتوحة، دوس على أي محاضرة وافتحها على طول.</p>'
+  +'<div class="bar"><i style="width:'+c.pct+'%"></i></div>'
+  +'<div class="v20-road">'+c.lessons.map((x,i)=>{const st=lecState(u,x);
+    return '<button class="v20-node'+(x.id===l.id?' cur':'')+(st.complete?' done':'')+'" onclick="openLesson(\''+escId(x.id)+'\')" aria-label="محاضرة '+(i+1)+'">'
+     +'<span class="lecture-no">محاضرة '+(i+1)+'</span> <span class="st">'+stTxt(st)+'</span>'
+     +'<small>'+esc(x.title)+'</small><small>إكمال المحاضرة: '+st.pct+'٪</small></button>'}).join('')+'</div>'
+  +'<div class="row">'
+  +(prev?'<button class="btn ghost" onclick="openLesson(\''+escId(prev.id)+'\')">➡️ المحاضرة اللي قبلها في الكورس</button>':'')
+  +(next?'<button class="btn" onclick="openLesson(\''+escId(next.id)+'\')">المحاضرة اللي بعدها في الكورس ⬅️</button>':'')
+  +(c.next&&c.next.id!==l.id?'<button class="btn gold" onclick="'+stepFor(u,c.next,'').act+'">🧭 روح لخطوتك الجاية (محاضرة '+c.nextNo+')</button>':'')
+  +'</div>';
+ const rate=document.getElementById('rateBox');
+ if(rate)main.insertBefore(card,rate);else main.appendChild(card);
+}
+
+/* ---- mistakes lab: subject filter, search, hide answers, retry one subject ---- */
+let mkSubject='الكل',mkQuery='',mkHide=false;
+function applyMistakeFilter(){
+ const q=normAr(mkQuery);let shown=0;
+ document.querySelectorAll('#app .card[data-mk-subject]').forEach(card=>{
+  const ok=(mkSubject==='الكل'||card.dataset.mkSubject===mkSubject)
+   &&(!q||normAr(card.textContent).includes(q));
+  card.style.display=ok?'':'none';if(ok)shown++});
+ const c=document.getElementById('v20MkCount');
+ if(c)c.textContent='ظاهر دلوقتي: '+shown+' خطأ';
+ const empty=document.getElementById('v20MkEmpty');
+ if(empty)empty.style.display=shown?'none':'';
+}
+window.v20MkSubject=s=>{mkSubject=s;render('mistakes')};
+window.v20MkSearch=v=>{mkQuery=v;applyMistakeFilter()};
+window.v20MkHide=()=>{mkHide=!mkHide;document.getElementById('app').classList.toggle('v20-hideans',mkHide);
+ const b=document.getElementById('v20MkHideBtn');if(b)b.textContent=mkHide?'👁️ اظهر الإجابات':'🙈 اخفي الإجابات واختبر نفسك'};
+window.startMistakesSubject=s=>{
+ const list=(me().mistakes||[]).filter(m=>s==='الكل'||m.subject===s).slice(0,10);
+ if(!list.length)return toast('مفيش أخطاء في الاختيار ده 🎉');
+ const qs=list.map(m=>{const opts=m.opts&&m.opts.length===4?m.opts:[m.correct,m.chosen,'—','—'];
+  return[m.q,opts,Math.max(0,opts.indexOf(m.correct)),m.why]});
+ quiz={s:'مراجعة أخطائي — '+s,i:0,score:0,answered:false,qs:prepQs(qs,2),mistakes:true};
+ render('quiz')};
+function enhanceMistakes20(u){
+ const main=document.getElementById('app');if(!main||document.getElementById('v20MkLab'))return;
+ const list=u.mistakes||[];if(!list.length)return;
+ /* tag each mistake card with its subject (badge text) + mark answer lines */
+ const cards=[...main.querySelectorAll('.card')].slice(1);
+ cards.forEach((card,i)=>{const m=list[i];if(!m)return;
+  card.dataset.mkSubject=m.subject;
+  card.querySelectorAll('p.ok,p.err').forEach(p=>p.classList.add('v20-ans'));
+  const why=[...card.querySelectorAll('p')].find(p=>p.style&&p.style.color);
+  if(why)why.classList.add('v20-ans');
+  const age=Math.floor((Date.now()-(m.at||Date.now()))/864e5);
+  const meta=document.createElement('p');meta.style.cssText='color:var(--muted);font-size:13px;font-weight:700';
+  meta.textContent=age<=0?'🕐 غلطت فيه النهارده':age===1?'🕐 غلطت فيه امبارح':'🕐 غلطت فيه من '+age+' يوم';
+  card.appendChild(meta)});
+ const counts={};list.forEach(m=>counts[m.subject]=(counts[m.subject]||0)+1);
+ const lab=document.createElement('div');lab.className='card';lab.id='v20MkLab';
+ lab.innerHTML='<h3 style="margin:0">🔬 معمل الأخطاء</h3>'
+  +'<p style="color:var(--muted);margin:6px 0">فلتر أخطاءك بمادة، دور بكلمة، اخفي الإجابات واختبر نفسك، أو حل أخطاء مادة واحدة بس.</p>'
+  +'<div class="v20-chips">'+['الكل',...SUBJECTS.filter(s=>counts[s])].map(s=>
+    '<button class="v20-chip'+(mkSubject===s?' on':'')+'" onclick="v20MkSubject(\''+esc(s)+'\')">'+esc(s)+' ('+(s==='الكل'?list.length:counts[s])+')</button>').join('')+'</div>'
+  +'<input placeholder="دور في أخطاءك بكلمة من السؤال..." value="'+esc(mkQuery)+'" oninput="v20MkSearch(this.value)" aria-label="بحث في الأخطاء">'
+  +'<div class="row"><button class="btn gold" onclick="startMistakesSubject(\''+esc(mkSubject)+'\')">🔁 حل أخطاء '+(mkSubject==='الكل'?'الكل':esc(mkSubject))+' بس</button>'
+  +'<button class="btn ghost" id="v20MkHideBtn" onclick="v20MkHide()">'+(mkHide?'👁️ اظهر الإجابات':'🙈 اخفي الإجابات واختبر نفسك')+'</button>'
+  +'<span id="v20MkCount" style="font-weight:800;color:var(--muted)"></span></div>'
+  +'<div id="v20MkEmpty" style="display:none">'+emptyState('🔍','مفيش أخطاء مطابقة للفلتر','جرب مادة تانية أو امسح كلمة البحث.')+'</div>';
+ const first=main.querySelector('.card');
+ if(first&&first.nextSibling)main.insertBefore(lab,first.nextSibling);else main.appendChild(lab);
+ main.classList.toggle('v20-hideans',mkHide);
+ applyMistakeFilter();
+}
+
+/* ---- quiz result: tell the student the exact next step ---- */
+function enhanceQuiz20(u){
+ const main=document.getElementById('app');
+ if(!main||!quiz||document.getElementById('v20QuizNext'))return;
+ if(quiz.i<(quiz.qs||[]).length)return; /* only on the result screen */
+ let html='';
+ if(quiz.kind&&quiz.lessonId){
+  const l=lessons().find(x=>x.id===quiz.lessonId);
+  if(l){const st=lecState(u,l),c=courseStats(u,l.subject);
+   if(quiz.kind==='hw'&&st.hw&&!st.exam)
+    html='<p>عديت الواجب ✅ الخطوة الجاية: امتحان نفس المحاضرة (5 أسئلة، النجاح من 3).</p>'
+     +'<button class="btn gold" onclick="startLessonTest(\''+escId(l.id)+'\',\'exam\')">🧪 ادخل امتحان المحاضرة</button>';
+   else if(st.complete&&c.next)
+    html='<p>المحاضرة دي بقت كاملة ✅ إكمال كورس '+esc(l.subject)+' بقى '+c.pct+'٪.</p>'
+     +'<button class="btn gold" onclick="'+stepFor(u,c.next,'').act+'">🧭 الخطوة الجاية: محاضرة '+c.nextNo+'</button>';
+   else if(st.complete)
+    html='<p>🏆 كورس '+esc(l.subject)+' بقى كامل 100٪، مبروك يا بطل!</p>'
+     +'<button class="btn gold" onclick="render(\'certs\')">🏆 شوف شهادتك</button>';
+   else
+    html='<p>لسه المحاضرة مش كاملة ('+st.pct+'٪). ارجعلها وراجع، أو حل تاني على طول.</p>'
+     +'<button class="btn gold" onclick="openLesson(\''+escId(l.id)+'\')">🎬 ارجع للمحاضرة</button> '
+     +'<button class="btn ghost" onclick="render(\'mistakes\')">🎯 راجع أخطاءك</button>';
+  }
+ }else if(quiz.mistakes){
+  const left=(u.mistakes||[]).length;
+  html=left?'<p>لسه عندك '+left+' خطأ محفوظ. كمّل مراجعة وهتثبت المعلومة.</p>'
+    +'<button class="btn gold" onclick="quiz=null;render(\'mistakes\')">🎯 كمّل مراجعة أخطاءك</button>'
+   :'<p>🎉 مفيش أخطاء محفوظة دلوقتي، نضفت القائمة كلها!</p>'
+    +'<button class="btn gold" onclick="quiz=null;render(\'home\')">🧭 شوف مسارك الذكي</button>';
+ }
+ else{
+  const steps=nextSteps(u);
+  if(steps.length)html='<p>'+esc(steps[0].sub)+'</p>'
+   +'<button class="btn gold" onclick="'+steps[0].act+'">'+esc(steps[0].icon+' '+steps[0].btn)+'</button>';
+ }
+ if(!html)return;
+ const card=document.createElement('div');card.className='card v20-next';card.id='v20QuizNext';
+ card.innerHTML='<h3 style="margin:0">🧭 خطوتك الجاية</h3>'+html;
+ main.appendChild(card);
+}
+
+/* ---- normalized Arabic search + exam/open filters + closest-to-complete sort ----
+   Wraps the existing filteredLessons: same subject/favourite/status filters,
+   but the text match ignores ة/ه، ي/ى، الهمزات والتشكيل، ويدعم أكتر من كلمة. */
+const _filtered20=filteredLessons;
+filteredLessons=function(){
+ const u=me();if(!u)return _filtered20();
+ const q=query;query='';let list;
+ try{list=_filtered20()}finally{query=q}
+ const tokens=normAr(q).split(' ').filter(Boolean);
+ if(tokens.length)list=list.filter(l=>{
+  const hay=normAr(l.title+' '+l.subject+' '+(l.unit||'')+' '+(l.description||''));
+  return tokens.every(t=>hay.includes(t))});
+ /* extra status values added to the existing select; the older layer ignores them */
+ const sel=document.querySelector('#advFilters select[aria-label="فلترة حسب الحالة"]');
+ const status=sel?sel.value:'all';
+ if(status==='exam')list=list.filter(l=>!lecState(u,l).exam);
+ else if(status==='open')list=list.filter(l=>!lecState(u,l).complete);
+ const ssel=document.querySelector('#advFilters select[aria-label="ترتيب الدروس"]');
+ if(ssel&&ssel.value==='path')
+  list=[...list].sort((a,b)=>lecState(u,b).pct-lecState(u,a).pct);
+ return list};
+
+/* ---- wrap render (outermost layer) ---- */
+const _render20=render;
+render=function(v){const req=v||view;_render20(v);
+ const u=me();if(!u)return;
+ try{
+  if(req==='home')enhanceHome20(u);
+  else if(req==='lessons')enhanceLessons20(u);
+  else if(req==='player')enhancePlayer20(u);
+  else if(req==='mistakes')enhanceMistakes20(u);
+  else if(req==='quiz')enhanceQuiz20(u);
+ }catch(e){console.warn('v20 enhance',e)}};
+const _rlg20=window.refreshLessonGrid;
+if(_rlg20)window.refreshLessonGrid=function(){_rlg20();
+ const u=me();if(u)try{enhanceLessons20(u)}catch(e){}};
+
+window.__v20={normAr,lecState,courseStats,allStats,nextSteps};
+})();
 </script>
 </body>
 </html>
