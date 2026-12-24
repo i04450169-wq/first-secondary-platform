@@ -249,6 +249,11 @@ body{background:radial-gradient(1000px 500px at 80% -10%,#7c3aed55,transparent),
 .hero h1{letter-spacing:-.5px}
 img{loading:lazy}
 @media(max-width:760px){main{padding-bottom:90px}.card{padding:16px}}
+
+/* course-style */
+.subject-card,.card{border:1px solid #ffffff22}
+.lesson-card{overflow:hidden}
+.lesson-card img{aspect-ratio:16/9;object-fit:cover;width:100%}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -273,7 +278,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v17';
+const APP_VERSION='v18';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
