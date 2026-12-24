@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v24';
+const APP_VERSION='v25';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -897,7 +897,7 @@ window.delLesson=async i=>{const l=custom[i];if(!l||!await askConfirm('تحذف 
  if(l.storagePath){try{const r=await sb.storage.from('lesson-videos').remove([l.storagePath]);
    if(r.error)throw r.error}catch(e){toast(actionError('الدرس اتحذف من المنصة، بس ملف الفيديو لسه موجود في التخزين',e),true)}}
  await loadCustom();toast('✅ الدرس اتحذف');render(view)};
-window.openLesson=id=>{current=id;const u=me();if(u){u.watch=[{id,at:Date.now()},...(u.watch||[]).filter(w=>w.id!==id)].slice(0,50);save()}render('player')};
+window.openLesson=id=>{current=id;const u=me();if(u){u.watch=[{id,at:Date.now()},...(u.watch||[]).filter(w=>w.id!==id)].slice(0,50);save()}render('player');/* v25: a lecture always opens from the very top (step 1: previous lecture exam), never from wherever the student was scrolled */const toTop=()=>{const de=document.documentElement,prev=de.style.scrollBehavior;de.style.scrollBehavior='auto';window.scrollTo(0,0);de.style.scrollBehavior=prev};toTop();requestAnimationFrame(toTop)};
 function player(){shell('lessons');const all=lessons(),i=all.findIndex(l=>l.id===current),l=all[i],u=me();
  if(!l)return render('lessons');
  const done=u.done.includes(l.id);
