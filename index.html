@@ -318,6 +318,23 @@ img{loading:lazy}
 .v21-q.wrong{border-color:#dc262688;background:rgba(220,38,38,.05)}
 .v21-opt.sel{border-color:var(--purple2,#7c3aed);background:linear-gradient(120deg,#7c3aed22,#db277722);font-weight:900;box-shadow:0 0 0 2px #7c3aed55 inset}
 .v21-submit{width:100%;padding:16px;font-size:18px;margin:10px 0}
+
+/* ===== v22: clear numbered lecture steps ===== */
+.v22-progress{height:12px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.v22-progress i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#22c55e);border-radius:999px;transition:.3s}
+.v22-steps{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.v22-step{background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.28);border-radius:18px;padding:14px;opacity:.92}
+.v22-step.now{border-color:#fbbf24;background:rgba(251,191,36,.16);box-shadow:0 0 0 2px rgba(251,191,36,.35);opacity:1}
+.v22-step.done{border-color:rgba(34,197,94,.7);opacity:1}
+.v22-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.v22-num{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-weight:900;font-size:19px}
+.v22-step.done .v22-num{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.v22-head h3{margin:0;font-size:19px}
+.v22-status{margin-inline-start:auto;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px}
+.v22-here{color:#fde68a;font-weight:900;margin:8px 0 0}
+.v22-step p{margin:8px 0}
+.v22-video iframe,.v22-video video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;margin-top:10px}
+.v22-nextlec{margin-top:12px;background:rgba(0,0,0,.25);border:1px dashed rgba(251,191,36,.7);border-radius:16px;padding:12px 14px}
 </style>
 </head>
 <body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#2e1065,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui"><img src="icon-512.png" style="width:120px;border-radius:28px"><h1>منصة أولى ثانوي</h1><p>بنجهزلك الدروس...</p></div><script>setTimeout(()=>{let e=document.getElementById('splash');if(e)e.remove()},1400)</script>
@@ -342,7 +359,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v21';
+const APP_VERSION='v22';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2423,52 +2440,89 @@ function enhancePlayer21(u){
  const examSub=u.lectureExam[lec.key];
  const card=document.createElement('div');
  card.className='card v21-lecture';card.id='v21Lecture';
+ const partsDone=lec.parts.filter(p=>(u.done||[]).includes(p.id)).length;
+ const st1=!prevLec?'skip':(prevExam&&prevExam.passed?'done':'todo');
+ const st2=partsDone>=lec.parts.length?'done':'todo';
+ const st3=hwSub?'done':'todo';
+ const st4=hwSub?'done':'locked';
+ const states=[st1,st2,st3,st4];
+ const nowIdx=states.findIndex(x=>x==='todo');
+ const doneCount=states.filter(x=>x==='done'||x==='skip').length;
+ const stepCls=i=>'v22-step'+(states[i]==='done'||states[i]==='skip'?' done':'')+(i===nowIdx?' now':'');
+ const statusTxt=i=>states[i]==='done'?'✅ خلصت':states[i]==='skip'?'— مفيش':states[i]==='locked'?'🔒 مقفولة':'⏳ لسه';
+ const here=i=>i===nowIdx?'<p class="v22-here">👈 انت هنا — اعمل الخطوة دي دلوقتي</p>':'';
  card.innerHTML=
-  (prevLec?'<div class="v21-prevexam"><h3 style="margin:0">🧪 امتحان المحاضرة اللي فاتت — في أول المحاضرة دي</h3>'
-   +'<p>قبل ما تبدأ محاضرة '+lec.no+'، ده امتحان محاضرة '+prevLec.no+' ('+prevLec.parts.map((p,i)=>esc(prevLec.labels[i])).join(' + ')+') — '
-   +(prevExam?'أفضل نتيجة: <b>'+prevExam.score+' / '+prevExam.total+'</b> '+(prevExam.passed?'✅ ناجح':''):'لسه ما اتحلش')
-   +' · '+EXAM_MINUTES+' دقيقة · النجاح من '+passNeed21('exam',questions21(prevLec,'exam').length)+'</p>'
-   +'<div class="row"><button class="btn gold" onclick="startLectureExam21(\''+escId21(prevLec.key)+'\',\''+escId21(l.id)+'\')">'+(prevExam?'حل امتحان المحاضرة اللي فاتت تاني':'ابدأ امتحان المحاضرة اللي فاتت')+'</button>'
-   +(prevExam?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(prevLec.key)+'\',\'exam\',\''+escId21(l.id)+'\')">🔓 شوف الحل</button>':'')
-   +'</div></div>':'')
-  +'<h2 style="margin:14px 0 4px">🎓 محاضرة '+lec.no+' — '+esc(lec.subject)+'</h2>'
-  +'<p style="color:var(--muted);margin:0 0 10px">المحاضرة دي '+lec.parts.length+' أجزاء'
+  '<h2 style="margin:0 0 4px">🎓 محاضرة '+lec.no+' — '+esc(lec.subject)+'</h2>'
+  +'<p style="margin:0">المحاضرة دي ماشية بـ<b>٤ خطوات بالترتيب</b>، امشِ عليهم واحدة واحدة ومش هتتوه 👇</p>'
+  +'<div class="v22-progress"><i style="width:'+(doneCount*25)+'%"></i></div>'
+  +'<p style="margin:0;font-weight:800">خلصت '+doneCount+' من ٤ خطوات'+(nowIdx>=0?' · الخطوة اللي عليك دلوقتي: <b>'+(nowIdx+1)+'</b>':' · 🎉 المحاضرة دي خلصت كلها!')+'</p>'
+  +'<div class="v22-steps">'
+  /* ---- step 1: previous lecture exam ---- */
+  +'<section class="'+stepCls(0)+'"><div class="v22-head"><span class="v22-num">١</span><h3>🧪 امتحان المحاضرة اللي فاتت</h3><span class="v22-status">'+statusTxt(0)+'</span></div>'
+  +here(0)
+  +(prevLec
+    ?'<p>قبل ما تبدأ محاضرة '+lec.no+'، امتحن نفسك في محاضرة '+prevLec.no+' ('+prevLec.parts.map((p,i)=>esc(prevLec.labels[i])).join(' + ')+') — '
+     +(prevExam?'أفضل نتيجة: <b>'+prevExam.score+' / '+prevExam.total+'</b> '+(prevExam.passed?'✅ ناجح':''):'لسه ما اتحلش')
+     +' · '+EXAM_MINUTES+' دقيقة · النجاح من '+passNeed21('exam',questions21(prevLec,'exam').length)+'</p>'
+     +'<div class="row"><button class="btn gold" onclick="startLectureExam21(\''+escId21(prevLec.key)+'\',\''+escId21(l.id)+'\')">'+(prevExam?'حل امتحان المحاضرة اللي فاتت تاني':'ابدأ امتحان المحاضرة اللي فاتت')+'</button>'
+     +(prevExam?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(prevLec.key)+'\',\'exam\',\''+escId21(l.id)+'\')">🔓 شوف حل الامتحان</button>':'')
+     +'</div>'
+    :'<p>دي أول محاضرة في الكورس، فمفيش امتحان قبلها. انزل على طول للخطوة ٢ 👇</p>')
+  +'</section>'
+  /* ---- step 2: parts + video ---- */
+  +'<section class="'+stepCls(1)+'"><div class="v22-head"><span class="v22-num">٢</span><h3>🎬 أجزاء المحاضرة — شاهد</h3><span class="v22-status">'+statusTxt(1)+'</span></div>'
+  +here(1)
+  +'<p>المحاضرة '+lec.parts.length+' أجزاء'
   +(lec.subject==='العربي'?' ('+lec.parts.map((p,i)=>esc(lec.labels[i])).join(' + ')+')':'')
-  +'، وكل الأجزاء مفتوحة. انت دلوقتي في جزء «'+esc(lec.labels[lec.pos])+'».</p>'
+  +'، وكلها مفتوحة. شاهدت '+partsDone+' من '+lec.parts.length+'، وانت دلوقتي في جزء «'+esc(lec.labels[lec.pos])+'»:</p>'
   +'<div class="v21-parts">'+lec.parts.map((p,i)=>
      '<button class="v21-part'+(p.id===l.id?' cur':'')+'" onclick="openLesson(\''+escId21(p.id)+'\')">'
-     +'<span class="lecture-no">'+esc(lec.labels[i])+'</span>'
+     +'<span class="lecture-no">جزء '+(i+1)+' · '+esc(lec.labels[i])+'</span>'
      +'<b>'+esc(p.title)+'</b>'
      +'<small>'+((u.done||[]).includes(p.id)?'✅ خلصته':'○ لسه ما اتشافش')+(p.id===l.id?' · انت هنا':'')+'</small></button>').join('')
   +'</div>'
-  +'<div class="v21-hwbox"><h3 style="margin:0">📝 واجب المحاضرة '+lec.no+' — تسليم بوقت</h3>'
-  +'<p>'+questions21(lec,'hw').length+' أسئلة على أجزاء المحاضرة كلها · معاك <b>'+HW_MINUTES+' دقيقة</b> من أول ما تبدأ'
+  +'<p style="font-weight:800;margin-bottom:0">▶️ فيديو جزء «'+esc(lec.labels[lec.pos])+'»: '+esc(l.title)+'</p>'
+  +'<div class="v22-video" id="v22VideoSlot"></div>'
+  +'<div class="row" id="v22DoneSlot" style="margin-top:10px"></div>'
+  +'</section>'
+  /* ---- step 3: homework submission ---- */
+  +'<section class="'+stepCls(2)+'"><div class="v22-head"><span class="v22-num">٣</span><h3>📝 تسليم الواجب</h3><span class="v22-status">'+statusTxt(2)+'</span></div>'
+  +here(2)
+  +'<p>واجب محاضرة '+lec.no+': '+questions21(lec,'hw').length+' أسئلة على أجزاء المحاضرة كلها · معاك <b>'+HW_MINUTES+' دقيقة</b> من أول ما تبدأ'
   +(hwDraft?' · آخر ميعاد للتسليم: <b>'+fmtClock21(hwDraft.deadline)+'</b>':'')
   +' · النجاح من '+passNeed21('hw',questions21(lec,'hw').length)
-  +'<br>🔒 حل الواجب مقفول ومش هيتفتح غير لما تسلّم، ولو الوقت خلص هيتسلّم لوحده.'
+  +'<br>لو الوقت خلص هيتسلّم لوحده.'
   +(hwSub?'<br>آخر تسليم: <b>'+hwSub.score+' / '+hwSub.total+'</b> الساعة '+fmtClock21(hwSub.submittedAt)+' '+(hwSub.passed?'✅ ناجح':''):'')
   +'</p><div class="row">'
   +'<button class="btn" onclick="startLectureHw21(\''+escId21(lec.key)+'\',\''+escId21(l.id)+'\')">'+(hwDraft?'كمّل الواجب وسلّمه':hwSub?'حل الواجب تاني':'ابدأ الواجب')+'</button>'
-  +(hwSub?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(lec.key)+'\',\'hw\',\''+escId21(l.id)+'\')">🔓 شوف حل الواجب</button>'
-         :'<button class="btn ghost" disabled title="الحل مقفول لحد التسليم">🔒 الحل مقفول لحد التسليم</button>')
-  +'</div></div>'
-  +'<div class="v21-examnote"><h3 style="margin:0">🧪 امتحان المحاضرة '+lec.no+'</h3><p>'
+  +'</div></section>'
+  /* ---- step 4: solution ---- */
+  +'<section class="'+stepCls(3)+'"><div class="v22-head"><span class="v22-num">٤</span><h3>🔓 حل الواجب</h3><span class="v22-status">'+statusTxt(3)+'</span></div>'
+  +(hwSub
+    ?'<p>✅ سلّمت الواجب، فالحل اتفتح. شوف إجاباتك والشرح:</p><div class="row"><button class="btn ghost" onclick="viewSolution21(\''+escId21(lec.key)+'\',\'hw\',\''+escId21(l.id)+'\')">🔓 شوف حل الواجب</button></div>'
+    :'<p>🔒 الحل مقفول ومش هيتفتح غير لما تخلّص الخطوة ٣ وتسلّم الواجب.</p><div class="row"><button class="btn ghost" disabled title="الحل مقفول لحد التسليم">🔒 الحل مقفول لحد التسليم</button></div>')
+  +'</section>'
+  +'</div>'
+  /* ---- where this lecture's exam lives ---- */
+  +'<div class="v22-nextlec"><b>🧪 وامتحان محاضرة '+lec.no+'؟</b><p style="margin:6px 0">'
   +(lec.isLast
     ?'دي آخر محاضرة في الكورس، فامتحانها هنا: '+questions21(lec,'exam').length+' أسئلة · '+EXAM_MINUTES+' دقيقة'
       +(examSub?' · آخر نتيجة: <b>'+examSub.score+' / '+examSub.total+'</b> '+(examSub.passed?'✅ ناجح':''):'')
       +'</p><div class="row"><button class="btn gold" onclick="startLectureExam21(\''+escId21(lec.key)+'\',\''+escId21(l.id)+'\')">'+(examSub?'حل الامتحان تاني':'ابدأ الامتحان')+'</button>'
-      +(examSub?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(lec.key)+'\',\'exam\',\''+escId21(l.id)+'\')">🔓 شوف الحل</button>':'')+'</div>'
-    :'امتحان المحاضرة دي مش هنا — هتلاقيه في <b>أول المحاضرة اللي بعدها (محاضرة '+(lec.no+1)+')</b> قبل ما تبدأها.'
+      +(examSub?'<button class="btn ghost" onclick="viewSolution21(\''+escId21(lec.key)+'\',\'exam\',\''+escId21(l.id)+'\')">🔓 شوف حل الامتحان</button>':'')+'</div>'
+    :'هتلاقيه في <b>الخطوة ١ من المحاضرة اللي بعدها (محاضرة '+(lec.no+1)+')</b> قبل ما تبدأها.'
       +(examSub?' آخر نتيجة: <b>'+examSub.score+' / '+examSub.total+'</b> '+(examSub.passed?'✅ ناجح':''):'')
       +'</p><div class="row"><button class="btn gold" onclick="openLesson(\''+escId21(lec.nextParts[0].id)+'\')">روح للمحاضرة اللي بعدها ⬅️</button></div>')
   +'</div>';
  const first=main.querySelector('.card');
  if(first)main.insertBefore(card,first);else main.appendChild(card);
- /* steps + old duplicated hw/exam cards */
- const steps=main.querySelectorAll('.lecture-steps div');
- if(steps[0])steps[0].innerHTML='1️⃣ أجزاء المحاضرة ('+lec.parts.map((p,i)=>esc(lec.labels[i])).join(' + ')+')';
- if(steps[1])steps[1].innerHTML='2️⃣ تسليم الواجب بوقت '+(hwSub&&hwSub.passed?'✅':'📝');
- if(steps[2])steps[2].innerHTML=lec.isLast?'3️⃣ امتحان المحاضرة '+(examSub&&examSub.passed?'✅':'🧪'):'3️⃣ امتحانها في أول اللي بعدها 🧪';
+ /* v22: video + done button live inside step 2; old steps strip is a duplicate */
+ const slot=document.getElementById('v22VideoSlot');
+ const vid=main.querySelector('iframe,video.player');
+ if(slot&&vid&&!card.contains(vid))slot.appendChild(vid);
+ const doneBtn=document.getElementById('done'),doneSlot=document.getElementById('v22DoneSlot');
+ if(doneBtn&&doneSlot)doneSlot.appendChild(doneBtn);
+ main.querySelectorAll('.lecture-steps').forEach(el=>{el.style.display='none'});
  main.querySelectorAll('h3').forEach(h=>{
   if(h.textContent.trim()==='📝 واجب المحاضرة'||h.textContent.trim()==='🧪 امتحان المحاضرة'){
    const c=h.closest('.card');if(c&&c.id!=='v21Lecture')c.style.display='none';
