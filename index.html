@@ -67,6 +67,81 @@ footer{background:var(--navy);color:#fff;text-align:center;padding:34px 16px 110
  body.nosidebar main,body.nosidebar footer{margin-inline-start:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v79: horizontal overflow fix — page never wider than the screen */
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+body{width:100%;position:relative}
+*,*::before,*::after{min-width:0}
+img,video,iframe,canvas,svg{max-width:100%}
+main{width:min(1180px,100%)}
+footer{width:100%;max-width:100%;overflow-wrap:anywhere}
+.top{max-width:100%}
+.topin{width:min(1180px,100%);min-width:0}
+.brand{flex:none;padding:0}.brand i{flex:none}
+.spacer{min-width:0}
+.iconbtn{flex:0 0 44px}
+.bellwrap{flex:none}
+#coursesBtn{flex:0 1 auto;white-space:nowrap}
+#pointsChip{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.stats{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.coursesGrid{grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.coursesGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.coursesGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card,.stat,.qcard,.empty,.modalbox,.notifpanel,.auth,.hero p{max-width:100%;overflow-wrap:anywhere}
+.row>*{max-width:100%}
+.lecture .grow,.part .grow{flex:1 1 200px;min-width:0}
+.btn,.chip,.tabs button{max-width:100%}
+.tabs button{flex:0 1 auto}
+input,select,textarea{max-width:100%}
+.bottom{width:max-content;max-width:calc(100% - 16px)}
+.bottom button{flex:1 1 0;min-width:0}
+.toastbox{width:min(520px,calc(100% - 24px))}
+.drawerbox{width:min(340px,88%)}
+.notifpanel{width:min(380px,calc(100% - 28px))}
+.scrollx{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{max-width:100%}th,td{overflow-wrap:anywhere}
+.msg{max-width:88%;overflow-wrap:anywhere}
+.weekchart div{min-width:0}
+pre,code{max-width:100%;overflow-x:auto}
+@media(min-width:900px){
+ main{width:min(1180px,calc(100% - 248px))}
+ footer{width:calc(100% - 248px)}
+ body.nosidebar main{width:min(1180px,100%)}
+ body.nosidebar footer{width:100%}
+ .bottom{width:216px;max-width:216px}
+}
+@media(max-width:640px){
+ .topin{padding-inline:10px;gap:6px}
+ .brand i{width:40px;height:40px}
+ #coursesBtn{padding:10px 14px;min-height:44px}
+ .bottom button{min-width:0;padding-inline:6px}
+}
+@media(max-width:480px){
+ #pointsChip{display:none!important}
+}
+@media(max-width:380px){
+ .topin{padding-inline:8px;gap:5px}
+ .iconbtn{flex-basis:40px;width:40px;min-height:40px}
+ .brand i{width:38px;height:38px}
+ #coursesBtn{font-size:14px;padding-inline:10px}
+ main{padding-inline:10px}
+ .card{padding:14px}
+ .bottom button{font-size:11px;padding-inline:4px}
+ .hero h1{font-size:34px}
+}
+
+@media(max-width:480px){
+ .topin{gap:5px}
+ .iconbtn{flex-basis:40px;width:40px;min-height:40px}
+ .brand i{width:38px;height:38px}
+ #coursesBtn{font-size:15px;padding-inline:12px}
+}
+@media(max-width:400px){
+ #coursesBtn{display:none}
+}
 </style></head><body>
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
@@ -75,7 +150,7 @@ footer{background:var(--navy);color:#fff;text-align:center;padding:34px 16px 110
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v78</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v79</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
