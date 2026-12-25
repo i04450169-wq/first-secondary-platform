@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v37';
+const APP_VERSION='v38';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3497,5 +3497,155 @@ input,textarea,select,[contenteditable="true"],[contenteditable=""]{
  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
 }
 </style>
+
+<!-- ===== v38: lecture tabs (parts/tests) + exam cards + pre-exam start screen, original organization ===== -->
+<style>
+.v38-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--border,#e5e7eb);padding:6px;border-radius:16px;margin:14px 0}
+.v38-tab{border:0;background:transparent;color:inherit;font:inherit;font-weight:900;font-size:16px;padding:13px 8px;border-radius:12px;cursor:pointer;min-height:48px}
+.v38-tab.on{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.35)}
+.v38-panel[hidden]{display:none}
+.v38-exam{background:var(--card,#fff);border:1.5px solid var(--border);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--ax-shadow-low,0 2px 8px rgba(0,0,0,.08))}
+.v38-exam h3{margin:0 0 4px;font-size:18px}
+.v38-exam .sub{margin:0 0 12px;color:var(--muted);font-weight:700}
+.v38-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.v38-stat{background:var(--border,#f1f5f9);border-radius:12px;padding:10px 12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+:root[data-theme=dark] .v38-stat{background:#1e293b}
+.v38-stat b{background:#fff;color:#111;border-radius:8px;padding:2px 12px;white-space:nowrap}
+.v38-enter{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(220,38,38,.30)}
+.v38-enter:active{transform:scale(.99)}
+.v38-enter:disabled{opacity:.55;cursor:default;box-shadow:none}
+.v38-alt{width:100%;padding:13px;border:2px solid var(--border);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:900;cursor:pointer;margin-top:10px}
+.v38-status{font-weight:900;margin:0 0 10px}
+.v38-pre{max-width:560px;margin:24px auto;text-align:center}
+.v38-pre .icon{font-size:52px;line-height:1}
+.v38-pre h2{margin:10px 0 4px}
+.v38-pre .sub{color:var(--muted);font-weight:700;margin:0 0 16px}
+.v38-pre .v38-stats{text-align:right}
+@media(max-width:520px){.v38-stats{grid-template-columns:1fr 1fr}.v38-tab{font-size:15px}}
+</style>
+<script>
+(function(){
+const eid38=id=>String(id).replace(/'/g,'');
+const mins38=kind=>kind==='hw'?(typeof HW_MINUTES!=='undefined'?HW_MINUTES:15):(typeof EXAM_MINUTES!=='undefined'?EXAM_MINUTES:20);
+function lec38(key){const l=lessons().find(x=>x.id===key);return l&&window.__v21?window.__v21.lectureOf21(l):null}
+function data38(lec,kind){
+ const u=me();u.lectureHw=u.lectureHw||{};u.lectureExam=u.lectureExam||{};u.hwDrafts=u.hwDrafts||{};u.examDrafts=u.examDrafts||{};
+ const qs=window.__v21.questions21(lec,kind);
+ return {u,qs,sub:(kind==='hw'?u.lectureHw:u.lectureExam)[lec.key],
+  draft:(kind==='hw'?u.hwDrafts:u.examDrafts)[lec.key],
+  need:window.__v21.passNeed21(kind,qs.length),mins:mins38(kind)};
+}
+function stats38(d){
+ return '<div class="v38-stats">'
+  +'<div class="v38-stat">⏱️ المدة<b>'+d.mins+' دقيقة</b></div>'
+  +'<div class="v38-stat">❓ الأسئلة<b>'+d.qs.length+'</b></div>'
+  +'<div class="v38-stat">✅ النجاح من<b>'+d.need+'</b></div>'
+  +'<div class="v38-stat">🏆 نتيجتك<b>'+(d.sub?d.sub.score+' / '+d.sub.total:'لسه')+'</b></div></div>';
+}
+function status38(d){
+ if(d.draft)return '<p class="v38-status">⏳ بدأته قبل كده — إجاباتك والوقت محفوظين، كمّل من مكانك.</p>';
+ if(d.sub)return '<p class="v38-status">'+(d.sub.passed?'✅ ناجح — تقدر تحل تاني لو عايز تثبّت.':'💪 آخر مرة محتاج مراجعة — حل تاني وهتتحسن.')+'</p>';
+ return '';
+}
+function examCard38(lec,kind,title,sub,returnId){
+ const d=data38(lec,kind);
+ return '<div class="v38-exam"><h3>'+(kind==='hw'?'📝 ':'🧪 ')+title+'</h3><p class="sub">'+sub+'</p>'
+  +stats38(d)+status38(d)
+  +'<button class="v38-enter" onclick="preExam38(\''+eid38(lec.key)+'\',\''+kind+'\',\''+eid38(returnId)+'\')">الدخول للاختبار</button>'
+  +(d.sub?'<button class="v38-alt" onclick="viewSolution21(\''+eid38(lec.key)+'\',\''+kind+'\',\''+eid38(returnId)+'\')">🔓 عرض النتيجة والحل</button>':'')
+  +'</div>';
+}
+window.tab38=function(which){
+ document.querySelectorAll('.v38-tab').forEach(b=>b.classList.toggle('on',b.dataset.t===which));
+ const p=document.getElementById('v38Parts'),t=document.getElementById('v38Tests');
+ if(p)p.hidden=which!=='parts';if(t)t.hidden=which!=='tests';
+};
+function tabs38(){
+ const card=document.getElementById('v21Lecture');
+ if(!card||document.getElementById('v38tabs')||!current||!window.__v21)return;
+ const l=lessons().find(x=>x.id===current);if(!l)return;
+ const lec=window.__v21.lectureOf21(l);if(!lec)return;
+ const steps=card.querySelectorAll('.v22-steps > section');
+ if(steps.length<4)return;
+ const u=me();u.lectureHw=u.lectureHw||{};u.lectureExam=u.lectureExam||{};
+ const prevLec=lec.prevParts.length?window.__v21.lectureOf21(lec.prevParts[0]):null;
+ const hwSub=u.lectureHw[lec.key];
+ const tabs=document.createElement('div');tabs.className='v38-tabs';tabs.id='v38tabs';
+ tabs.innerHTML='<button class="v38-tab on" data-t="parts" onclick="tab38(\'parts\')">🎬 أجزاء الدرس</button>'
+  +'<button class="v38-tab" data-t="tests" onclick="tab38(\'tests\')">🧪 اختبارات الدرس</button>';
+ const parts=document.createElement('div');parts.className='v38-panel';parts.id='v38Parts';
+ const tests=document.createElement('div');tests.className='v38-panel';tests.id='v38Tests';tests.hidden=true;
+ let cards='';
+ if(prevLec)cards+=examCard38(prevLec,'exam','امتحان المحاضرة اللي فاتت ('+prevLec.no+')','امتحن نفسك في اللي فات قبل ما تبدأ محاضرة '+lec.no,l.id);
+ cards+=examCard38(lec,'hw','واجب المحاضرة '+lec.no,'أسئلة على أجزاء المحاضرة كلها — الحل بيفتح بعد التسليم بس 🔒',l.id);
+ if(lec.isLast){
+  cards+=examCard38(lec,'exam','امتحان المحاضرة '+lec.no,'دي آخر محاضرة في الكورس، فامتحانها هنا',l.id);
+ }else{
+  const exSub=u.lectureExam[lec.key];
+  cards+='<div class="v38-exam"><h3>🧪 امتحان المحاضرة '+lec.no+'</h3>'
+   +'<p class="sub">هتلاقيه في أول المحاضرة اللي بعدها (محاضرة '+(lec.no+1)+') قبل ما تبدأها.</p>'
+   +(exSub?'<p class="v38-status">🏆 آخر نتيجة: '+exSub.score+' / '+exSub.total+(exSub.passed?' ✅ ناجح':'')+'</p>':'')
+   +'<button class="v38-enter" onclick="openLesson(\''+eid38(lec.nextParts[0].id)+'\')">روح للمحاضرة اللي بعدها ⬅️</button></div>';
+ }
+ cards+='<div class="v38-exam"><h3>🔓 حل الواجب</h3>'
+  +(hwSub
+   ?'<p class="sub">سلّمت الواجب، فالحل اتفتح. شوف إجاباتك والشرح.</p><button class="v38-enter" onclick="viewSolution21(\''+eid38(lec.key)+'\',\'hw\',\''+eid38(l.id)+'\')">شوف حل الواجب</button>'
+   :'<p class="sub">الحل مقفول ومش هيتفتح غير لما تسلّم الواجب.</p><button class="v38-enter" disabled>🔒 الحل مقفول لحد التسليم</button>')
+  +'</div>';
+ tests.innerHTML=cards;
+ const stepsWrap=card.querySelector('.v22-steps');
+ card.insertBefore(tabs,stepsWrap);
+ card.insertBefore(parts,stepsWrap);
+ card.insertBefore(tests,stepsWrap);
+ parts.appendChild(steps[1]);
+ steps[0].style.display='none';steps[2].style.display='none';steps[3].style.display='none';
+ const nx=card.querySelector('.v22-nextlec');if(nx)nx.style.display='none';
+}
+/* ---- pre-exam start screen: timer starts only on the red start button ---- */
+const _hw38=window.startLectureHw21,_exam38=window.startLectureExam21;
+window.startReal38=function(key,kind,returnId){
+ if(kind==='hw')return _hw38(key,returnId);
+ return _exam38(key,returnId);
+};
+window.preExam38=function(key,kind,returnId){
+ const lec=lec38(key);if(!lec||!window.__v21)return window.startReal38(key,kind,returnId);
+ const d=data38(lec,kind),isHw=kind==='hw';
+ const ret=returnId||lec.parts[0].id;
+ quiz=null;shell('quiz');
+ const main=document.getElementById('app');if(!main)return;
+ main.innerHTML='<div class="card v38-pre">'
+  +'<div class="icon">'+(isHw?'📝':'🧪')+'</div>'
+  +'<p style="margin:0"><span class="lecture-no">محاضرة '+lec.no+'</span> <span class="badge">'+esc(lec.subject)+'</span></p>'
+  +'<h2>'+(isHw?'واجب المحاضرة ':'امتحان المحاضرة ')+lec.no+'</h2>'
+  +'<p class="sub">'+lec.labels.map(esc).join(' + ')+' — الوقت بيبدأ يعدّ لما تدوس بدء، ولو خلص هيتسلّم لوحده.'
+  +(isHw?'<br>🔒 الحل مقفول ومش هيظهر غير لما تسلّم.':'')+'</p>'
+  +stats38(d)+status38(d)
+  +'<button class="v38-enter" onclick="startReal38(\''+eid38(lec.key)+'\',\''+kind+'\',\''+eid38(ret)+'\')">'
+  +(d.draft?'كمّل '+(isHw?'الواجب':'الامتحان')+' ⏳':d.sub?'حل تاني':'بدء '+(isHw?'الواجب':'الامتحان'))+'</button>'
+  +(d.sub?'<button class="v38-alt" onclick="viewSolution21(\''+eid38(lec.key)+'\',\''+kind+'\',\''+eid38(ret)+'\')">🔓 عرض النتيجة والحل</button>':'')
+  +'<button class="v38-alt" onclick="openLesson(\''+eid38(ret)+'\')">رجوع للمحاضرة</button>'
+  +'</div>';
+ window.scrollTo({top:0,behavior:'smooth'});
+};
+window.startLectureHw21=(key,returnId)=>window.preExam38(key,'hw',returnId);
+window.startLectureExam21=(key,returnId)=>window.preExam38(key,'exam',returnId);
+const _slt38=window.startLessonTest;
+window.startLessonTest=function(id,kind){
+ const l=lessons().find(x=>x.id===id);
+ if(!l||!window.__v21)return _slt38(id,kind);
+ const lec=window.__v21.lectureOf21(l);if(!lec)return _slt38(id,kind);
+ if(kind==='hw')return window.preExam38(lec.key,'hw',id);
+ if(kind==='exam'){
+  if(lec.isLast)return window.preExam38(lec.key,'exam',id);
+  toast('🧪 امتحان محاضرة '+lec.no+' هتلاقيه في أول المحاضرة اللي بعدها');
+  return openLesson(lec.nextParts[0].id);
+ }
+ return _slt38(id,kind);
+};
+const _r38=render;
+render=function(v){_r38(v);try{if((v||view)==='player')tabs38()}catch(e){console.warn('v38',e)}};
+window.__v38={tabs38,preExam38:window.preExam38};
+})();
+</script>
 </body>
 </html>
