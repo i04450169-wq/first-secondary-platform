@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v40';
+const APP_VERSION='v41';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3899,6 +3899,173 @@ async function ownerCard40(){
 }
 setInterval(()=>{try{forgot40();ownerCard40()}catch(e){}},700);
 window.__v40={inspect40,loadStudents40,sendReset40,recovery40};
+})();
+</script>
+<!-- v41 real support chat, original -->
+<style>
+.v41-wrap{max-width:760px;margin:0 auto}
+.v41-head{background:linear-gradient(135deg,#0e7c66,#075e4f);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+.v41-head h2{margin:0 0 4px}.v41-head p{margin:0;opacity:.92;line-height:1.7}
+.v41-msgs{display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:52dvh;overflow-y:auto;padding:6px 2px}
+.v41-msg{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.v41-msg.me{align-self:flex-start;background:#0e7c66;color:#fff;border-bottom-right-radius:4px}
+.v41-msg.them{align-self:flex-end;background:#eef4f1;color:#123;border-bottom-left-radius:4px}
+.v41-meta{font-size:11px;opacity:.75;margin-top:4px}
+.v41-form{display:flex;gap:8px;margin-top:12px}
+.v41-form textarea{flex:1;min-height:48px;resize:vertical}
+.v41-thread{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1px solid #d9e6df;border-radius:14px;padding:13px 15px;margin:6px 0;cursor:pointer;font:inherit}
+.v41-badge{background:#dc2626;color:#fff;border-radius:999px;padding:1px 9px;font-weight:900;font-size:13px}
+.v41-note{background:#fff7e0;border:1px solid #f2d492;border-radius:14px;padding:14px;line-height:1.8}
+</style>
+<script>
+(function(){
+var target41=null; /* owner: {id,name} thread being answered */
+var poll41=null,lastCount41=-1;
+function missing41(e){return e&&(/support_messages|PGRST205|42P01|schema cache/i.test((e.message||'')+' '+(e.code||'')))}
+function setupCard41(){
+ return '<div class="card v41-wrap"><div class="v41-note">🛠️ <b>الدعم الحقيقي بيجهّز دلوقتي</b><br>'
+ +'الشات جاهز في المنصة، ولسه محتاج تفعيل جدول الرسايل على السيرفر مرة واحدة. أول ما يتفعّل هتقدر تبعت وتستقبل الرد هنا على طول.'
+ +(typeof isOwner==='function'&&isOwner()?'<br><br>👑 للمالك: شغّل ملف <b dir="ltr">support-messages.sql</b> في Supabase SQL Editor مرة واحدة، وبعدها الشات هيشتغل فورًا.':'')
+ +'</div></div>';
+}
+async function loadMsgs41(studentId){
+ var r=await sb.from('support_messages').select('*').eq('student_id',studentId).order('created_at',{ascending:true}).limit(300);
+ if(r.error)throw r.error;
+ return r.data||[];
+}
+function drawMsgs41(rows,mySender){
+ var box=document.getElementById('v41msgs');if(!box)return;
+ if(rows.length===lastCount41&&box.children.length)return;
+ lastCount41=rows.length;
+ box.innerHTML=rows.length?rows.map(function(m){
+  var mine=m.sender===mySender;
+  var who=m.sender==='owner'?'🛟 الدعم':'👤 '+(m.student_name||'طالب');
+  return '<div class="v41-msg '+(mine?'me':'them')+'">'+esc(m.body)
+   +'<div class="v41-meta">'+esc(who)+' — '+esc(fmtDate(m.created_at))+'</div></div>';
+ }).join(''):'<p style="color:var(--muted);text-align:center;padding:30px 0">لسه مفيش رسايل. اكتب مشكلتك تحت والدعم هيرد عليك هنا 💬</p>';
+ box.scrollTop=box.scrollHeight;
+}
+async function refresh41(studentId,mySender){
+ try{
+  var rows=await loadMsgs41(studentId);
+  drawMsgs41(rows,mySender);
+  var unread=rows.filter(function(m){return mySender==='owner'?(m.sender==='student'&&!m.read_by_owner):(m.sender==='owner'&&!m.read_by_student)});
+  if(unread.length){
+   var patch=mySender==='owner'?{read_by_owner:true}:{read_by_student:true};
+   sb.from('support_messages').update(patch).in('id',unread.map(function(m){return m.id})).then(function(){},function(){});
+  }
+ }catch(e){
+  var box=document.getElementById('v41msgs');
+  if(box&&missing41(e)){stopPoll41();var w=document.querySelector('.v41-wrap');if(w)w.outerHTML=setupCard41();}
+  else if(box)box.innerHTML='<p class="err">معرفناش نحمّل الرسايل، جرّب تاني.</p>';
+ }
+}
+function stopPoll41(){if(poll41){clearInterval(poll41);poll41=null}lastCount41=-1}
+async function supportView41(){
+ stopPoll41();
+ if(typeof shell==='function')shell('support');
+ var u=typeof me==='function'?me():null;
+ if(!u||typeof authUser==='undefined'||!authUser){
+  app.innerHTML='<div class="card v41-wrap"><h2>💬 تواصل مع الدعم</h2><p style="line-height:1.8">سجّل دخول بحسابك الأول عشان تقدر تبعت للدعم وتستقبل الرد على حسابك.</p><button class="btn gold" style="width:100%" onclick="render(\'home\')">رجوع للرئيسية</button></div>';
+  return;
+ }
+ var owner=typeof isOwner==='function'&&isOwner();
+ if(owner&&!target41){return ownerThreads41()}
+ var studentId=owner?target41.id:authUser.id;
+ var studentName=owner?target41.name:(u.name||'طالب');
+ var mySender=owner?'owner':'student';
+ app.innerHTML='<div class="v41-wrap">'
+  +'<div class="v41-head"><h2>💬 '+(owner?'الرد على: '+esc(studentName):'تواصل مع الدعم')+'</h2>'
+  +'<p>'+(owner?'ردّك هيوصل للطالب جوه المنصة على طول.':'اكتب مشكلتك وهنرد عليك هنا جوه المنصة، من غير ما تخرج لأي حتة.')+'</p></div>'
+  +'<div class="card"><div class="v41-msgs" id="v41msgs"><p style="color:var(--muted);text-align:center">بنحمّل الرسايل...</p></div>'
+  +'<form class="v41-form" id="v41form"><textarea id="v41body" maxlength="1000" placeholder="'+(owner?'اكتب ردك للطالب...':'اكتب مشكلتك هنا...')+'" aria-label="رسالة الدعم"></textarea>'
+  +'<button class="btn gold" type="submit" id="v41send">إرسال 📨</button></form>'
+  +(owner?'<button class="btn ghost" id="v41back" style="width:100%;margin-top:10px">↩️ كل محادثات الدعم</button>':'')
+  +'</div></div>';
+ var back=document.getElementById('v41back');
+ if(back)back.onclick=function(){target41=null;supportView41()};
+ document.getElementById('v41form').onsubmit=async function(ev){
+  ev.preventDefault();
+  var ta=document.getElementById('v41body'),body=ta.value.trim();
+  if(!body)return;
+  var btn=document.getElementById('v41send');btn.disabled=true;
+  try{
+   var r=await sb.from('support_messages').insert({student_id:studentId,student_name:studentName,sender:mySender,body:body,read_by_owner:owner,read_by_student:!owner});
+   if(r.error)throw r.error;
+   ta.value='';lastCount41=-1;await refresh41(studentId,mySender);
+  }catch(e){
+   if(missing41(e)){stopPoll41();var w=document.querySelector('.v41-wrap');if(w)w.outerHTML=setupCard41();}
+   else if(window.toast)toast('الرسالة ما اتبعتتش، جرّب تاني',true);
+  }finally{btn.disabled=false}
+ };
+ await refresh41(studentId,mySender);
+ poll41=setInterval(function(){
+  if(typeof view!=='undefined'&&view!=='support'){stopPoll41();return}
+  refresh41(studentId,mySender);
+ },5000);
+}
+async function threads41(){
+ var r=await sb.from('support_messages').select('*').order('created_at',{ascending:false}).limit(500);
+ if(r.error)throw r.error;
+ var map={};
+ (r.data||[]).forEach(function(m){
+  if(!map[m.student_id])map[m.student_id]={id:m.student_id,name:m.student_name||'طالب',last:m,unread:0};
+  if(m.sender==='student'&&!m.read_by_owner)map[m.student_id].unread++;
+ });
+ return Object.values(map);
+}
+async function ownerThreads41(){
+ app.innerHTML='<div class="v41-wrap"><div class="v41-head"><h2>🛟 محادثات الدعم</h2><p>كل طالب بعت للدعم هيظهر هنا، دوس على المحادثة ورد عليه.</p></div><div class="card" id="v41threads">بنحمّل المحادثات...</div></div>';
+ var box=document.getElementById('v41threads');
+ try{
+  var rows=await threads41();
+  box.innerHTML=rows.length?rows.map(function(t){
+   return '<button class="v41-thread" data-t41="'+esc(t.id)+'" data-n41="'+esc(t.name)+'"><span><b>👤 '+esc(t.name)+'</b><br><small style="color:var(--muted)">'+esc(String(t.last.body).slice(0,70))+' — '+esc(fmtDate(t.last.created_at))+'</small></span>'
+    +(t.unread?'<span class="v41-badge">'+t.unread+' جديد</span>':'')+'</button>';
+  }).join(''):'<p>لسه مفيش طالب بعت للدعم 💬</p>';
+  box.querySelectorAll('[data-t41]').forEach(function(b){b.onclick=function(){target41={id:b.dataset.t41,name:b.dataset.n41};supportView41()}});
+ }catch(e){
+  if(missing41(e)){var w=document.querySelector('.v41-wrap');if(w)w.outerHTML=setupCard41();}
+  else box.innerHTML='<p class="err">معرفناش نحمّل المحادثات، جرّب تاني.</p>';
+ }
+}
+function ownerCard41(){
+ if(typeof isOwner!=='function'||!isOwner())return;
+ if(typeof view==='undefined'||view!=='owner'||document.getElementById('v41owner'))return;
+ var head=document.querySelector('.ownerhead');if(!head)return;
+ var card=document.createElement('div');card.className='card';card.id='v41owner';
+ card.innerHTML='<h3>🛟 دعم الطلاب</h3><p style="color:var(--muted);line-height:1.8">رسايل الطلاب للدعم والرد عليها من جوه المنصة.</p>'
+  +'<button class="btn gold" id="v41open" style="width:100%">💬 افتح محادثات الدعم <span id="v41unread"></span></button>';
+ head.after(card);
+ document.getElementById('v41open').onclick=function(){target41=null;render('support')};
+ threads41().then(function(rows){
+  var n=rows.reduce(function(a,t){return a+t.unread},0);
+  var el=document.getElementById('v41unread');
+  if(el&&n)el.textContent='('+n+' رسالة جديدة)';
+ }).catch(function(){});
+}
+function wireDrawer41(){
+ document.querySelectorAll('a.v28-support').forEach(function(a){
+  if(a.dataset.v41)return;a.dataset.v41='1';
+  a.removeAttribute('href');a.removeAttribute('target');
+  a.style.cursor='pointer';
+  a.onclick=function(ev){
+   ev.preventDefault();
+   var d=document.getElementById('v28drawer'),ov=document.getElementById('v28overlay');
+   if(d)d.classList.remove('open');if(ov)ov.classList.remove('open');
+   target41=null;render('support');
+  };
+ });
+}
+var _render41=render;
+render=function(v){
+ var req=v||(typeof view!=='undefined'?view:'home');
+ if(req==='support'&&typeof me==='function'&&me()){view='support';supportView41();return}
+ _render41(v);
+ try{ownerCard41();wireDrawer41()}catch(e){console.warn('v41',e)}
+};
+setInterval(function(){try{wireDrawer41();ownerCard41()}catch(e){}},1200);
+window.__v41={supportView41,ownerThreads41,threads41};
 })();
 </script>
 </body>
