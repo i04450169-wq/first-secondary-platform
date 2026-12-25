@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v54';
+const APP_VERSION='v55';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -7502,6 +7502,345 @@ window.__v54={bankStats54:bankStats54,readiness54:readiness54,
  extraBadges54:extraBadges54,badgeProgress54:badgeProgress54,
  apply54:apply54,mockStart54:mockStart54,mockPlay54:mockPlay54,
  mockResult54:mockResult54,badges54:badges54};
+})();
+</script>
+<!-- ===== v55: favorites hub + ratings polish + lesson share (scoped, original) ===== -->
+<style id="v55-style">
+.v55-card{border:.5px solid rgba(7,94,79,.18);border-radius:26px;padding:18px;margin:14px 0;background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .v55-card{background:rgba(255,255,255,.05)}
+.v55-card h3{margin:0 0 4px;color:#075e4f}
+:root[data-theme=dark] .v55-card h3{color:#5eead4}
+.v55-sub{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:13px;line-height:1.8}
+.v55-stats{display:flex;gap:9px;flex-wrap:wrap}
+.v55-stats div{flex:1;min-width:96px;text-align:center;border:.5px solid var(--border);background:var(--card);border-radius:17px;padding:10px 6px}
+.v55-stats b{display:block;font-size:20px;color:#075e4f;line-height:1.3}
+:root[data-theme=dark] .v55-stats b{color:#5eead4}
+.v55-stats span{font-size:12px;font-weight:800;color:var(--muted)}
+.v55-chip{display:inline-block;border:.5px solid rgba(7,94,79,.35);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;color:#075e4f;margin:2px}
+:root[data-theme=dark] .v55-chip{color:#5eead4}
+.v55-chip.gold{border-color:rgba(232,163,61,.7);background:rgba(232,163,61,.15);color:#92400e}
+:root[data-theme=dark] .v55-chip.gold{color:#fcd34d}
+.v55-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.v55-tools button{border:1.5px solid rgba(7,94,79,.4);background:transparent;color:inherit;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.v55-tools button:active{transform:scale(.96)}
+.v55-tools button.on{background:linear-gradient(135deg,#0e7c66,#159a7c);color:#fff;border-color:transparent}
+.v55-tools button.gold{background:linear-gradient(135deg,#b45309,#e8a33d);color:#fff;border-color:transparent}
+.v55-tools .grow{flex:1}
+.v55-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid rgba(7,94,79,.14);font-weight:800;font-size:14px}
+.v55-row:first-of-type{border-top:0}
+.v55-row .tt{flex:1;min-width:0;line-height:1.6}
+.v55-row .tt small{display:block;color:var(--muted);font-size:12px;font-weight:800}
+.v55-row .act{flex:none;display:flex;gap:6px}
+.v55-row .act button{border:1.5px solid rgba(7,94,79,.35);background:var(--card);color:inherit;font:inherit;font-weight:900;font-size:12px;border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer}
+.v55-row .act button:active{transform:scale(.95)}
+.v55-empty{border:.5px dashed rgba(232,163,61,.7);background:rgba(232,163,61,.1);border-radius:18px;padding:13px 15px;font-weight:800;line-height:1.8;margin-top:10px}
+.v55-sharebar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.v55-sharebar button{flex:1;min-width:150px;border:0;border-radius:999px;padding:12px 16px;min-height:48px;font:inherit;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0e7c66,#159a7c);box-shadow:0 8px 20px rgba(14,124,102,.28)}
+.v55-sharebar button.copy{background:linear-gradient(135deg,#b45309,#e8a33d);box-shadow:0 8px 20px rgba(232,163,61,.3)}
+.v55-sharebar button:active{transform:scale(.97)}
+/* favorites + ratings touch polish (later layer wins at equal specificity) */
+.favbtn:focus-visible,.v27-fav:focus-visible,.stars button:focus-visible{outline:3px solid rgba(232,163,61,.85);outline-offset:2px}
+.stars button{transition:transform .15s cubic-bezier(.32,.72,0,1),color .15s}
+.stars button:hover,.stars button.v55-preview{transform:scale(1.18);color:#e8a33d}
+.v55-ratelabel{font-weight:900;color:#92400e;min-height:24px;margin:4px 0 0}
+:root[data-theme=dark] .v55-ratelabel{color:#fcd34d}
+.v55-clear{border:1.5px solid rgba(190,18,60,.45);background:transparent;color:#be123c;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;margin-top:8px}
+:root[data-theme=dark] .v55-clear{color:#fda4af}
+@media(max-width:430px){.v55-row{align-items:flex-start}.v55-row .act{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.stars button,.v55-tools button,.v55-sharebar button{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+/* v55: favorites hub (sort/open/remove/share), ratings label+clear,
+   per-lesson share with #lesson= deep link. Original scoped layer;
+   reads/writes only existing profile.favs / profile.ratings via save(). */
+var PLATFORM55='https://i04450169-wq.github.io/first-secondary-platform/';
+var RATE_WORDS55=['','ضعيف 😕','مقبول 🙂','كويس 👍','جامد 🔥','ممتاز ⭐'];
+var sort55='todo';
+try{sort55=localStorage.getItem('v55favSort')||'todo'}catch(e){}
+if(['todo','recent','rated'].indexOf(sort55)<0)sort55='todo';
+
+function me55(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function view55(){try{return typeof view!=='undefined'?view:''}catch(e){return ''}}
+function filter55(){try{return typeof filter!=='undefined'?filter:''}catch(e){return ''}}
+function current55(){try{return typeof current!=='undefined'?current:null}catch(e){return null}}
+function lessons55(){try{return typeof lessons==='function'?lessons():[]}catch(e){return[]}}
+function esc55(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast55(m){try{if(typeof toast==='function')toast(m)}catch(e){}}
+function lessonById55(id){
+ var all=lessons55();
+ for(var i=0;i<all.length;i++)if(all[i]&&all[i].id===id)return all[i];
+ return null;
+}
+function lessonUrl55(id){return PLATFORM55+'#lesson='+encodeURIComponent(id)}
+function shareText55(l){
+ return '🎓 درس «'+l.title+'» ('+l.subject+') من منصة أولى ثانوي — ذاكره معايا: '
+  +lessonUrl55(l.id);
+}
+async function share55(title,text,url){
+ try{
+  if(navigator.share){await navigator.share({title:title,text:text,url:url});return 'shared'}
+ }catch(e){if(e&&e.name==='AbortError')return 'cancelled'}
+ try{await navigator.clipboard.writeText(text);
+  toast55('✅ اتنسخ، الصقه وابعته لصحابك');return 'copied'}
+ catch(e){toast55(text);return 'shown'}
+}
+
+/* ---------- real stats from profile.favs / profile.ratings ---------- */
+function favStats55(u){
+ var favIds=(u&&u.favs)||[];
+ var ratings=(u&&u.ratings)||{};
+ var done=(u&&u.done)||[];
+ var favs=favIds.map(lessonById55).filter(Boolean);
+ var ratedIds=Object.keys(ratings).filter(function(id){return ratings[id]>0});
+ var ratedSum=ratedIds.reduce(function(a,id){return a+ratings[id]},0);
+ var bySubject={};
+ favs.forEach(function(l){bySubject[l.subject]=(bySubject[l.subject]||0)+1});
+ return {
+  favs:favs,
+  favCount:favs.length,
+  favTodo:favs.filter(function(l){return done.indexOf(l.id)<0}).length,
+  ratedCount:ratedIds.length,
+  avgMine:ratedIds.length?ratedSum/ratedIds.length:null,
+  fiveStar:ratedIds.filter(function(id){return ratings[id]===5}).length,
+  bySubject:bySubject
+ };
+}
+function sortedFavs55(u){
+ var st=favStats55(u);
+ var done=(u&&u.done)||[],ratings=(u&&u.ratings)||{};
+ var list=st.favs.slice();
+ if(sort55==='recent')list.reverse(); /* favs push order = oldest first */
+ else if(sort55==='rated')list.sort(function(a,b){
+  return (ratings[b.id]||0)-(ratings[a.id]||0)});
+ else list.sort(function(a,b){ /* unfinished first, then higher rated */
+  var da=done.indexOf(a.id)>=0?1:0,db=done.indexOf(b.id)>=0?1:0;
+  if(da!==db)return da-db;
+  return (ratings[b.id]||0)-(ratings[a.id]||0)});
+ return list;
+}
+
+/* ---------- favorites hub: home + profile + lessons favorites filter ---------- */
+function hub55(){
+ var v=view55();
+ var onLessonsFav=(v==='lessons'&&filter55()==='المفضلة');
+ if(v!=='home'&&v!=='profile'&&!onLessonsFav)return;
+ var u=me55();if(!u)return;
+ var app=document.getElementById('app');if(!app)return;
+ var st=favStats55(u);
+ var sig=[v,sort55,st.favCount,st.favTodo,st.ratedCount,
+  st.avgMine==null?'':st.avgMine.toFixed(2),
+  (u.favs||[]).join(','),(u.done||[]).length].join('|');
+ var old=document.getElementById('v55hub');
+ if(old&&old.dataset.sig===sig)return;
+ if(old)old.remove();
+ var sec=document.createElement('section');
+ sec.id='v55hub';sec.className='v55-card';sec.dataset.sig=sig;
+ var html='<h3>⭐ مفضلتي وتقييماتي</h3>'
+  +'<p class="v55-sub">دروسك المعلّمة بالنجمة في مكان واحد — افتح اللي لسه '
+  +'مخلصتوش الأول، وشارك أي درس مع صحابك برابط يفتحه على طول.</p>'
+  +'<div class="v55-stats">'
+  +'<div><b>'+st.favCount+'</b><span>درس مفضل</span></div>'
+  +'<div><b>'+st.favTodo+'</b><span>مفضل لسه مخلصش</span></div>'
+  +'<div><b>'+st.ratedCount+'</b><span>درس قيّمته</span></div>'
+  +'<div><b>'+(st.avgMine==null?'—':st.avgMine.toFixed(1)+' ⭐')+'</b>'
+  +'<span>متوسط تقييمك</span></div>'
+  +'</div>';
+ var subjects=Object.keys(st.bySubject);
+ if(subjects.length){
+  html+='<div style="margin-top:10px">'+subjects.map(function(s){
+   return '<span class="v55-chip gold">'+esc55(s)+': '+st.bySubject[s]+'</span>';
+  }).join('')+'</div>';
+ }
+ if(!st.favCount){
+  html+='<div class="v55-empty">لسه معندكش دروس مفضلة ⭐ دوس على النجمة ☆ '
+   +'على أي درس في الكورسات وهيظهر هنا، عشان ترجعله بسرعة قبل الامتحان.</div>';
+ }else{
+  html+='<div class="v55-tools" role="group" aria-label="ترتيب المفضلة">'
+   +[['todo','⏳ اللي مخلصش الأول'],['recent','🆕 الأحدث'],['rated','⭐ الأعلى تقييمًا']]
+    .map(function(o){
+     return '<button type="button" data-v55sort="'+o[0]+'"'
+      +(sort55===o[0]?' class="on" aria-pressed="true"':' aria-pressed="false"')
+      +'>'+o[1]+'</button>'}).join('')
+   +'<span class="grow"></span>'
+   +'<button type="button" class="gold" id="v55shareFavs">📤 شارك مفضلتي</button>'
+   +'</div><div id="v55favList">';
+  var done=(u.done)||[],ratings=(u.ratings)||{};
+  html+=sortedFavs55(u).slice(0,8).map(function(l){
+   var isDone=done.indexOf(l.id)>=0;
+   var mine=ratings[l.id]||0;
+   return '<div class="v55-row"><span class="tt">'+esc55(l.title)
+    +'<small>'+esc55(l.subject)+' • '+(isDone?'✅ خلصته':'⏳ لسه مخلصش')
+    +(mine?' • تقييمك '+mine+' من 5 ⭐':'')+'</small></span>'
+    +'<span class="act">'
+    +'<button type="button" data-v55open="'+esc55(l.id)+'">▶️ افتح</button>'
+    +'<button type="button" data-v55share="'+esc55(l.id)+'">📤 شارك</button>'
+    +'<button type="button" data-v55remove="'+esc55(l.id)+'">✖ شيل</button>'
+    +'</span></div>';
+  }).join('');
+  html+='</div>';
+  if(st.favCount>8)html+='<p class="v55-sub" style="margin:8px 0 0">'
+   +'دول أول 8 حسب الترتيب — الباقي ('+(st.favCount-8)
+   +') هتلاقيهم في الكورسات من فلتر «المفضلة».</p>';
+ }
+ sec.innerHTML=html;
+ app.appendChild(sec);
+ sec.querySelectorAll('[data-v55sort]').forEach(function(b){
+  b.onclick=function(){
+   sort55=b.getAttribute('data-v55sort');
+   try{localStorage.setItem('v55favSort',sort55)}catch(e){}
+   sec.dataset.sig='';hub55();
+  };
+ });
+ sec.querySelectorAll('[data-v55open]').forEach(function(b){
+  b.onclick=function(){
+   if(typeof openLesson==='function')openLesson(b.getAttribute('data-v55open'))};
+ });
+ sec.querySelectorAll('[data-v55share]').forEach(function(b){
+  b.onclick=function(){
+   var l=lessonById55(b.getAttribute('data-v55share'));if(!l)return;
+   share55('منصة أولى ثانوي',shareText55(l),lessonUrl55(l.id))};
+ });
+ sec.querySelectorAll('[data-v55remove]').forEach(function(b){
+  b.onclick=function(ev){
+   if(typeof toggleFav==='function')
+    toggleFav(ev,b.getAttribute('data-v55remove'))};
+ });
+ var sf=sec.querySelector('#v55shareFavs');
+ if(sf)sf.onclick=function(){
+  var top=sortedFavs55(u).slice(0,5);
+  var text='⭐ دي أهم دروسي المفضلة في منصة أولى ثانوي:\n'
+   +top.map(function(l,i){return (i+1)+'. '+l.title+' ('+l.subject+')'}).join('\n')
+   +'\nادخل ذاكر معايا: '+PLATFORM55;
+  share55('دروسي المفضلة',text,PLATFORM55);
+ };
+}
+
+/* ---------- player: share this lesson + copy its deep link ---------- */
+function playerShare55(){
+ if(view55()!=='player')return;
+ var id=current55();if(!id)return;
+ var l=lessonById55(id);if(!l)return;
+ var app=document.getElementById('app');if(!app)return;
+ if(document.getElementById('v55sharebar'))return;
+ var bar=document.createElement('div');
+ bar.id='v55sharebar';bar.className='v55-sharebar';
+ bar.innerHTML='<button type="button" id="v55shareLesson">📤 شارك الدرس ده</button>'
+  +'<button type="button" class="copy" id="v55copyLesson">🔗 انسخ رابط الدرس</button>';
+ var fav=document.getElementById('v27fav');
+ if(fav&&fav.parentNode)fav.parentNode.insertBefore(bar,fav.nextSibling);
+ else app.appendChild(bar);
+ bar.querySelector('#v55shareLesson').onclick=function(){
+  share55('منصة أولى ثانوي',shareText55(l),lessonUrl55(l.id))};
+ bar.querySelector('#v55copyLesson').onclick=async function(){
+  try{await navigator.clipboard.writeText(lessonUrl55(l.id));
+   toast55('✅ اتنسخ رابط الدرس')}
+  catch(e){toast55(lessonUrl55(l.id))}};
+}
+
+/* ---------- ratings polish: word label, hover preview, clear my rating ---------- */
+function ratings55(){
+ var box=document.getElementById('rateBox');if(!box)return;
+ var id=current55();if(!id)return;
+ var u=me55();if(!u)return;
+ var mine=(u.ratings||{})[id]||0;
+ var sig=id+'|'+mine;
+ if(box.dataset.v55sig===sig&&box.querySelector('.v55-ratelabel'))return;
+ box.dataset.v55sig=sig;
+ var oldLabel=box.querySelector('.v55-ratelabel');if(oldLabel)oldLabel.remove();
+ var oldClear=box.querySelector('.v55-clear');if(oldClear)oldClear.remove();
+ var stars=box.querySelectorAll('.stars button');
+ var label=document.createElement('p');
+ label.className='v55-ratelabel';label.setAttribute('aria-live','polite');
+ label.textContent=mine?('تقييمك: '+mine+' من 5 — '+RATE_WORDS55[mine])
+  :'مرّر أو دوس على النجوم وقولنا رأيك 👇';
+ var starsWrap=box.querySelector('.stars');
+ if(starsWrap&&starsWrap.parentNode)
+  starsWrap.parentNode.insertBefore(label,starsWrap.nextSibling);
+ else box.appendChild(label);
+ stars.forEach(function(b,i){
+  var n=i+1;
+  b.setAttribute('aria-checked',n===mine?'true':'false');
+  b.title=n+' — '+RATE_WORDS55[n];
+  if(b.dataset.v55bound)return;
+  b.dataset.v55bound='1';
+  function preview(){
+   stars.forEach(function(x,j){x.classList.toggle('v55-preview',j<n)});
+   label.textContent=n+' من 5 — '+RATE_WORDS55[n];
+  }
+  function reset(){
+   stars.forEach(function(x){x.classList.remove('v55-preview')});
+   var cur=((me55()||{}).ratings||{})[current55()]||0;
+   label.textContent=cur?('تقييمك: '+cur+' من 5 — '+RATE_WORDS55[cur])
+    :'مرّر أو دوس على النجوم وقولنا رأيك 👇';
+  }
+  b.addEventListener('mouseenter',preview);
+  b.addEventListener('focus',preview);
+  b.addEventListener('mouseleave',reset);
+  b.addEventListener('blur',reset);
+ });
+ if(mine){
+  var clear=document.createElement('button');
+  clear.type='button';clear.className='v55-clear';
+  clear.textContent='🗑️ شيل تقييمي للدرس ده';
+  clear.onclick=async function(){
+   var u2=me55();if(!u2||!u2.ratings)return;
+   delete u2.ratings[id];
+   try{if(typeof save==='function')save(true)}catch(e){}
+   var remoteOk=true;
+   try{
+    if(typeof sb!=='undefined'&&typeof authUser!=='undefined'&&authUser){
+     var res=await sb.from('lesson_ratings').delete()
+      .eq('lesson_key',String(id)).eq('user_id',authUser.id);
+     if(res&&res.error)remoteOk=false;
+    }
+   }catch(e){remoteOk=false}
+   toast55(remoteOk?'اتشال تقييمك للدرس'
+    :'اتشال تقييمك من حسابك، ومتوسط الطلاب هيتحدث بعدين');
+   box.dataset.v55sig='';
+   if(typeof render==='function')render(view55());
+  };
+  box.appendChild(clear);
+ }
+}
+
+/* ---------- #lesson=<id> deep link from shared lessons (once) ---------- */
+var deepDone55=false;
+function deepLink55(){
+ if(deepDone55)return;
+ var m=/^#lesson=(.+)$/.exec(location.hash||'');
+ if(!m){deepDone55=true;return}
+ if(!me55())return; /* wait until a profile exists */
+ var id;
+ try{id=decodeURIComponent(m[1])}catch(e){id=m[1]}
+ deepDone55=true;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(lessonById55(id)&&typeof openLesson==='function')openLesson(id);
+}
+
+function apply55(){
+ try{deepLink55()}catch(e){console.warn('v55 deepLink',e)}
+ try{hub55()}catch(e){console.warn('v55 hub',e)}
+ try{playerShare55()}catch(e){console.warn('v55 share',e)}
+ try{ratings55()}catch(e){console.warn('v55 ratings',e)}
+}
+var queued55=false;
+function queue55(){if(queued55)return;queued55=true;
+ var run=function(){queued55=false;apply55()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120)}
+try{
+ var _render55=render;
+ render=function(v){_render55(v);queue55()};
+}catch(e){}
+try{new MutationObserver(queue55).observe(document.getElementById('app'),
+ {childList:true,subtree:true})}catch(e){}
+queue55();
+window.__v55={favStats55:favStats55,sortedFavs55:sortedFavs55,
+ lessonUrl55:lessonUrl55,shareText55:shareText55,apply55:apply55,
+ hub55:hub55,playerShare55:playerShare55,ratings55:ratings55};
 })();
 </script>
 </body>
