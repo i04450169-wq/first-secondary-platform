@@ -165,7 +165,7 @@ body.dark .attachlink{background:#16283f;color:#bae6fd}
 .msgtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .wallet{background:linear-gradient(135deg,var(--sky),var(--blue));color:#0f2a4a;border:0}
 .wallet .muted,.wallet .small{color:#164e63}
-.attempts{line-height:2}
+.attempts{line-height:2}.answersheet{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.answersheet span{min-width:52px;text-align:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);font-weight:800}.answersheet .ok{background:#dcfce7;color:#14532d}.answersheet .bad{background:#fee2e2;color:#7f1d1d}.answersheet .blank{background:#fef3c7;color:#92400e}.attemptrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.attemptrow:last-child{border-bottom:0}
 </style></head><body>
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
@@ -174,7 +174,7 @@ body.dark .attachlink{background:#16283f;color:#bae6fd}
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v81</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v82</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -224,7 +224,7 @@ function drawNotifications(){const panel=$('#notifPanel');buildNotifications();
  :'<div class="empty">لسه مفيش إشعارات 🌱</div>');
  $('#notifClose').onclick=()=>panel.hidden=true;
  panel.querySelectorAll('[data-notif]').forEach(b=>b.onclick=()=>{panel.hidden=true;const x=notifItems[+b.dataset.notif];if(x.sub){courseSubject=x.sub;groupSubject=x.sub}go(x.go)})}
-function blank(){return{done:[],doneAt:{},favs:[],notes:{},watch:[],points:0,streak:0,lastDay:null,quiz:{},hw:{},exam:{},mock:{},lectureHw:{},lectureExam:{},hwDrafts:{},examDrafts:{},resultHistory46:[],mistakes:[],badges:[],daily:{},fixedMistakes:0,weeklyTarget:10,mode:'light',color:'#0ea5e9',sound:false,recentSearches:[]}}
+function blank(){return{done:[],doneAt:{},favs:[],notes:{},watch:[],points:0,streak:0,lastDay:null,quiz:{},hw:{},exam:{},mock:{},lectureHw:{},lectureExam:{},hwDrafts:{},examDrafts:{},resultHistory46:[],mistakes:[],fixedMistakeKeys:[],badges:[],daily:{},fixedMistakes:0,weeklyTarget:10,mode:'light',color:'#0ea5e9',sound:false,recentSearches:[]}}
 function ensure(p){const b=blank();for(const k in b)if(p[k]==null)p[k]=b[k];return p}
 function dataOf(p){const d={...p};delete d.name;delete d.email;delete d.points;return d}
 function localSave(){try{const k=guest?'p_guest':authUser?'p_user_'+authUser.id:null;if(k)localStorage.setItem(k,JSON.stringify(guest?profile:{savedAt:Date.now(),profile}))}catch(e){}}
@@ -411,6 +411,30 @@ function openLesson(id){const l=lessons().find(x=>x.id===id);if(!l)return toast(
 
 function questionsFor(lec,kind){const bank=QUIZZES[lec.subject]||[],need=kind==='hw'?6:9,seed=lec.no*97+(kind==='hw'?13:29);
  return bank.map((q,i)=>({q,k:(i*37+seed)%Math.max(1,bank.length)})).sort((a,b)=>a.k-b.k||a.q[0].localeCompare(b.q[0])).slice(0,Math.min(need,bank.length)).map(x=>x.q)}
+
+function resultMatches(x,lec,kind){return !!x&&x.kind===kind&&((x.key&&lec.key&&x.key===lec.key)||(x.subject===lec.subject&&+x.no===lec.no))}
+function syncResults(){if(!profile)return false;profile.resultHistory46=profile.resultHistory46||[];profile.mistakes=profile.mistakes||[];profile.fixedMistakeKeys=profile.fixedMistakeKeys||[];
+ const lecByKey={};SUBJECTS.forEach(sub=>lecturesOf(sub).forEach(l=>lecByKey[l.key]=l));let changed=false;const all=[...profile.resultHistory46];
+ [['hw',profile.lectureHw],['exam',profile.lectureExam]].forEach(([kind,store])=>Object.entries(store||{}).forEach(([key,r])=>{if(!r||typeof r!=='object')return;
+  const lec=lecByKey[key],norm={...r,kind,key,subject:r.subject||lec?.subject,no:r.no||lec?.no,score:r.score||0,total:r.total||(lec?questionsFor(lec,kind).length:0),passed:!!r.passed};
+  if(r.kind!==kind||r.key!==key||!r.subject||!r.no){Object.assign(r,{kind,key,subject:norm.subject,no:norm.no});changed=true}
+  const probe=lec||{key,subject:norm.subject,no:norm.no};
+  if(!all.some(x=>resultMatches(x,probe,kind)&&(x.submittedAt||0)===(norm.submittedAt||0)&&x.score===norm.score)){all.push(norm);changed=true}}));
+ all.sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
+ if(changed)profile.resultHistory46=all.slice(-200);
+ const fixed=new Set(profile.fixedMistakeKeys),existing=new Map(profile.mistakes.map(m=>[m.key,m])),latest={};
+ all.forEach(r=>{latest[(r.key||((r.subject||'')+'|'+(r.no||'')))+'|'+r.kind]=r});
+ let mChanged=false;
+ Object.values(latest).forEach(r=>{const lec=lecByKey[r.key]||(r.subject?lecturesOf(r.subject).find(l=>l.no===+r.no):null);if(!lec||!r.answers)return;
+  questionsFor(lec,r.kind).forEach((q,j)=>{const a=r.answers[j];if(a===q[2])return;const key=lec.subject+'|'+q[0];
+   if(fixed.has(key)||existing.has(key))return;
+   existing.set(key,{key,subject:lec.subject,q:q[0],opts:q[1],correct:q[1][q[2]],chosen:a==null?'من غير إجابة':q[1][a],why:q[3]||'',at:r.submittedAt||Date.now(),source:(r.kind==='hw'?'واجب':'امتحان')+' محاضرة '+lec.no,lectureKey:lec.key,kind:r.kind});mChanged=true})});
+ if(mChanged){profile.mistakes=[...existing.values()].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,100);changed=true}
+ if(changed)save(true);return changed}
+function attemptsFor(lec,kind){syncResults();return(profile.resultHistory46||[]).filter(x=>resultMatches(x,lec,kind)).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0))}
+function answerSheetHtml(lec,kind,r){if(!r)return'';const qs=questionsFor(lec,kind);
+ return '<div class="answersheet" aria-label="ورقة الإجابات">'+qs.map((q,j)=>{const a=r.answers?.[j],state=a==null?'blank':a===q[2]?'ok':'bad';
+ return '<span class="'+state+'">'+(j+1)+' '+(state==='ok'?'✅':state==='bad'?'❌':'⬜')+'</span>'}).join('')+'</div>'}
 function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=lectureState(lec),fav=profile.favs.includes(l.id);
  const player=l.videoUrl?`<video class="video" controls playsinline src="${esc(l.videoUrl)}"></video>`
  :`<iframe class="video" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.id)}?rel=0" title="${esc(l.title)}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -438,15 +462,21 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
   <p class="muted">${profile.done.includes(p.id)?'✅ شاهدته':'لسه ما خلصتوش'}</p></div>
   <button class="btn ${p.id===l.id?'ghost':''}" data-part="${esc(p.id)}">${p.id===l.id?'بيتعرض دلوقتي':'الدخول للدرس'}</button></div>`).join('');
   body.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>openLesson(b.dataset.part))}
- else if(lectureTab==='tests'){const card=(kind,title,mins,count,r)=>`<article class="card"><h3>${title}</h3>
+ else if(lectureTab==='tests'){syncResults();const card=(kind,title,mins,count,stored)=>{const hist=attemptsFor(lec,kind),r=hist[0]||stored;
+   const earned=hist.reduce((a,h)=>a+(h.pointsEarned||0),0),maxPoints=count*5+(kind==='hw'?10:15);
+   const relMistakes=(profile.mistakes||[]).filter(m=>m.lectureKey===lec.key&&m.kind===kind).length;
+   return `<article class="card"><h3>${title}</h3>
    <div class="stats"><div class="stat"><b>${mins}</b><span>دقيقة</span></div><div class="stat"><b>${count}</b><span>سؤال</span></div>
-   <div class="stat"><b>${r?r.score+'/'+r.total:'—'}</b><span>نتيجتك</span></div></div>
-   <p class="small">محاولاتك: ${(profile.resultHistory46||[]).filter(x=>x.key===lec.key&&x.kind===kind).length||(r?1:0)} • آخر نتيجة: ${r?r.score+'/'+r.total:'—'}</p>
-   <p class="muted">${kind==='hw'?'حل الواجب يفتح بعد ما تسلّم بس.':'النتيجة والحل بعد التسليم.'} التصحيح فوري، وكل محاولة بتتسجل.</p>
+   <div class="stat"><b>${r?r.score+'/'+r.total:'—'}</b><span>آخر نتيجة</span></div><div class="stat"><b>⭐ ${earned}</b><span>نقاط كسبتها منه</span></div></div>
+   <p class="small"><b>محاولاتك: ${hist.length}</b> • آخر نتيجة: ${r?r.score+'/'+r.total+(r.passed?' ✅ ناجح':' ❌'):'لسه ما سلّمتش'} • غلطات من المحاضرة دي في «أخطائي»: ${relMistakes}</p>
+   <p class="muted">${kind==='hw'?'حل الواجب يفتح بعد ما تسلّم بس.':'النتيجة والحل بعد التسليم.'} التصحيح فوري، وكل محاولة بتتسجل، وتقدر تكسب لحد ⭐ ${maxPoints} نقطة.</p>
+   ${hist.length?`<section class="mt"><h4>🗂️ سجل محاولاتك</h4><div class="attempts">${hist.slice(0,3).map((h,i)=>`<div class="attemptrow"><span>محاولة ${hist.length-i}${h.submittedAt?' • '+new Date(h.submittedAt).toLocaleString('ar-EG'):''}</span><span class="badge ${h.passed?'ok':'warn'}">${h.score}/${h.total} ${h.passed?'✅ ناجح':'❌'}${h.pointsEarned?' • ⭐ +'+h.pointsEarned:''}</span></div>`).join('')}</div>
+   <h4 class="mt">📋 ورقة إجابات آخر محاولة</h4>${answerSheetHtml(lec,kind,r)}<p class="small muted">✅ صح • ❌ غلط • ⬜ من غير إجابة. افتح المراجعة عشان تشوف كل سؤال وإجابتك والصح والشرح.</p></section>`
+   :'<div class="empty mt">لسه مفيش محاولة مسلّمة هنا. بعد التسليم هتظهر هنا نتيجتك وسجل محاولاتك وورقة إجاباتك سؤال بسؤال، وغلطاتك هتروح «أخطائي» تلقائيًا 🌱</div>'}
    <details><summary><b>إزاي أسلّم؟</b></summary><p class="muted">ابدأ، جاوب سؤال سؤال، وبعدين دوس إنهاء التسليم وأكد. مش هتقدر تخرج قبل التسليم، وإجاباتك بتتحفظ وانت بتحل.</p></details>
    <button class="btn wide" data-test="${kind}">${r?'حل تاني':'الدخول للاختبار'}</button>
-   ${r?`<button class="btn ghost wide mt" data-solution="${kind}">عرض النتيجة والحل</button>`:''}</article>`;
-  body.innerHTML=`<h2>اختبارات المحاضرة ${lec.no}</h2><div class="grid2">
+   ${r?`<button class="btn ghost wide mt" data-solution="${kind}">📋 عرض ورقة الإجابات والمراجعة</button>`:''}</article>`};
+  body.innerHTML=`<h2>اختبارات المحاضرة ${lec.no}</h2><p class="muted">رصيد نقاطك دلوقتي ⭐ ${profile.points||0} نقطة. كل سؤال صح جديد +5، ومكافأة النجاح أول مرة للواجب +10 وللامتحان +15.</p><div class="grid2">
    ${card('hw','📝 واجب المحاضرة',15,questionsFor(lec,'hw').length,st.hw)}
    ${card('exam','🧪 امتحان المحاضرة',20,questionsFor(lec,'exam').length,st.ex)}</div>`;
   body.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>preTest(lec,b.dataset.test));
@@ -517,22 +547,24 @@ function drawTest(){shell('test');const q=test.qs[test.i],answered=Object.keys(t
   document.body.appendChild(back);
   back.querySelector('#cancelSubmit').onclick=()=>back.remove();
   back.querySelector('#confirmSubmit').onclick=()=>{back.remove();submitTest(false)}}}
-function addMistake(subject,q,chosen){const key=subject+'|'+q[0];
- profile.mistakes=[{key,subject,q:q[0],opts:q[1],correct:q[1][q[2]],chosen:q[1][chosen],why:q[3]||'',at:Date.now()},
+function addMistake(subject,q,chosen,source='',lectureKey='',kind=''){const key=subject+'|'+q[0];
+ profile.fixedMistakeKeys=(profile.fixedMistakeKeys||[]).filter(k=>k!==key);
+ profile.mistakes=[{key,subject,q:q[0],opts:q[1],correct:q[1][q[2]],chosen:chosen==null?'من غير إجابة':q[1][chosen],why:q[3]||'',at:Date.now(),source,lectureKey,kind},
  ...(profile.mistakes||[]).filter(m=>m.key!==key)].slice(0,100)}
 function submitTest(auto){if(!test||test.submitted)return;test.submitted=true;clearInterval(test.timer);document.getElementById('submitModal')?.remove();
  const lec=test.lec,kind=test.kind;let score=0;
- test.qs.forEach((q,j)=>{if(test.answers[j]===q[2])score++;else if(test.answers[j]!=null)addMistake(lec.subject,q,test.answers[j])});
+ test.qs.forEach((q,j)=>{if(test.answers[j]===q[2])score++;else addMistake(lec.subject,q,test.answers[j],(kind==='hw'?'واجب':'امتحان')+' محاضرة '+lec.no,lec.key,kind)});
  const total=test.qs.length,need=Math.ceil(total*(kind==='hw'?2/3:3/5)),passed=score>=need;
  const old=(kind==='hw'?profile.lectureHw:profile.lectureExam)[lec.key];
  const blank=total-Object.keys(test.answers).length;
  const result={score,total,need,passed,answers:test.answers,submittedAt:Date.now(),startedAt:test.startedAt||null,
  durationSec:test.startedAt?Math.max(0,Math.round((Date.now()-test.startedAt)/1000)):null,
  correct:score,wrong:total-score-blank,blank,subject:lec.subject,no:lec.no,kind,key:lec.key};
+ result.bestScore=Math.max(score,old?.bestScore||old?.score||0);result.pointsEarned=Math.max(0,score-(old?.bestScore||old?.score||0))*5+((passed&&!old?.passed)?(kind==='hw'?10:15):0);
+ profile.points=(profile.points||0)+result.pointsEarned;
  (kind==='hw'?profile.lectureHw:profile.lectureExam)[lec.key]=result;
  profile.resultHistory46=[...(profile.resultHistory46||[]),result].slice(-200);
  delete(kind==='hw'?profile.hwDrafts:profile.examDrafts)[lec.key];
- result.pointsEarned=old?0:score*5+(passed?(kind==='hw'?10:15):0);profile.points=(profile.points||0)+result.pointsEarned;
  save(true);test=null;solution(lec,kind,{auto})}
 function solution(lec,kind,opts={}){shell('lecture');const r=(kind==='hw'?profile.lectureHw:profile.lectureExam)[lec.key];
  if(!r)return toast('سلّم الأول عشان الحل يفتح');const qs=questionsFor(lec,kind);
@@ -541,13 +573,15 @@ function solution(lec,kind,opts={}){shell('lecture');const r=(kind==='hw'?profil
  const dur=r.durationSec==null?'—':Math.floor(r.durationSec/60)+':'+String(r.durationSec%60).padStart(2,'0');
  app.innerHTML=`<button class="chip" id="backLec">→ رجوع للمحاضرة</button>
  <section class="resulthero mt"><span class="badge">${esc(lec.subject)} • محاضرة ${lec.no}</span>
- <span class="badge">📋 مراجعة النتيجة بعد التسليم</span><h1>${r.passed?'🎉 ناجح':'💪 محتاج مراجعة'}</h1><div class="pct">${pct}%</div>
+ <span class="badge">📋 ورقة الإجابات والمراجعة بعد التسليم</span><h1>${r.passed?'🎉 ناجح':'💪 محتاج مراجعة'}</h1><div class="pct">${pct}%</div>
  <p><b>${correct}/${r.total}</b> • النجاح من ${r.need??'—'}${r.pointsEarned?' • كسبت ⭐ '+r.pointsEarned+' نقطة':''}${opts.auto?' • الوقت خلص وسلّمنا تلقائيًا':''}</p>
  ${r.submittedAt?`<span class="small" style="color:#0f2a4a">اتسلّم ${new Date(r.submittedAt).toLocaleString('ar-EG')}</span>`:''}</section>
  <div class="stats mt"><div class="stat"><b>${correct}</b><span>✅ صح</span></div><div class="stat"><b>${wrong}</b><span>❌ غلط</span></div>
  <div class="stat"><b>${blank}</b><span>⬜ غير محلول</span></div><div class="stat"><b>${dur}</b><span>⏱️ المدة</span></div></div>
- ${(()=>{let hist=(profile.resultHistory46||[]).filter(x=>x.key===lec.key&&x.kind===kind).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));if(!hist.length)hist=[r];
-  return hist.length?`<section class="card mt"><h3>🗂️ سجل محاولاتك (${hist.length})</h3><div class="attempts">${hist.map((h,i)=>`<div class="row between"><span>محاولة ${hist.length-i} • ${h.submittedAt?new Date(h.submittedAt).toLocaleString('ar-EG'):''}</span><span class="badge ${h.passed?'ok':'warn'}">${h.score}/${h.total} ${h.passed?'✅ ناجح':'❌'}</span></div>`).join('')}</div></section>`:''})()}
+ ${(()=>{let hist=attemptsFor(lec,kind);if(!hist.length)hist=[r];
+  return `<section class="card mt"><h3>🗂️ سجل محاولاتك (${hist.length})</h3><div class="attempts">${hist.map((h,i)=>`<div class="attemptrow"><span>محاولة ${hist.length-i}${h.submittedAt?' • '+new Date(h.submittedAt).toLocaleString('ar-EG'):''}</span><span class="badge ${h.passed?'ok':'warn'}">${h.score}/${h.total} ${h.passed?'✅ ناجح':'❌'}${h.pointsEarned?' • ⭐ +'+h.pointsEarned:''}</span></div>`).join('')}</div>
+  <h4 class="mt">📋 ورقة إجابات آخر محاولة</h4>${answerSheetHtml(lec,kind,r)}${r.answers?'':'<p class="small muted">إجابات المحاولة القديمة دي مش محفوظة، فهنعرض الأسئلة والحل الصح تحت.</p>'}</section>`})()}
+ <h2 class="mt">مراجعة سؤال بسؤال</h2>
  <div class="tabs"><button data-rf="all" class="on">كل الأسئلة</button><button data-rf="ok">الصح بس</button>
  <button data-rf="bad">الغلط بس</button><button data-rf="blank">غير المحلول</button></div><div id="reviewOut"></div>
  <div class="row mt"><button class="btn" id="retryBtn">حل تاني</button><button class="btn ghost" id="mistakesBtn">🎯 راجع أخطائي</button>
@@ -564,7 +598,7 @@ function solution(lec,kind,opts={}){shell('lecture');const r=(kind==='hw'?profil
  $('#retryBtn').onclick=()=>preTest(lec,kind);$('#mistakesBtn').onclick=()=>go('mistakes')}
 window.addEventListener('beforeunload',e=>{if(test&&!test.submitted){e.preventDefault();e.returnValue=''}});
 
-function study(){shell('study');const p=progress(),next=nextLesson();
+function study(){syncResults();shell('study');const p=progress(),next=nextLesson();
  const rows=SUBJECTS.map(s=>({s,p:progress(s),next:lessons().find(l=>l.subject===s&&!profile.done.includes(l.id))})).sort((a,b)=>a.p.pct-b.p.pct);
  const results=[...(profile.resultHistory46||[])].sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0)).slice(0,20);
  app.innerHTML=`<h1>🧭 مركز المذاكرة</h1><div class="stats">
@@ -586,29 +620,32 @@ function study(){shell('study');const p=progress(),next=nextLesson();
  app.querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>{const [sub,no,kind]=b.dataset.result.split('|');
   const lec=lecturesOf(sub)[(+no||1)-1];if(!lec)return toast('المحاضرة مش موجودة');currentLesson=lec.parts[0];solution(lec,kind)});
  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open))}
-function startQuiz(subject){quizState={subject,qs:[...(QUIZZES[subject]||[])].sort(()=>Math.random()-.5).slice(0,8),i:0,answers:{},mistakes:false};drawQuiz()}
-function startMistakeQuiz(){let qs=(profile.mistakes||[]).slice(0,10).map(m=>{const opts=m.opts?.length===4?m.opts:[m.correct,m.chosen,'—','—'];
- return[m.q,opts,Math.max(0,opts.indexOf(m.correct)),m.why||'']});
+function startQuiz(subject){const qs=[...(QUIZZES[subject]||[])].sort(()=>Math.random()-.5).slice(0,8);quizState={subject,qs,subjects:qs.map(()=>subject),i:0,answers:{},mistakes:false};drawQuiz()}
+function startMistakeQuiz(){syncResults();const mine=(profile.mistakes||[]).slice(0,10);
+ let qs=mine.map(m=>{const opts=m.opts?.length===4?m.opts:[m.correct,m.chosen,'—','—'];
+ return[m.q,opts,Math.max(0,opts.indexOf(m.correct)),m.why||'']}),subjects=mine.map(m=>m.subject);
  if(qs.length<10){const weak=[...SUBJECTS].sort((a,b)=>progress(a).pct-progress(b).pct)[0];
   const fill=[...(QUIZZES[weak]||[])].sort(()=>Math.random()-.5).filter(q=>!qs.some(x=>x[0]===q[0])).slice(0,10-qs.length);
   if(!qs.length)toast('مفيش غلطات لسه 🎉 عملنالك تدريب من أضعف مادة: '+weak);
-  qs=[...qs,...fill]}
- quizState={subject:'امتحان من غلطاتي',qs,i:0,answers:{},mistakes:true};drawQuiz()}
+  qs=[...qs,...fill];subjects=[...subjects,...fill.map(()=>weak)]}
+ quizState={subject:'امتحان من غلطاتي',qs,subjects,i:0,answers:{},mistakes:true};drawQuiz()}
 function drawQuiz(){shell('quiz');const q=quizState.qs[quizState.i],picked=quizState.answers[quizState.i];
  app.innerHTML=`<section class="card"><span class="badge">${esc(quizState.subject)}</span><h2>السؤال ${quizState.i+1} من ${quizState.qs.length}</h2>
  <div class="qcard">${esc(q[0])}</div>${q[1].map((o,j)=>`<button class="opt ${picked!=null?(j===q[2]?'right':j===picked?'wrong':''):''}" data-opt="${j}" ${picked!=null?'disabled':''}><i></i><span>${esc(o)}</span></button>`).join('')}
  ${picked!=null?`<p class="muted">${picked===q[2]?'✅ صح':'❌ الصح: '+esc(q[1][q[2]])} ${q[3]?'• '+esc(q[3]):''}</p>
  <button class="btn" id="quizNext">${quizState.i<quizState.qs.length-1?'السؤال اللي بعده':'شوف النتيجة'}</button>`:''}</section>`;
  app.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const j=+b.dataset.opt;quizState.answers[quizState.i]=j;
-  if(j!==q[2])addMistake(quizState.subject,q,j);
-  else if(quizState.mistakes){profile.mistakes=profile.mistakes.filter(m=>m.q!==q[0]);profile.fixedMistakes=(profile.fixedMistakes||0)+1}
+  const qSubject=quizState.subjects?.[quizState.i]||quizState.subject;
+  if(j!==q[2])addMistake(qSubject,q,j,quizState.mistakes?'امتحان من غلطاتي':'تدريب سريع');
+  else if(quizState.mistakes){const key=qSubject+'|'+q[0];profile.mistakes=profile.mistakes.filter(m=>m.key!==key&&m.q!==q[0]);
+   profile.fixedMistakeKeys=[...new Set([...(profile.fixedMistakeKeys||[]),key])];profile.fixedMistakes=(profile.fixedMistakes||0)+1}
   save(true);drawQuiz()});
  const n=$('#quizNext');if(n)n.onclick=()=>{if(quizState.i<quizState.qs.length-1){quizState.i++;drawQuiz();return}
   const score=quizState.qs.filter((q,j)=>quizState.answers[j]===q[2]).length;
   if(!quizState.mistakes)profile.quiz[quizState.subject]=Math.max(profile.quiz[quizState.subject]||0,score);
   profile.points=(profile.points||0)+score*2;save(true);shell('study');
   const blank=quizState.qs.filter((q,j)=>quizState.answers[j]==null).length;
-  app.innerHTML=`<section class="resulthero"><h1>🎉 خلصت التدريب</h1><div class="pct">${Math.round(score/quizState.qs.length*100)}%</div><p><b>${score}/${quizState.qs.length}</b></p></section>
+  app.innerHTML=`<section class="resulthero"><h1>🎉 خلصت التدريب</h1><div class="pct">${Math.round(score/quizState.qs.length*100)}%</div><p><b>${score}/${quizState.qs.length}</b> • كسبت ⭐ ${score*2} نقطة • رصيدك ⭐ ${profile.points||0}</p></section>
   <div class="stats mt"><div class="stat"><b>${score}</b><span>✅ صح</span></div><div class="stat"><b>${quizState.qs.length-score-blank}</b><span>❌ غلط</span></div><div class="stat"><b>${blank}</b><span>⬜ غير محلول</span></div></div>
   ${quizState.qs.map((q,j)=>{const a=quizState.answers[j],state=a==null?'blank':a===q[2]?'ok':'bad';
    return`<section class="card review ${state} mt"><h3>${j+1}. ${esc(q[0])}</h3>
@@ -687,10 +724,11 @@ async function leaderboard(){shell('leaderboard');await loadBoard();
  app.innerHTML=`<h1>🏆 ترتيب الطلاب</h1><section class="card">${board.length?board.map((r,i)=>`<div class="part">
  <div class="num">${i+1}</div><div class="grow"><b>${esc(r.name)} ${r.me?'⭐ انت':''}</b><p class="muted">خلص ${r.done} درس</p></div>
  <span class="badge">⭐ ${r.points}</span></div>`).join(''):'<div class="empty">لسه مفيش ترتيب</div>'}</section>`}
-function mistakes(){shell('mistakes');
- app.innerHTML=`<h1>🎯 أخطائي</h1><p class="muted">راجع غلطاتك وحلها لحد ما تختفي.</p>`+
+function mistakes(){syncResults();shell('mistakes');
+ app.innerHTML=`<h1>🎯 أخطائي</h1><p class="muted">راجع غلطاتك وحلها لحد ما تختفي. أي سؤال غلط أو سيبته فاضي في واجب/امتحان بييجي هنا تلقائيًا.</p>
+ <div class="stats"><div class="stat"><b>${profile.mistakes.length}</b><span>غلطة للمراجعة</span></div><div class="stat"><b>${profile.fixedMistakes||0}</b><span>غلطة صلّحتها</span></div><div class="stat"><b>⭐ ${profile.points||0}</b><span>رصيد نقاطك</span></div></div>`+
  (profile.mistakes.length?`<button class="btn mb" id="fixMistakes">ابدأ امتحان من غلطاتي</button>`+
- profile.mistakes.map(m=>`<section class="card mt"><span class="badge">${esc(m.subject||'')}</span><h3>${esc(m.q)}</h3>
+ profile.mistakes.map(m=>`<section class="card mt"><span class="badge">${esc(m.subject||'')}</span>${m.source?` <span class="badge cur">${esc(m.source)}</span>`:''}${m.at?` <span class="small muted">${new Date(m.at).toLocaleDateString('ar-EG')}</span>`:''}<h3>${esc(m.q)}</h3>
  <p class="muted">إجابتك: ${esc(m.chosen||'—')}<br>الصح: <b>${esc(m.correct||'')}</b>${m.why?'<br>💡 '+esc(m.why):''}</p></section>`).join('')
  :'<div class="empty">مفيش غلطات محتاجة مراجعة 🎉<br><button class="btn mt" id="fixMistakes">ابدأ تدريب من أضعف مادة</button></div>');
  const b=$('#fixMistakes');if(b)b.onclick=startMistakeQuiz}
