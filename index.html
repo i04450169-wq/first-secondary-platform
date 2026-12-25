@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v64';
+const APP_VERSION='v65';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -9591,6 +9591,116 @@ render=function(v){_render64(v);try{apply64()}catch(e){console.warn('v64',e)}};
 setInterval(function(){try{apply64()}catch(e){}},900);
 apply64();
 window.__v64={apply64:apply64};
+})();
+</script>
+
+<!-- ===== v65: dashboard home polish (scoped to home view, original) =====
+     Visual polish + quick actions + today highlight on the 7-day chart.
+     Real data only; no feature/data/behaviour from v64 changed. ===== -->
+<style id="v65-style">
+#app.v65-home{display:flex;flex-direction:column;gap:14px}
+#app.v65-home>*{margin-top:0;margin-bottom:0}
+#app.v65-home .card{border-radius:24px}
+#app.v65-home .hero.premium{position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#052e26,#075e4f 55%,#0e7c66);color:#fff;
+ border:1px solid rgba(232,163,61,.45);box-shadow:0 18px 44px rgba(5,46,40,.28)}
+#app.v65-home .hero.premium h2{font-size:clamp(24px,5vw,34px);margin-bottom:4px}
+#app.v65-home .hero.premium p{opacity:.92}
+#app.v65-home .v65-date{display:inline-block;margin:2px 0 10px;padding:5px 12px;border-radius:999px;
+ background:rgba(255,255,255,.14);border:.5px solid rgba(255,255,255,.35);
+ font-size:13px;font-weight:800}
+#app.v65-home .hero .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#app.v65-home .hero .stat{background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.28);
+ border-radius:18px;padding:12px 6px;text-align:center;backdrop-filter:blur(8px)}
+#app.v65-home .hero .stat b{font-size:clamp(18px,4vw,26px);display:block}
+#app.v65-home .hero .stat span{font-size:12px;opacity:.9;font-weight:700}
+#app.v65-home .hero .bar{background:rgba(255,255,255,.22);height:12px;border-radius:999px;overflow:hidden}
+#app.v65-home .hero .bar i{background:linear-gradient(90deg,#e8a33d,#f4bc63);border-radius:999px;
+ transition:width .6s cubic-bezier(.32,.72,0,1)}
+.v65-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.v65-quick button{border:.5px solid var(--border);background:var(--card);color:var(--text);
+ border-radius:20px;padding:14px 4px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;
+ box-shadow:0 6px 20px rgba(5,46,40,.08);min-height:64px;
+ transition:transform .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
+.v65-quick button span{display:block;font-size:22px;margin-bottom:3px}
+.v65-quick button:active{transform:scale(.96)}
+@media(hover:hover){.v65-quick button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(5,46,40,.14)}}
+#app.v65-home .v26-dash{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#app.v65-home .v26-stat{border-radius:20px;padding:16px 6px;text-align:center;color:#fff;
+ box-shadow:0 10px 26px rgba(5,46,40,.16)}
+#app.v65-home .v26-saved{background:linear-gradient(135deg,#b45309,#e8a33d)}
+#app.v65-home .v26-current{background:linear-gradient(135deg,#075e4f,#0e7c66)}
+#app.v65-home .v26-done{background:linear-gradient(135deg,#14532d,#16a34a)}
+#app.v65-home .v26-stat b{font-size:28px;display:block;line-height:1.1}
+#app.v65-home .v26-stat span{font-weight:800;font-size:13px;opacity:.95}
+#app.v65-home .v26-chart{align-items:end}
+#app.v65-home .v26-day i{background:linear-gradient(180deg,#0e7c66,#075e4f);border-radius:8px 8px 3px 3px;
+ transition:height .5s cubic-bezier(.32,.72,0,1)}
+#app.v65-home .v26-day.v65-today i{background:linear-gradient(180deg,#f4bc63,#d97706);
+ box-shadow:0 0 0 2px rgba(232,163,61,.45)}
+#app.v65-home .v26-day.v65-today{font-weight:900;color:#b45309}
+:root[data-theme=dark] #app.v65-home .v26-day.v65-today{color:#f4bc63}
+#app.v65-home .card.ann{border-inline-start:5px solid #e8a33d;
+ background:linear-gradient(120deg,rgba(232,163,61,.14),transparent 60%)}
+#app.v65-home .hscroll{scroll-snap-type:x mandatory;padding-bottom:6px}
+#app.v65-home .hscroll>.card{scroll-snap-align:start}
+#app.v65-home .course-card{transition:transform .2s cubic-bezier(.32,.72,0,1),box-shadow .2s}
+@media(hover:hover){#app.v65-home .course-card:hover{transform:translateY(-3px);
+ box-shadow:0 16px 36px rgba(5,46,40,.16)}}
+#app.v65-home .goalring,#app.v65-home .levelring{filter:drop-shadow(0 8px 18px rgba(5,46,40,.18))}
+@media(max-width:640px){
+ #app.v65-home .hero .stats{grid-template-columns:repeat(2,1fr)}
+ .v65-quick{grid-template-columns:repeat(4,1fr);gap:7px}
+ .v65-quick button{font-size:12px;padding:11px 2px;min-height:58px;border-radius:16px}
+ .v65-quick button span{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app.v65-home .hero .bar i,#app.v65-home .v26-day i,.v65-quick button,
+ #app.v65-home .course-card{transition:none}
+}
+</style>
+<script>
+(function(){
+function apply65(){
+ var app=document.getElementById('app');if(!app)return;
+ var on=(typeof view!=='undefined'&&view==='home'&&typeof me==='function'&&!!me());
+ app.classList.toggle('v65-home',!!on);
+ if(!on)return;
+ /* date chip in greeting hero (real local date) */
+ var hero=app.querySelector('.hero.premium');
+ if(hero&&!hero.querySelector('.v65-date')){
+  var chip=document.createElement('span');chip.className='v65-date';
+  try{chip.textContent='📅 '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
+  catch(e){chip.textContent='📅 النهاردة'}
+  var h2=hero.querySelector('h2');
+  if(h2)h2.after(chip);else hero.prepend(chip);
+ }
+ /* quick actions strip after next-step card (or hero image) */
+ if(!document.getElementById('v65quick')){
+  var nav=document.createElement('nav');nav.className='v65-quick';nav.id='v65quick';
+  nav.setAttribute('aria-label','اختصارات سريعة');
+  [['lessons','🎓','الكورسات'],['mock','🧪','امتحان شامل'],
+   ['mistakes','🎯','أخطائي'],['notes','📄','الملخصات']].forEach(function(it){
+   var b=document.createElement('button');b.type='button';
+   b.innerHTML='<span aria-hidden="true">'+it[1]+'</span>'+it[2];
+   b.onclick=function(){render(it[0])};nav.appendChild(b);
+  });
+  var anchor=document.getElementById('v33next')||document.getElementById('v42hero')||hero;
+  if(anchor&&anchor.parentNode===app)anchor.after(nav);else app.prepend(nav);
+ }
+ /* highlight today (last bar) in 7-day activity chart */
+ var days=app.querySelectorAll('.v26-day');
+ if(days.length){
+  days.forEach(function(d){d.classList.remove('v65-today')});
+  var last=days[days.length-1];last.classList.add('v65-today');
+  last.setAttribute('aria-label','نشاط النهاردة');
+ }
+}
+var _render65=render;
+render=function(v){_render65(v);try{apply65()}catch(e){console.warn('v65',e)}};
+setInterval(function(){try{apply65()}catch(e){}},900);
+apply65();
+window.__v65={apply65:apply65};
 })();
 </script>
 
