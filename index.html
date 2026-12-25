@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v38';
+const APP_VERSION='v39';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3645,6 +3645,67 @@ window.startLessonTest=function(id,kind){
 const _r38=render;
 render=function(v){_r38(v);try{if((v||view)==='player')tabs38()}catch(e){console.warn('v38',e)}};
 window.__v38={tabs38,preExam38:window.preExam38};
+})();
+</script>
+
+<!-- ===== v39: generated hero image + homework/exam locked until submit ===== -->
+<style id="v39-style">
+.v39-hero-img{display:block;width:100%;max-height:420px;object-fit:cover;object-position:center;border-radius:24px;margin:18px 0 6px;box-shadow:0 18px 44px rgba(6,60,45,.35);border:2px solid rgba(212,175,55,.55)}
+body.v39-locked header,body.v39-locked #bottomNav,body.v39-locked footer,body.v39-locked #guestBanner{display:none!important}
+body.v39-locked main{padding-bottom:24px!important}
+.v39-lockbar{position:sticky;top:8px;z-index:80;background:linear-gradient(135deg,#7f1d1d,#dc2626);color:#fff;font-weight:900;text-align:center;padding:12px 14px;border-radius:14px;margin:0 0 14px;box-shadow:0 10px 26px rgba(220,38,38,.35)}
+</style>
+<script>
+(function(){
+/* --- hero image on landing (and home if present) --- */
+function hero39(){
+ const hero=document.querySelector('.lp-hero');
+ if(hero&&!hero.querySelector('.v39-hero-img')){
+  const img=document.createElement('img');img.className='v39-hero-img';img.src='./hero.webp';
+  img.alt='طلاب أولى ثانوي بيذاكروا على المنصة';img.loading='eager';img.decoding='async';
+  const stats=hero.querySelector('.lp-stats');
+  if(stats)hero.insertBefore(img,stats);else hero.appendChild(img);
+ }
+}
+/* --- lock: homework AND exam, no exit until submit --- */
+let locked39=false;
+function active39(){try{return !!(typeof test21!=='undefined'&&test21&&!test21.submitted)}catch(e){return false}}
+function setLock39(on){
+ if(on===locked39){if(on)enforce39();return}
+ locked39=on;document.body.classList.toggle('v39-locked',on);
+ if(on){try{history.pushState({v39:1},'',location.href)}catch(e){} enforce39()}
+ else{const b=document.getElementById('v39lockbar');if(b)b.remove()}
+}
+function enforce39(){
+ /* remove every exit/return/later button inside the test */
+ document.querySelectorAll('#app button').forEach(b=>{
+  const t=(b.textContent||'').trim();
+  if(/رجوع|استكمال لاحق|خروج|إلغاء/.test(t)&&!/تسليم|إنهاء/.test(t))b.remove();
+ });
+ const card=document.querySelector('#app .v21-test, #app .card');
+ if(card&&!document.getElementById('v39lockbar')){
+  const bar=document.createElement('div');bar.id='v39lockbar';bar.className='v39-lockbar';
+  let kind='الاختبار';try{kind=test21&&test21.kind==='hw'?'الواجب':'الامتحان'}catch(e){}
+  bar.textContent='🔒 '+kind+' مقفول — مش هتقدر تخرج غير لما تسلّم';
+  card.insertBefore(bar,card.firstChild);
+ }
+}
+window.addEventListener('beforeunload',e=>{if(locked39&&active39()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('popstate',()=>{if(locked39&&active39()){try{history.pushState({v39:1},'',location.href)}catch(e){} if(window.toast)toast('🔒 كمّل وسلّم الأول، مفيش خروج قبل التسليم')}});
+document.addEventListener('click',e=>{
+ if(!locked39||!active39())return;
+ const nav=e.target.closest&&e.target.closest('header,#bottomNav,footer,#drawer,.drawer,nav');
+ if(nav){e.preventDefault();e.stopPropagation();if(window.toast)toast('🔒 كمّل وسلّم الأول، مفيش خروج قبل التسليم')}
+},true);
+/* block in-app navigation while locked */
+const _render39=render;
+render=function(v){if(locked39&&active39()&&(v||view)!=='quiz'){if(window.toast)toast('🔒 كمّل وسلّم الأول، مفيش خروج قبل التسليم');return}return _render39(v)};
+const _open39=window.openLesson;
+window.openLesson=function(id){if(locked39&&active39()){if(window.toast)toast('🔒 كمّل وسلّم الأول، مفيش خروج قبل التسليم');return}return _open39(id)};
+/* watch state: lock on start, unlock only after submit */
+setInterval(()=>{hero39();setLock39(active39())},400);
+hero39();
+window.__v39={hero39,setLock39,active39};
 })();
 </script>
 </body>
