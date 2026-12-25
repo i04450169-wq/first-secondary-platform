@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v58';
+const APP_VERSION='v59';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -8619,6 +8619,259 @@ try{new MutationObserver(queue58).observe(document.body,
 run58();
 window.__v58={FAQ58:FAQ58,CATS58:CATS58,TOPICS58:TOPICS58,norm58:norm58,
  filter58:filter58,helpView58:helpView58,polishSupport58:polishSupport58};
+})();
+</script>
+
+<!-- ===== v59: login/signup polish + inline validation (scoped, original) ===== -->
+<style>
+.v59-msg{display:none;font-size:13px;font-weight:700;margin:6px 2px 0;line-height:1.6}
+.v59-msg.bad{display:block;color:#dc2626}
+.v59-msg.good{display:block;color:#0e7c66}
+.v59-msg.hint{display:block;color:var(--muted);font-weight:600}
+:root[data-theme=dark] .v59-msg.bad{color:#f87171}
+:root[data-theme=dark] .v59-msg.good{color:#2dd4a8}
+input.v59-invalid,select.v59-invalid{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.15)!important}
+input.v59-valid,select.v59-valid{border-color:#0e7c66!important}
+.v59-meter{height:8px;border-radius:999px;background:rgba(120,130,140,.22);overflow:hidden;margin:8px 2px 4px}
+.v59-meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .25s ease,background .25s ease}
+.v59-reqs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 2px 0;font-size:12px;font-weight:700}
+.v59-reqs span{padding:3px 9px;border-radius:999px;background:rgba(120,130,140,.16);color:var(--muted)}
+.v59-reqs span.ok{background:rgba(14,124,102,.15);color:#0e7c66}
+:root[data-theme=dark] .v59-reqs span.ok{color:#2dd4a8}
+.v59-caps{display:none;font-size:13px;font-weight:800;color:#b45309;margin:6px 2px 0}
+.v59-caps.on{display:block}
+.v59-remember{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:12px 2px 0;cursor:pointer}
+.v59-remember input{width:20px;height:20px;accent-color:#0e7c66}
+.v59-remember small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+@keyframes v59shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.v59-shake{animation:v59shake .28s ease 2}
+@media (prefers-reduced-motion:reduce){.v59-shake{animation:none}.v59-meter i{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+var EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+var CODE_RE=/^IS-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
+var TYPO59={'gmial.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','hotmial.com':'hotmail.com','yahooo.com':'yahoo.com','outlok.com':'outlook.com'};
+function arabicDigits59(v){return String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+function normIdent59(v){
+ var t=String(v||'').trim().replace(/\s+/g,'');
+ if(t.indexOf('@')>-1)return t.toLowerCase();
+ var c=t.toUpperCase().replace(/-/g,'');
+ if(c.indexOf('IS')===0)c=c.slice(2);
+ return c?('IS-'+c):'';
+}
+function normPhone59(v){
+ var t=arabicDigits59(v).replace(/[\s\-()]/g,'');
+ if(t.indexOf('+20')===0)t='0'+t.slice(3);
+ else if(t.indexOf('0020')===0)t='0'+t.slice(4);
+ else if(t.indexOf('20')===0&&t.length===12)t='0'+t.slice(2);
+ return t;
+}
+function strength59(p){
+ p=String(p||'');var score=0;
+ if(p.length>=6)score++;
+ if(p.length>=10)score++;
+ if(/[a-zA-Z\u0600-\u06FF]/.test(p)&&/\d/.test(p))score++;
+ if(/[^a-zA-Z0-9\u0600-\u06FF]/.test(p)||(/[a-z]/.test(p)&&/[A-Z]/.test(p)))score++;
+ return score; /* 0..4 */
+}
+function check59(id,val,ctx){
+ val=String(val==null?'':val);
+ if(id==='name'){
+  var n=val.trim().replace(/\s+/g,' ');
+  if(!n)return{ok:false,msg:'اكتب اسمك'};
+  if(n.length<2)return{ok:false,msg:'الاسم قصير أوي، اكتبه كامل'};
+  return{ok:true,msg:'تمام ✓'};
+ }
+ if(id==='email'){
+  var t=val.trim();
+  if(!t)return{ok:false,msg:ctx==='up'?'اكتب إيميلك':'اكتب الإيميل أو كود الطالب'};
+  if(t.indexOf('@')>-1){
+   if(!EMAIL_RE.test(t.toLowerCase()))return{ok:false,msg:'الإيميل شكله مش مظبوط، راجعه'};
+   var dom=t.toLowerCase().split('@')[1];
+   if(TYPO59[dom])return{ok:true,msg:'قصدك '+TYPO59[dom]+'؟ دوس هنا للتصليح',fix:t.toLowerCase().replace(dom,TYPO59[dom])};
+   return{ok:true,msg:'تمام ✓'};
+  }
+  if(ctx==='up')return{ok:false,msg:'اكتب إيميل صحيح'};
+  var code=normIdent59(t);
+  if(!CODE_RE.test(code))return{ok:false,msg:'كود الطالب شكله IS-XXXXX (5 حروف/أرقام)'};
+  return{ok:true,msg:'ده كود طالب ✓'};
+ }
+ if(id==='parentPhone'){
+  var ph=normPhone59(val);
+  if(!ph)return{ok:false,msg:'اكتب رقم هاتف ولي الأمر'};
+  if(!/^01[0125]\d{8}$/.test(ph))return{ok:false,msg:'الرقم لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 ('+ph.replace(/\D/g,'').length+'/11)'};
+  return{ok:true,msg:'تمام ✓'};
+ }
+ if(id==='governorate'){
+  if(!val)return{ok:false,msg:'اختر المحافظة بتاعتك من القائمة 📍'};
+  return{ok:true,msg:'تمام ✓'};
+ }
+ if(id==='pass'||id==='v40newpass'){
+  if(val.length<6)return{ok:false,msg:'كلمة السر لازم 6 حروف على الأقل ('+val.length+'/6)'};
+  return{ok:true,msg:strength59(val)<=1?'مقبولة، بس لو زودت رقم وحرف تبقى أقوى':'تمام ✓'};
+ }
+ if(id==='pass2'||id==='v40newpass2'){
+  var other=ctx&&ctx.other!=null?String(ctx.other):'';
+  if(!val)return{ok:false,msg:'اكتب كلمة السر تاني للتأكيد'};
+  if(val!==other)return{ok:false,msg:'كلمة السر والتأكيد مش زي بعض'};
+  return{ok:true,msg:'متطابقين ✓'};
+ }
+ return{ok:true,msg:''};
+}
+function msgEl59(el){
+ var id='v59msg-'+el.id,m=document.getElementById(id);
+ if(!m){
+  m=document.createElement('div');m.className='v59-msg';m.id=id;m.setAttribute('aria-live','polite');
+  var host=el.closest('.pw-wrap')||el;
+  if(host.parentNode)host.parentNode.insertBefore(m,host.nextSibling);
+  el.setAttribute('aria-describedby',id);
+ }
+ return m;
+}
+function paint59(el,res,showGood){
+ var m=msgEl59(el);
+ el.classList.toggle('v59-invalid',!res.ok);
+ el.classList.toggle('v59-valid',!!res.ok);
+ el.setAttribute('aria-invalid',String(!res.ok));
+ m.className='v59-msg '+(!res.ok?'bad':(showGood&&res.msg?'good':''));
+ m.textContent=res.msg||'';
+ m.style.cursor=res.fix?'pointer':'';
+ m.onclick=res.fix?function(){el.value=res.fix;validate59(el,true);el.focus()}:null;
+ return res.ok;
+}
+function ctxOf59(el){
+ var card=el.closest('.authcard');
+ var isUp=!!(card&&document.getElementById('name'));
+ if(el.id==='pass2')return{other:(document.getElementById('pass')||{}).value};
+ if(el.id==='v40newpass2')return{other:(document.getElementById('v40newpass')||{}).value};
+ return isUp?'up':'in';
+}
+function validate59(el,showGood){
+ if(!el||!el.id)return true;
+ return paint59(el,check59(el.id,el.value,ctxOf59(el)),showGood);
+}
+function normalizeField59(el){
+ if(!el)return;
+ if(el.id==='email')el.value=normIdent59(el.value);
+ else if(el.id==='parentPhone')el.value=normPhone59(el.value);
+ else if(el.id==='name')el.value=el.value.trim().replace(/\s+/g,' ');
+}
+function meter59(input){
+ if(!input||input.dataset.v59meter)return;input.dataset.v59meter='1';
+ var wrap=document.createElement('div');
+ wrap.innerHTML='<div class="v59-meter" aria-hidden="true"><i></i></div>'
+  +'<div class="v59-reqs"><span data-r="len">6 حروف على الأقل</span><span data-r="mix">حرف + رقم</span><span data-r="long">10+ أقوى</span></div>';
+ var host=input.closest('.pw-wrap')||input;
+ if(host.parentNode)host.parentNode.insertBefore(wrap,host.nextSibling);
+ var bar=wrap.querySelector('i'),colors=['#dc2626','#f59e0b','#f59e0b','#0e7c66','#0e7c66'],
+     labels=['','ضعيفة','مقبولة','قوية','قوية جدًا'];
+ function upd(){
+  var p=input.value,sc=strength59(p);
+  bar.style.width=(sc*25)+'%';bar.style.background=colors[sc];
+  bar.title=labels[sc];
+  wrap.querySelector('[data-r=len]').classList.toggle('ok',p.length>=6);
+  wrap.querySelector('[data-r=mix]').classList.toggle('ok',/[a-zA-Z\u0600-\u06FF]/.test(p)&&/\d/.test(p));
+  wrap.querySelector('[data-r=long]').classList.toggle('ok',p.length>=10);
+ }
+ input.addEventListener('input',upd);upd();
+}
+function caps59(input){
+ if(!input||input.dataset.v59caps)return;input.dataset.v59caps='1';
+ var c=document.createElement('div');c.className='v59-caps';c.textContent='⚠️ زر Caps Lock شغال، خد بالك من الحروف الكبيرة';
+ var host=input.closest('.pw-wrap')||input;
+ if(host.parentNode)host.parentNode.insertBefore(c,host.nextSibling);
+ function upd(e){try{c.classList.toggle('on',!!(e.getModifierState&&e.getModifierState('CapsLock')))}catch(_){}}
+ input.addEventListener('keyup',upd);input.addEventListener('keydown',upd);
+ input.addEventListener('blur',function(){c.classList.remove('on')});
+}
+function wireField59(el){
+ if(!el||el.dataset.v59)return;el.dataset.v59='1';
+ if(el.id==='email'||el.id==='parentPhone'){el.setAttribute('dir','ltr');el.style.textAlign='left';el.setAttribute('spellcheck','false');el.setAttribute('autocapitalize','none')}
+ if(el.id==='parentPhone'){el.setAttribute('inputmode','tel');el.setAttribute('maxlength','16')}
+ if(el.id==='name')el.setAttribute('maxlength','60');
+ if(el.id==='email')el.setAttribute('maxlength','80');
+ var touched=false;
+ el.addEventListener('blur',function(){touched=true;normalizeField59(el);validate59(el,true)});
+ el.addEventListener('input',function(){if(touched||el.classList.contains('v59-invalid'))validate59(el,false)});
+ el.addEventListener('change',function(){touched=true;validate59(el,true)});
+ if(el.type==='password'||el.id==='pass'||el.id==='pass2')caps59(el);
+}
+function visible59(el){
+ var l=el.closest('label');
+ if(l&&l.classList.contains('wiz-hide'))return false;
+ return el.offsetParent!==null||el===document.activeElement;
+}
+function validateVisible59(scope){
+ var fields=scope.querySelectorAll('input[id],select[id]'),firstBad=null;
+ fields.forEach(function(el){
+  if(['name','email','parentPhone','governorate','pass','pass2','v40newpass','v40newpass2'].indexOf(el.id)<0)return;
+  if(!visible59(el))return;
+  normalizeField59(el);
+  if(!validate59(el,true)&&!firstBad)firstBad=el;
+ });
+ return firstBad;
+}
+function polishAuth59(){
+ var card=document.querySelector('.authcard');
+ var email=document.getElementById('email');
+ if(!card||!email)return;
+ var isUp=!!document.getElementById('name');
+ ['name','email','parentPhone','governorate','pass','pass2'].forEach(function(id){
+  wireField59(document.getElementById(id));
+ });
+ var err=document.getElementById('err');
+ if(err){err.setAttribute('role','alert');err.setAttribute('aria-live','assertive')}
+ if(isUp)meter59(document.getElementById('pass'));
+ /* remember identifier only (never the password) */
+ if(!isUp&&!document.getElementById('v59remember')){
+  var saved='';try{saved=localStorage.getItem('v59ident')||''}catch(e){}
+  if(saved&&!email.value)email.value=saved;
+  var lab=document.createElement('label');lab.className='v59-remember';
+  lab.innerHTML='<input type="checkbox" id="v59remember"'+(saved?' checked':'')+'><span>افتكر الإيميل / كود الطالب<small>هنحفظه على الجهاز ده بس، كلمة السر مش بتتحفظ أبدًا</small></span>';
+  var go=document.getElementById('go');
+  if(go&&go.parentNode)go.parentNode.insertBefore(lab,err||go);
+ }
+}
+function polishRecovery59(){
+ var p1=document.getElementById('v40newpass'),p2=document.getElementById('v40newpass2');
+ if(!p1)return;
+ wireField59(p1);wireField59(p2);meter59(p1);
+ var err=document.getElementById('v40rerr');
+ if(err){err.setAttribute('role','alert');err.setAttribute('aria-live','assertive')}
+}
+/* block submit/next while visible fields are invalid; runs in capture
+   phase so existing wiz/auth handlers only fire on valid input */
+document.addEventListener('click',function(ev){
+ var btn=ev.target.closest&&ev.target.closest('#go,#wizNext,#v40rsave');
+ if(!btn)return;
+ var scope=btn.closest('.authcard')||document.getElementById('v40recovery');
+ if(!scope)return;
+ var bad=validateVisible59(scope);
+ if(bad){
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  var err=scope.querySelector('.err');
+  if(err)err.textContent='راجع الخانات اللي بالأحمر 👇';
+  scope.classList.remove('v59-shake');void scope.offsetWidth;scope.classList.add('v59-shake');
+  bad.focus();bad.scrollIntoView({behavior:'smooth',block:'center'});
+  return;
+ }
+ if(btn.id==='go'&&!document.getElementById('name')){
+  var rem=document.getElementById('v59remember'),email=document.getElementById('email');
+  try{
+   if(rem&&rem.checked&&email)localStorage.setItem('v59ident',normIdent59(email.value));
+   else localStorage.removeItem('v59ident');
+  }catch(e){}
+ }
+},true);
+try{
+ var _auth59=auth;
+ auth=function(mode,msg){_auth59(mode,msg);try{polishAuth59()}catch(e){console.warn('v59 auth',e)}};
+}catch(e){}
+try{new MutationObserver(function(){try{polishRecovery59()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{polishAuth59();polishRecovery59()}catch(e){}
+window.__v59={check59:check59,normIdent59:normIdent59,normPhone59:normPhone59,strength59:strength59,validate59:validate59,polishAuth59:polishAuth59};
 })();
 </script>
 </body>
