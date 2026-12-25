@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v43';
+const APP_VERSION='v44';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -4207,5 +4207,122 @@ table td,table th{border-bottom:.5px solid var(--ios-hairline)}
  .btn:active,nav button:active,.chip:active,.opt:active,#bottomNav button:active{transform:none}
 }
 </style>
+
+<!-- ===== v44: course units grouping + lecture progress ring + continue cards (scoped) ===== -->
+<style id="v44-style">
+.v44-unit{border:.5px solid rgba(7,94,79,.16);border-radius:24px;margin:14px 0;overflow:hidden;background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .v44-unit{background:rgba(255,255,255,.05)}
+.v44-unit>summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:900;font-size:18px;color:#075e4f;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.v44-unit>summary::-webkit-details-marker{display:none}
+.v44-unit .v44-ubar{flex:1;height:8px;border-radius:999px;background:rgba(14,124,102,.14);overflow:hidden;min-width:60px}
+.v44-unit .v44-ubar i{display:block;height:100%;background:linear-gradient(90deg,#0e7c66,#e8a33d);border-radius:999px}
+.v44-unit .v44-upct{font-size:13px;color:var(--muted);white-space:nowrap}
+.v44-unit-body{padding:2px 12px 12px}
+.v44-ring{--p:0;width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:inline-grid;place-items:center;vertical-align:middle;margin-inline-start:10px;background:conic-gradient(#fbbf24 calc(var(--p)*1%),rgba(255,255,255,.28) 0);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5)}
+.v44-ring b{width:34px;height:34px;border-radius:50%;background:#1d4ed8;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:900}
+.v44-cont{margin:14px 0}
+.v44-cont h3{margin:0 0 10px}
+.v44-cont-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.v44-card{scroll-snap-align:start;flex:0 0 min(78vw,300px);border-radius:24px;padding:16px;color:#fff;background:linear-gradient(140deg,#075e4f,#0e7c66 60%,#159a7c);box-shadow:0 14px 34px rgba(5,46,40,.24);display:flex;flex-direction:column;gap:8px}
+.v44-card .v44-sub{font-size:13px;font-weight:800;opacity:.9}
+.v44-card .v44-title{font-weight:900;font-size:17px;line-height:1.45;flex:1}
+.v44-card button{background:#fbbf24;color:#422006;border:0;border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;min-height:46px}
+.v44-card button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.v44-card button{transition:none}}
+</style>
+<script>
+(function(){
+function ring44(){
+ document.querySelectorAll('.v26-acc>summary').forEach(function(sum){
+  if(sum.querySelector('.v44-ring'))return;
+  var m=(sum.textContent||'').match(/شاهدت\s*(\d+)\s*\/\s*(\d+)/);
+  if(!m)return;
+  var done=+m[1],total=+m[2]||1,pct=Math.round(done/total*100);
+  var r=document.createElement('span');r.className='v44-ring';r.style.setProperty('--p',pct);
+  r.setAttribute('role','img');r.setAttribute('aria-label','تقدم المحاضرة '+pct+'%');
+  r.innerHTML='<b>'+pct+'%</b>';
+  sum.appendChild(r);
+ });
+}
+function units44(){
+ var course=document.getElementById('v26course');
+ if(!course||course.dataset.v44)return;
+ if(typeof filter==='undefined'||typeof SUBJECTS==='undefined'||!SUBJECTS.includes(filter))return;
+ var accs=[].slice.call(course.querySelectorAll(':scope > .v26-acc'));
+ if(accs.length<2)return;
+ var u=(typeof me==='function')?me():null;
+ var lecs=(window.__v26&&window.__v26.lecturesOf)?window.__v26.lecturesOf(filter):[];
+ /* group consecutive lectures: by unit name when present, else 3 lectures per unit */
+ var groups=[],cur=null;
+ accs.forEach(function(acc,i){
+  var lec=lecs[i];
+  var unitName=lec&&lec.parts[0]&&lec.parts[0].unit?String(lec.parts[0].unit).trim():'';
+  var key=unitName||('chunk'+Math.floor(i/3));
+  if(!cur||cur.key!==key){cur={key:key,name:unitName,items:[]};groups.push(cur)}
+  cur.items.push({acc:acc,lec:lec});
+ });
+ if(groups.length<2&&!groups[0].name)return;
+ course.dataset.v44='1';
+ groups.forEach(function(g,gi){
+  var total=0,done=0;
+  g.items.forEach(function(it){
+   if(it.lec){total+=it.lec.parts.length;
+    if(u)done+=it.lec.parts.filter(function(p){return (u.done||[]).includes(p.id)}).length;}
+  });
+  var pct=total?Math.round(done/total*100):0;
+  var det=document.createElement('details');det.className='v44-unit';
+  if(gi===0)det.open=true;
+  var title=g.name?esc(g.name):('الوحدة '+(gi+1));
+  det.innerHTML='<summary><span>📦 '+title+' <small>('+g.items.length+' محاضرة)</small></span>'
+   +'<span class="v44-ubar"><i style="width:'+pct+'%"></i></span>'
+   +'<span class="v44-upct">'+done+'/'+total+' • '+pct+'%</span></summary>'
+   +'<div class="v44-unit-body"></div>';
+  var body=det.querySelector('.v44-unit-body');
+  g.items[0].acc.before(det);
+  g.items.forEach(function(it){body.appendChild(it.acc)});
+ });
+}
+function continue44(){
+ if(typeof view==='undefined'||view!=='home')return;
+ var app=document.getElementById('app');if(!app||document.getElementById('v44cont'))return;
+ if(typeof me!=='function')return;
+ var u=me();if(!u)return;
+ var all=lessons(),done=u.done||[];
+ var seen={},cards=[];
+ (u.watch||[]).slice().reverse().forEach(function(w){
+  if(cards.length>=6||seen[w.id]||done.includes(w.id))return;
+  var l=all.find(function(x){return x.id===w.id});
+  if(l){seen[w.id]=1;cards.push(l)}
+ });
+ if(!cards.length){
+  SUBJECTS.forEach(function(sub){
+   var l=all.find(function(x){return x.subject===sub&&!done.includes(x.id)});
+   if(l)cards.push(l);
+  });
+ }
+ if(!cards.length)return;
+ var sec=document.createElement('section');sec.className='v44-cont';sec.id='v44cont';
+ sec.innerHTML='<h3>▶️ كمّل من حيث وقفت</h3><div class="v44-cont-row">'
+  +cards.map(function(l){
+    return '<div class="v44-card"><span class="v44-sub">'+esc(l.subject)+(l.unit?' • '+esc(l.unit):'')+'</span>'
+     +'<span class="v44-title">'+esc(l.title)+'</span>'
+     +'<button data-v44go="'+esc(l.id)+'">▶️ كمّل الدرس</button></div>';
+   }).join('')+'</div>';
+ var anchor=document.getElementById('v33next')||document.getElementById('v42hero');
+ if(anchor&&anchor.parentNode===app)anchor.after(sec);else app.prepend(sec);
+ sec.querySelectorAll('[data-v44go]').forEach(function(b){
+  b.onclick=function(){openLesson(b.getAttribute('data-v44go'))};
+ });
+}
+function apply44(){try{units44()}catch(e){console.warn('v44 units',e)}
+ try{ring44()}catch(e){console.warn('v44 ring',e)}
+ try{continue44()}catch(e){console.warn('v44 cont',e)}}
+var _render44=render;
+render=function(v){_render44(v);apply44()};
+setInterval(apply44,900);
+apply44();
+window.__v44={units44,ring44,continue44};
+})();
+</script>
 </body>
 </html>
