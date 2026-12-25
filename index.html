@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v34';
+const APP_VERSION='v35';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3380,6 +3380,59 @@ function sum34(){
 }
 const _r34=render;
 render=function(v){_r34(v);try{if((v||view)==='lessons')sum34()}catch(e){console.warn('v34',e)}};
+})();
+</script>
+
+<!-- ===== v35: floating pill bottom nav + video/account polish, scoped ===== -->
+<style>
+#bottomNav{position:fixed!important;left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom))!important;width:min(94vw,520px);z-index:70;background:rgba(255,255,255,.94)!important;backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;padding:6px!important;box-shadow:0 14px 38px rgba(6,60,45,.28);display:none}
+#bottomNav.v35-on{display:flex!important}
+:root[data-theme=dark] #bottomNav{background:rgba(13,42,36,.96)!important}
+#bottomNav .v35-hl{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/4);border-radius:999px;background:linear-gradient(120deg,#075e4f,#159a7c);box-shadow:0 6px 16px rgba(14,124,102,.45);transition:transform .38s cubic-bezier(.22,1,.36,1);z-index:0}
+#bottomNav button{position:relative;z-index:1;flex:1;background:none!important;color:var(--muted);border-radius:999px;min-height:54px;transition:color .25s}
+#bottomNav button.on{color:#fff!important;background:none!important;box-shadow:none!important}
+main{padding-bottom:120px}
+.v35-vid{background:linear-gradient(135deg,#064e3b,#0f766e);color:#fff;border-radius:18px;padding:14px 16px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900}
+.v35-vid button{background:#fbbf24;color:#422006;border:0;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;white-space:nowrap}
+.v35-acc{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.v35-acc h2{margin:0 0 6px}.v35-acc p{margin:0;opacity:.94;font-weight:800}
+</style>
+<script>
+(function(){
+const ITEMS=[['home','🏠','الرئيسية'],['lessons','🎓','الكورسات'],['board','💬','المنتدى'],['profile','👤','حسابي']];
+function build35(){
+ const bn=document.getElementById('bottomNav');if(!bn)return;
+ if(!bn.dataset.v35){
+  bn.dataset.v35='1';
+  bn.innerHTML='<span class="v35-hl"></span>'+ITEMS.map(x=>'<button data-bn="'+x[0]+'" aria-label="'+x[2]+'"><span class="ic">'+x[1]+'</span>'+x[2]+'</button>').join('');
+  bn.querySelectorAll('button').forEach(b=>b.onclick=()=>render(b.dataset.bn));
+ }
+ bn.classList.toggle('v35-on',!!me());
+ let idx=ITEMS.findIndex(x=>x[0]===view);
+ if(view==='player')idx=1;
+ if(idx<0)idx=0;
+ const hl=bn.querySelector('.v35-hl');
+ if(hl)hl.style.transform='translateX('+(-idx*100)+'%)';
+ bn.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
+}
+function vid35(){
+ const app=document.getElementById('app');if(!app||document.getElementById('v35vid'))return;
+ const l=lessons().find(x=>x.id===current);if(!l)return;
+ const d=document.createElement('div');d.className='v35-vid';d.id='v35vid';
+ d.innerHTML='<span>🎬 '+esc(l.subject)+' — '+esc(l.title)+'</span><button id="v35back">الكورسات</button>';
+ app.prepend(d);
+ document.getElementById('v35back').onclick=()=>render('lessons');
+}
+function acc35(){
+ const app=document.getElementById('app');if(!app||document.getElementById('v35acc'))return;
+ const u=me();if(!u)return;
+ const d=document.createElement('section');d.className='v35-acc';d.id='v35acc';
+ d.innerHTML='<h2>👤 حسابي</h2><p>'+esc(u.name||'')+' • ⭐ '+(u.points||0)+' نقطة • 🔥 '+(u.streak||0)+' يوم</p>';
+ app.prepend(d);
+}
+const _r35=render;
+render=function(v){_r35(v);try{build35();const cur=v||view;if(cur==='player')vid35();if(cur==='profile')acc35()}catch(e){console.warn('v35',e)}};
+setInterval(()=>{try{build35()}catch(e){}},1200);
 })();
 </script>
 </body>
