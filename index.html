@@ -366,7 +366,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v74';
+const APP_VERSION='v75';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -11599,6 +11599,316 @@ function fix74(){
 var _r74=render;render=function(v){var o=_r74(v);try{setTimeout(fix74,30)}catch(e){}return o};
 setInterval(function(){try{fix74()}catch(e){}},1500);fix74();
 window.__v74={fix74:fix74};
+})();
+</script>
+<!-- ===== v75: study-center organization (original) =====
+     Concepts only (current courses / custom exam from mistakes / results
+     tabs / colloquial empty states); original layout, text and data. -->
+<style id="v75-style">
+.v75-head{background:#3FC7F3;border-radius:24px;padding:22px;color:#111827;margin-bottom:16px}
+.v75-head h2{margin:0 0 6px;color:#111827}.v75-head p{margin:0;color:#0F2A4A;font-weight:700;line-height:1.9}
+.v75-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+.v75-stat{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px;text-align:center}
+.v75-stat b{display:block;font-size:26px;color:#0284C7}.v75-stat span{color:var(--muted);font-weight:800;font-size:13px}
+.v75-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:20px;margin-bottom:16px}
+.v75-card>h3{margin-top:0}
+.v75-course{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--border)}
+.v75-course:first-of-type{border-top:0}
+.v75-course .grow{flex:1;min-width:180px}.v75-course .tt{font-weight:800}
+.v75-course .ss{color:var(--muted);font-size:13px;font-weight:700}
+.v75-bar{height:10px;background:#E0F2FE;border-radius:999px;overflow:hidden;margin-top:8px}
+.v75-bar i{display:block;height:100%;background:#0EA5E9;border-radius:999px}
+.v75-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.v75-chips button{border:1px solid var(--border);background:var(--card);color:var(--text);
+ border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer;min-height:44px}
+.v75-chips button.on{background:#0EA5E9;color:#fff;border-color:#0EA5E9}
+.v75-mini{border:0;background:#0EA5E9;color:#fff;border-radius:999px;padding:10px 16px;
+ font-weight:800;cursor:pointer;min-height:44px}
+.v75-mini.ghost{background:#E0F2FE;color:#0369A1}
+.v75-empty{border:1.5px dashed #7DD3FC;border-radius:24px;padding:22px;text-align:center;
+ color:var(--muted);font-weight:800;line-height:1.9}
+.v75-table{width:100%;border-collapse:collapse}
+.v75-table th,.v75-table td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+.v75-pass{color:#15803D;font-weight:800}.v75-fail{color:#DC2626;font-weight:800}
+.v75-home{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:18px;margin:14px 0}
+.v75-home h3{margin:0 0 6px}.v75-home p{color:var(--muted);font-weight:700;line-height:1.9;margin:0 0 12px}
+@media(max-width:760px){.v75-card,.v75-head{padding:16px}.v75-course .v75-mini{width:100%}}
+@media(prefers-reduced-motion:reduce){.v75-bar i{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+function esc75(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function me75(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function subjects75(){try{return typeof SUBJECTS!=='undefined'?SUBJECTS.slice():[]}catch(e){return[]}}
+function lessons75(){try{return typeof lessons==='function'?lessons():[]}catch(e){return[]}}
+function locked75(){return document.body.classList.contains('v39-locked')}
+function maint75(){try{return !!(typeof appSettings!=='undefined'&&appSettings&&appSettings.maintenance&&!(typeof isOwner==='function'&&isOwner()))}catch(e){return false}}
+function icon75(s){try{return (typeof SUBJ_META!=='undefined'&&SUBJ_META[s])?SUBJ_META[s][0]:'📚'}catch(e){return '📚'}}
+function toast75(m,g){try{if(window.toast)toast(m,g)}catch(e){}}
+
+/* ---------- pure helpers (unit-tested) ---------- */
+function stats75(u,all){
+ all=all||[];var done=(u&&u.done)||[];
+ var doneCount=all.filter(function(l){return done.indexOf(l.id)>=0}).length;
+ return{total:all.length,done:doneCount,
+  pct:all.length?Math.round(doneCount/all.length*100):0,
+  favs:((u&&u.favs)||[]).length,mistakes:((u&&u.mistakes)||[]).length,
+  points:(u&&u.points)||0};
+}
+function currentCourses75(u,all,subs){
+ all=all||[];subs=subs||[];var done=(u&&u.done)||[];
+ var rows=subs.map(function(s){
+  var ls=all.filter(function(l){return l.subject===s});
+  var dn=ls.filter(function(l){return done.indexOf(l.id)>=0}).length;
+  var next=ls.filter(function(l){return done.indexOf(l.id)<0})[0]||null;
+  return{subject:s,total:ls.length,done:dn,
+   pct:ls.length?Math.round(dn/ls.length*100):0,next:next,
+   started:dn>0};
+ }).filter(function(r){return r.total>0});
+ /* started first (least finished first), then not-started */
+ rows.sort(function(a,b){
+  if(a.started!==b.started)return a.started?-1:1;
+  return a.pct-b.pct;
+ });
+ return rows;
+}
+function mistakeCounts75(u,subs){
+ var out={};(subs||[]).forEach(function(s){out[s]=0});
+ ((u&&u.mistakes)||[]).forEach(function(m){
+  if(m&&m.subject!=null)out[m.subject]=(out[m.subject]||0)+1;
+ });
+ return out;
+}
+/* Build a custom exam: the student's own mistakes first, then fill from
+   the subject question bank. Never invents questions. */
+function buildCustom75(u,subject,count,bank,subs){
+ count=Math.max(1,Math.min(20,count||10));
+ var pool=((u&&u.mistakes)||[]).filter(function(m){
+  return m&&m.q&&(subject==='الكل'||m.subject===subject);
+ });
+ var seen={},qs=[],fromMistakes=0;
+ pool.forEach(function(m){
+  if(qs.length>=count||seen[m.q])return;
+  var opts=(m.opts&&m.opts.length===4)?m.opts.slice()
+   :[m.correct,m.chosen,'—','—'];
+  var ans=opts.indexOf(m.correct);if(ans<0)ans=0;
+  seen[m.q]=1;fromMistakes++;
+  qs.push([m.q,opts,ans,m.why||'']);
+ });
+ var fillSubjects=subject==='الكل'?(subs||[]):[subject];
+ var guard=0;
+ while(qs.length<count&&guard++<500){
+  var progressed=false;
+  for(var i=0;i<fillSubjects.length&&qs.length<count;i++){
+   var b=(bank&&bank[fillSubjects[i]])||[];
+   for(var j=0;j<b.length;j++){
+    if(!seen[b[j][0]]){seen[b[j][0]]=1;qs.push(b[j]);progressed=true;break}
+   }
+  }
+  if(!progressed)break;
+ }
+ return{qs:qs,fromMistakes:fromMistakes,fromBank:qs.length-fromMistakes};
+}
+function results75(u,filter){
+ var rows=((u&&u.resultHistory46)||[]).slice()
+  .filter(function(h){return h&&(filter==='all'||h.kind===filter)})
+  .sort(function(a,b){return (b.submittedAt||0)-(a.submittedAt||0)});
+ return rows.map(function(h,i){
+  return{attempt:rows.length-i,kind:h.kind,subject:h.subject||'',
+   no:h.no,score:h.score,total:h.total,passed:!!h.passed,
+   pct:h.total?Math.round(h.score/h.total*100):0,at:h.submittedAt||0};
+ });
+}
+function fixNaN75(root){
+ var n=0;if(!root)return 0;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ var node;
+ while((node=walker.nextNode())){
+  if(node.nodeValue&&node.nodeValue.indexOf('NaN')>=0){
+   node.nodeValue=node.nodeValue.replace(/NaN\s*%/g,'لسه مفيش محاولات')
+    .replace(/NaN/g,'—');
+   n++;
+  }
+ }
+ return n;
+}
+
+/* ---------- view ---------- */
+var subject75='الكل',count75=10,filter75='all';
+function date75(ts){
+ if(!ts)return'—';
+ try{return new Date(ts).toLocaleDateString('ar-EG-u-nu-arab',
+  {day:'numeric',month:'short',year:'numeric'})}catch(e){return'—'}
+}
+function draw75(){
+ var app=document.getElementById('app'),u=me75();if(!app||!u)return;
+ var all=lessons75(),subs=subjects75(),st=stats75(u,all);
+ var courses=currentCourses75(u,all,subs);
+ var counts=mistakeCounts75(u,subs);
+ var totalMistakes=st.mistakes;
+ var courseRows=courses.map(function(r){
+  var action=r.next
+   ?'<button type="button" class="v75-mini" data-v75open="'+esc75(r.next.id)+'">'
+     +(r.started?'▶️ كمّل':'▶️ ابدأ')+'</button>'
+   :'<span class="v75-pass">🏆 خلصت المادة</span>';
+  return '<div class="v75-course"><div class="grow">'
+   +'<div class="tt">'+icon75(r.subject)+' '+esc75(r.subject)
+   +(r.started?' <small>• كورس حالي</small>':'')+'</div>'
+   +'<div class="ss">خلصت '+r.done+' من '+r.total+' درس ('+r.pct+'%)'
+   +(r.next?' • اللي جاي: '+esc75(r.next.title):'')+'</div>'
+   +'<div class="v75-bar"><i style="width:'+r.pct+'%"></i></div></div>'
+   +action+'</div>';
+ }).join('');
+ var subjChips=['الكل'].concat(subs).map(function(s){
+  var n=s==='الكل'?totalMistakes:(counts[s]||0);
+  return '<button type="button" class="'+(s===subject75?'on':'')+'" data-v75subj="'
+   +esc75(s)+'">'+(s==='الكل'?'🎯':icon75(s))+' '+esc75(s)+' ('+n+' غلطة)</button>';
+ }).join('');
+ var countChips=[5,10,15].map(function(n){
+  return '<button type="button" class="'+(n===count75?'on':'')+'" data-v75count="'
+   +n+'">'+n+' أسئلة</button>';
+ }).join('');
+ var preview=buildCustom75(u,subject75,count75,
+  (typeof QUIZZES!=='undefined'?QUIZZES:{}),subs);
+ var customNote=preview.qs.length
+  ?'الامتحان هيبقى '+preview.qs.length+' سؤال: '+preview.fromMistakes
+   +' من غلطاتك'+(preview.fromBank?' و'+preview.fromBank+' من بنك أسئلة المادة':'')
+   +'. كل إجابة صح هتمسح الغلطة من قائمتك.'
+  :'لسه مفيش أسئلة متاحة للاختيار ده.';
+ var tabs=[['all','الكل'],['hw','الواجبات'],['exam','الامتحانات']].map(function(t){
+  return '<button type="button" class="'+(filter75===t[0]?'on':'')+'" data-v75filter="'
+   +t[0]+'">'+t[1]+'</button>';
+ }).join('');
+ var rows=results75(u,filter75);
+ var table=rows.length
+  ?'<div style="overflow-x:auto"><table class="v75-table"><thead><tr>'
+   +'<th>المحاولة</th><th>النوع</th><th>المادة</th><th>النتيجة</th><th>التاريخ</th>'
+   +'</tr></thead><tbody>'
+   +rows.map(function(r){
+     return '<tr><td>'+r.attempt+'</td><td>'
+      +(r.kind==='hw'?'📝 واجب':'🧪 امتحان')
+      +(r.no!=null?' محاضرة '+esc75(r.no):'')+'</td><td>'
+      +esc75(r.subject)+'</td><td class="'+(r.passed?'v75-pass':'v75-fail')+'">'
+      +r.score+' / '+r.total+' ('+r.pct+'%) '+(r.passed?'✅':'❌')
+      +'</td><td>'+esc75(date75(r.at))+'</td></tr>';
+    }).join('')
+   +'</tbody></table></div>'
+  :'<div class="v75-empty">لسه مفيش نتائج هنا 🌱<br>'
+   +'سلّم واجب أو امتحان محاضرة، ونتيجتك هتظهر في الجدول ده.</div>';
+ app.innerHTML='<div class="v75-head"><h2>🧭 مركز المذاكرة</h2>'
+  +'<p>كل حاجة في مكان واحد: كورساتك الحالية، امتحان خاص من غلطاتك، ونتائج واجباتك وامتحاناتك.</p></div>'
+  +'<div class="v75-stats">'
+  +'<div class="v75-stat"><b>'+st.done+'/'+st.total+'</b><span>دروس خلصتها ('+st.pct+'%)</span></div>'
+  +'<div class="v75-stat"><b>'+st.favs+'</b><span>دروس محفوظة</span></div>'
+  +'<div class="v75-stat"><b>'+st.mistakes+'</b><span>غلطات محتاجة مراجعة</span></div>'
+  +'<div class="v75-stat"><b>'+st.points+'</b><span>نقطة</span></div></div>'
+  +'<section class="v75-card"><h3>🎓 كورساتي الحالية</h3>'
+  +(courseRows||'<div class="v75-empty">لسه مفيش كورسات 🌱</div>')+'</section>'
+  +'<section class="v75-card"><h3>🎯 امتحان خاص بيك من غلطاتك</h3>'
+  +'<p style="color:var(--muted);font-weight:700;line-height:1.9">اختار المادة وعدد الأسئلة، '
+  +'واحنا نكوّن الامتحان من الأسئلة اللي غلطت فيها قبل كده.</p>'
+  +'<div class="v75-chips">'+subjChips+'</div>'
+  +'<div class="v75-chips">'+countChips+'</div>'
+  +'<p style="font-weight:800;line-height:1.9">'+esc75(customNote)+'</p>'
+  +'<button type="button" class="v75-mini" id="v75start"'
+  +(preview.qs.length?'':' disabled')+'>ابدأ الامتحان الخاص ▶️</button></section>'
+  +'<section class="v75-card"><h3>📊 نتائج الواجبات والامتحانات</h3>'
+  +'<div class="v75-chips">'+tabs+'</div>'+table+'</section>';
+ app.querySelectorAll('[data-v75open]').forEach(function(b){
+  b.onclick=function(){if(window.openLesson)openLesson(b.getAttribute('data-v75open'))};
+ });
+ app.querySelectorAll('[data-v75subj]').forEach(function(b){
+  b.onclick=function(){subject75=b.getAttribute('data-v75subj');draw75()};
+ });
+ app.querySelectorAll('[data-v75count]').forEach(function(b){
+  b.onclick=function(){count75=parseInt(b.getAttribute('data-v75count'),10)||10;draw75()};
+ });
+ app.querySelectorAll('[data-v75filter]').forEach(function(b){
+  b.onclick=function(){filter75=b.getAttribute('data-v75filter');draw75()};
+ });
+ var start=document.getElementById('v75start');
+ if(start)start.onclick=function(){
+  var built=buildCustom75(u,subject75,count75,
+   (typeof QUIZZES!=='undefined'?QUIZZES:{}),subs);
+  if(!built.qs.length){toast75('لسه مفيش أسئلة متاحة',true);return}
+  var qs=built.qs;
+  try{if(typeof prepQs==='function')qs=prepQs(qs,3)}catch(e){}
+  try{
+   quiz={s:subject75==='الكل'?'امتحان خاص من غلطاتك':subject75,
+    i:0,score:0,answered:false,qs:qs,mistakes:true,custom75:true};
+  }catch(e){toast75('معرفناش نبدأ الامتحان، حدّث وحاول تاني',true);return}
+  render('quiz');
+ };
+}
+function view75(){
+ try{shell('tour75')}catch(e){try{view='tour75'}catch(err){}}
+ draw75();window.scrollTo(0,0);
+}
+
+/* ---------- entry points: drawer + home card ---------- */
+function entries75(){
+ if(locked75())return;
+ var drawer=document.getElementById('v28drawer');
+ if(drawer&&!drawer.querySelector('[data-v75drawer]')){
+  var item=document.createElement('button');
+  item.type='button';item.className='v28-item';
+  item.setAttribute('data-v75drawer','tour75');
+  item.innerHTML='<span class="ic">🧭</span>مركز المذاكرة';
+  item.onclick=function(){
+   drawer.classList.remove('open');
+   var ov=document.getElementById('v28overlay');
+   if(ov){ov.classList.remove('open');ov.style.display='none'}
+   render('tour75');
+  };
+  var anchor=drawer.querySelector('[data-v71drawer]')
+   ||drawer.querySelector('[data-v69drawer]')
+   ||drawer.querySelector('a.v28-support');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(item,anchor);
+  else drawer.appendChild(item);
+ }
+ if(typeof view!=='undefined'&&view==='home'){
+  var app=document.getElementById('app');
+  if(app&&me75()&&!document.getElementById('v75home')){
+   var sec=document.createElement('section');
+   sec.className='v75-home';sec.id='v75home';
+   sec.innerHTML='<h3>🧭 مركز المذاكرة</h3>'
+    +'<p>كورساتك الحالية، امتحان خاص من غلطاتك، وجدول نتائج الواجبات والامتحانات — كله في مكان واحد.</p>'
+    +'<button type="button" class="v75-mini" id="v75go">افتح مركز المذاكرة</button>';
+   var anchor2=document.getElementById('v71home')
+    ||document.getElementById('v65quick')||document.getElementById('v33next');
+   if(anchor2&&anchor2.parentNode===app)anchor2.after(sec);else app.prepend(sec);
+   var go=document.getElementById('v75go');
+   if(go)go.onclick=function(){render('tour75')};
+  }
+ }
+ try{fixNaN75(document.getElementById('app'))}catch(e){}
+}
+
+/* ---------- wiring ---------- */
+var queued75=false;
+function queue75(){
+ if(queued75)return;queued75=true;
+ var run=function(){queued75=false;try{entries75()}catch(e){console.warn('v75',e)}};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120);
+}
+var _render75=render;
+render=function(v){
+ var req=v||((typeof view!=='undefined'&&view)?view:'home');
+ if(req==='tour75'){
+  if(locked75()){toast75('🔒 خلّص الواجب أو الامتحان وسلّمه الأول',true);return}
+  if(maint75()||!me75()){_render75(v);queue75();return}
+  view75();queue75();return;
+ }
+ _render75(v);queue75();
+};
+try{new MutationObserver(queue75).observe(document.body,{childList:true,subtree:true})}catch(e){}
+entries75();
+window.__v75={stats75:stats75,currentCourses75:currentCourses75,
+ mistakeCounts75:mistakeCounts75,buildCustom75:buildCustom75,
+ results75:results75,fixNaN75:fixNaN75,view75:view75,entries75:entries75};
 })();
 </script>
 </body>
