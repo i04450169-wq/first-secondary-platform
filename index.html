@@ -366,7 +366,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v73';
+const APP_VERSION='v74';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -11522,6 +11522,83 @@ function fix73(){
 var _r73=render;render=function(v){var o=_r73(v);try{fix73()}catch(e){}return o};
 setInterval(function(){try{fix73()}catch(e){}},1200);fix73();
 window.__v73={fix73:fix73};
+})();
+</script>
+
+<!-- ===== v74: overlap / spacing / footer-cover fixes from phone video ===== -->
+<style id="v74-style">
+html{scroll-padding-top:84px;scroll-padding-bottom:150px}
+body{overflow-x:hidden}
+/* Reserve real space for the fixed bottom pill so it never covers content/footer */
+main{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}
+body.v74-footer main{padding-bottom:26px!important}
+footer{position:relative;z-index:1;margin-bottom:calc(118px + env(safe-area-inset-bottom))!important;padding-bottom:36px!important}
+body:not(.v74-nav) main{padding-bottom:40px!important}
+body:not(.v74-nav) footer{margin-bottom:24px!important}
+body.v39-locked main{padding-bottom:24px!important}
+body.v39-locked footer{margin-bottom:0!important}
+/* Stacking order: content < bottom pill < header < drawer < modals < toasts */
+#bottomNav{z-index:80!important}
+header{z-index:90!important}
+#v28drawer,#v28overlay{z-index:140!important}
+.wcModal,.confirmBox{z-index:220!important}
+#toasts,.toast{z-index:320!important}
+/* Icon circles were stretching into wide ellipses (block .ic + radius 50%) */
+.card .ic,.lp-course .ic,.v60-card .ic,.v69-card .ic,.v71-card .ic,.v28-item .ic,
+.v48-item .ic,.v58-topic .ic,.empty .big,.v65-quick .ic{
+ width:56px!important;height:56px!important;min-width:56px;aspect-ratio:1;flex:none;
+ display:grid!important;place-items:center;margin-inline:auto;margin-bottom:10px;
+ font-size:26px;line-height:1;border-radius:50%!important}
+.empty .big{width:72px!important;height:72px!important;min-width:72px;font-size:34px}
+/* Cards: no text spilling over neighbours */
+.card,.v44-card,.v46-card,.v54-card,.v55-card,.v60-card,.v64-card,.v69-card,.v71-card,
+.lesson-card,.lecture-card,.v26-course,.comment,.notifItem{
+ overflow:hidden;overflow-wrap:anywhere;line-height:1.65;margin-bottom:18px}
+.card *,.v44-card *,.v46-card *,.v64-card *,.v69-card *,.v71-card *{min-width:0}
+.card img,.v44-card img,.v64-card img{max-width:100%;height:auto}
+main>*{position:relative}
+.v65-quick{margin-bottom:18px!important;position:relative;z-index:1}
+.v65-home>*+*,.v71-home>*+*{margin-top:14px}
+/* Greeting hero: name/date were clipped at the top edge, huge empty block */
+.v65-hero,.v65-greet,.v26-hero{padding-top:26px!important;min-height:0!important}
+.v65-hero h1,.v65-hero h2,.v65-greet h1,.v65-greet h2{margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+/* Progress rings (73% circle) overlapping buttons/text */
+[class*="ring"],.v44-ring,.v66-ring{aspect-ratio:1;flex:none;position:relative;z-index:1}
+.v65-home .row,.card .row{flex-wrap:wrap;gap:12px}
+/* Footer inner white cards had invisible pale text on white */
+footer .v69-card,footer .card,footer .v69-sec{background:#fff!important;color:#111827!important}
+footer .v69-card :where(h1,h2,h3,h4,p,li,span),footer .card :where(h1,h2,h3,h4,p,li,span){color:#111827!important}
+footer .v69-card a,footer .card a{color:#0369A1!important;font-weight:800}
+footer :where(h1,h2,h3){line-height:1.45;margin-top:0}
+/* Leaderboard podium badges + tables (forum/results) */
+table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+td,th{padding:10px 8px!important;vertical-align:middle;overflow-wrap:anywhere}
+[class*="podium"]{align-items:flex-end;gap:10px}
+[class*="podium"]>*{min-width:0;overflow:hidden}
+/* Chips/badges must not sit on top of the card above */
+.chip,.badge,[class*="-chip"],[class*="-badge"]{position:relative;z-index:1;max-width:100%;white-space:normal;line-height:1.5}
+/* Range slider labels (study plan) */
+input[type=range]{width:100%;margin:14px 0 8px}
+@media(max-width:760px){
+ main{padding-inline:12px!important}
+ .card{padding:18px 16px!important}
+ h1{font-size:clamp(24px,7vw,34px);line-height:1.35}
+ h2{font-size:clamp(20px,6vw,28px);line-height:1.4}
+}
+</style>
+<script>
+(function(){
+function fix74(){
+ var bn=document.getElementById('bottomNav');
+ var navOn=!!(bn&&getComputedStyle(bn).display!=='none');
+ document.body.classList.toggle('v74-nav',!!navOn);
+ var f=document.querySelector('footer');
+ var fOn=!!(f&&getComputedStyle(f).display!=='none'&&f.offsetHeight>0);
+ document.body.classList.toggle('v74-footer',fOn);
+}
+var _r74=render;render=function(v){var o=_r74(v);try{setTimeout(fix74,30)}catch(e){}return o};
+setInterval(function(){try{fix74()}catch(e){}},1500);fix74();
+window.__v74={fix74:fix74};
 })();
 </script>
 </body>
