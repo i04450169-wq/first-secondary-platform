@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v59';
+const APP_VERSION='v60';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -8874,5 +8874,98 @@ try{polishAuth59();polishRecovery59()}catch(e){}
 window.__v59={check59:check59,normIdent59:normIdent59,normPhone59:normPhone59,strength59:strength59,validate59:validate59,polishAuth59:polishAuth59};
 })();
 </script>
+
+<!-- ===== v60: landing polish + real stats + honest voices (scoped, original) ===== -->
+<style id="v60-style">
+.lp-hero{isolation:isolate}
+.lp-hero:before{content:"";position:absolute;inset:auto -12% -55% -12%;height:65%;background:radial-gradient(closest-side,rgba(244,188,99,.34),transparent 72%);pointer-events:none;z-index:0}
+.lp-hero .tag,.lp-hero h1,.lp-hero p,.lp-hero .lp-guest{position:relative;z-index:1}
+.lp-hero h1{text-wrap:balance}.lp-hero p{text-wrap:pretty}
+.lp-bar{top:8px}.lp-links a:focus-visible,.lp button:focus-visible,.v60-card button:focus-visible,.v60-cta button:focus-visible{outline:3px solid rgba(232,163,61,.75);outline-offset:3px}
+.lp-stat{transition:transform .2s ease,background .2s ease}.lp-stat:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}
+.v60-sec{margin-top:34px}.v60-sec>h2{text-align:center;font-size:clamp(23px,4.5vw,32px);color:var(--deep);margin:0 0 6px}
+.v60-sec>.sub{text-align:center;color:var(--muted);margin:0 auto 20px;max-width:620px;font-weight:700;line-height:1.8}
+.v60-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.v60-stat{background:linear-gradient(150deg,var(--card),rgba(21,154,124,.08));border:1px solid var(--border);border-radius:22px;padding:20px 12px;text-align:center;box-shadow:var(--shadow)}
+.v60-stat b{display:block;font-size:clamp(28px,5vw,40px);line-height:1.1;color:#0e7c66;font-variant-numeric:tabular-nums}
+.v60-stat span{display:block;margin-top:6px;font-weight:900;color:var(--deep)}
+.v60-stat small{display:block;margin-top:4px;color:var(--muted);font-weight:700;line-height:1.6}
+.v60-note{text-align:center;color:var(--muted);font-weight:800;margin:14px auto 0;max-width:680px;line-height:1.8}
+.v60-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.v60-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:22px;box-shadow:var(--shadow);overflow:hidden}
+.v60-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#0e7c66,#e8a33d)}
+.v60-card .ic{font-size:34px}.v60-card h3{margin:10px 0 7px;color:var(--deep);font-size:19px}
+.v60-card p{margin:0;color:var(--muted);font-weight:700;line-height:1.85}
+.v60-honest{margin-top:14px;background:rgba(232,163,61,.13);border:1.5px dashed rgba(217,138,31,.65);border-radius:22px;padding:18px;text-align:center;color:var(--deep);font-weight:800;line-height:1.9}
+.v60-honest a{color:#0e7c66;font-weight:900}
+.v60-cta{margin-top:34px;border-radius:28px;padding:clamp(24px,5vw,42px);text-align:center;color:#fff;background:radial-gradient(520px 260px at 90% -20%,rgba(232,163,61,.55),transparent 62%),linear-gradient(130deg,#052e28,#075e4f 58%,#0e7c66);box-shadow:var(--shadow-lg)}
+.v60-cta h2{margin:0 0 8px;font-size:clamp(24px,5vw,36px)}.v60-cta p{margin:0 auto 20px;max-width:620px;color:#d9f2e7;font-weight:700;line-height:1.85}
+.v60-cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.v60-cta .btn{font-size:17px;padding:14px 28px;border-radius:16px;min-height:54px}
+.v60-cta .btn.white{background:#fff;color:#075e4f}
+:root[data-theme=dark] .v60-sec>h2,:root[data-theme=dark] .v60-card h3,:root[data-theme=dark] .v60-stat span,:root[data-theme=dark] .v60-honest{color:#eafaf2}
+:root[data-theme=dark] .v60-stat b{color:#2dd4a8}
+@media(max-width:560px){.lp-bar{justify-content:center}.lp-links{margin-inline-start:0;order:3;width:100%;justify-content:center}.v60-stats{grid-template-columns:1fr 1fr}.v60-card{padding:19px}}
+@media(prefers-reduced-motion:reduce){.lp-stat{transition:none}.lp-stat:hover{transform:none}}
+</style>
+<script>
+/* ===== v60 layer: only enhances the public landing (.lp); no fake testimonials ===== */
+(function(){
+function stats60(){
+ var all=(typeof lessons==='function')?lessons():[];
+ var subjects=(typeof SUBJECTS!=='undefined'&&Array.isArray(SUBJECTS))?SUBJECTS:[];
+ var lectures=subjects.reduce(function(sum,s){var n=all.filter(function(l){return l.subject===s}).length;return sum+(n?Math.ceil(n/3):0)},0);
+ var questions=0;
+ try{if(typeof QUIZZES!=='undefined')questions=Object.keys(QUIZZES).reduce(function(sum,k){return sum+((QUIZZES[k]||[]).length)},0)}catch(e){}
+ return {lessons:all.length,subjects:subjects.length,lectures:lectures,questions:questions};
+}
+function count60(el,target){
+ if(!el||!target)return;
+ var reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ if(reduced||typeof requestAnimationFrame!=='function'){el.textContent=String(target);return}
+ var start=null,dur=900;
+ function tick(ts){if(!start)start=ts;var p=Math.min(1,(ts-start)/dur);el.textContent=String(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+}
+function enhance60(){
+ var lp=document.querySelector('.lp');if(!lp||document.getElementById('v60landing'))return;
+ var st=stats60(),foot=lp.querySelector('.lp-foot');
+ var wrap=document.createElement('div');wrap.id='v60landing';
+ wrap.innerHTML=''
+ +'<section class="v60-sec" id="v60Stats" aria-label="أرقام المنصة الحقيقية"><h2>أرقام حقيقية من المنصة 📊</h2>'
+ +'<p class="sub">الأعداد دي محسوبة دلوقتي من الدروس والأسئلة الموجودة فعلًا، مش أرقام دعاية.</p>'
+ +'<div class="v60-stats">'
+ +'<div class="v60-stat"><b data-v60count="'+st.lessons+'">0</b><span>درس جاهز</span><small>دروس المواد الستة المتاحة حاليًا</small></div>'
+ +'<div class="v60-stat"><b data-v60count="'+st.lectures+'">0</b><span>محاضرة منظمة</span><small>كل محاضرة تجمع أجزاءها وواجبها وامتحانها</small></div>'
+ +'<div class="v60-stat"><b data-v60count="'+st.questions+'">0</b><span>سؤال تدريبي</span><small>أسئلة بإجابات وشرح للمراجعة</small></div>'
+ +'<div class="v60-stat"><b data-v60count="'+st.subjects+'">0</b><span>مواد كاملة</span><small>عربي وإنجليزي ورياضيات وعلوم وتاريخ وفلسفة ومنطق</small></div>'
+ +'</div><p class="v60-note">لو اتضافت دروس أو أسئلة جديدة، الأرقام دي هتتحدث تلقائيًا من بيانات المنصة.</p></section>'
+ +'<section class="v60-sec" id="v60Voices" aria-label="تجربة الطالب بصدق"><h2>هتلاقي إيه فعلًا؟ 💬</h2>'
+ +'<p class="sub">مش هنخترع آراء طلاب ولا أسماء وهمية. دي الحاجات اللي تقدر تجربها بنفسك من أول محاضرة.</p>'
+ +'<div class="v60-grid">'
+ +'<article class="v60-card"><span class="ic">🧭</span><h3>مش هتتوه جوه المحاضرة</h3><p>خطوات مرقمة واضحة: شاهد الأجزاء، سلّم الواجب، افتح الحل، وبعدين امتحن في المحاضرة اللي بعدها.</p></article>'
+ +'<article class="v60-card"><span class="ic">🔒</span><h3>الحل بعد ما تحاول</h3><p>الواجب والامتحان بوقت محدد، وحل الواجب ما بيفتحش غير بعد التسليم، عشان تعرف مستواك بجد.</p></article>'
+ +'<article class="v60-card"><span class="ic">📈</span><h3>تقدمك محفوظ</h3><p>نقط وشهادات ومتابعة للمواد، وتقدر ترجع لحسابك من أي جهاز بدل ما تبدأ من الأول.</p></article>'
+ +'</div>'
+ +'<div class="v60-honest">⭐ لسه بنجمع آراء الطلاب الحقيقية. جرّب المنصة، ولو عندك رأي أو مشكلة ابعته من <b>تواصل مع الدعم</b> جوه حسابك أو على <a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي</a>، وهننشر الآراء الحقيقية بس.</div></section>'
+ +'<section class="v60-cta"><h2>ابدأ أول محاضرة دلوقتي 🚀</h2><p>اعمل حسابك واختار مادة، أو جرّب كضيف على الجهاز ده الأول. كل المحاضرات مفتوحة.</p>'
+ +'<div class="row"><button type="button" class="btn gold" id="v60Signup">حساب جديد</button><button type="button" class="btn white" id="v60Login">عندي حساب</button></div></section>';
+ if(foot)lp.insertBefore(wrap,foot);else lp.appendChild(wrap);
+ var links=lp.querySelector('.lp-links');
+ if(links&&!links.querySelector('[data-v60link]')){
+  var a=document.createElement('a');a.href='#v60Stats';a.textContent='الأرقام';a.setAttribute('data-v60link','1');links.appendChild(a);
+  var b=document.createElement('a');b.href='#v60Voices';b.textContent='التجربة';b.setAttribute('data-v60link','1');links.appendChild(b);
+ }
+ var signup=document.getElementById('v60Signup'),login=document.getElementById('v60Login');
+ if(signup)signup.onclick=function(){var x=document.getElementById('lpStart')||document.getElementById('lpSignup');if(x)x.click();else if(typeof auth==='function')auth('up')};
+ if(login)login.onclick=function(){var x=document.getElementById('lpHave')||document.getElementById('lpLogin');if(x)x.click();else if(typeof auth==='function')auth('login')};
+ wrap.querySelectorAll('[data-v60count]').forEach(function(el){count60(el,parseInt(el.getAttribute('data-v60count'),10)||0)});
+}
+try{new MutationObserver(function(){try{enhance60()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{enhance60()}catch(e){console.warn('v60 landing',e)}
+window.__v60={stats60:stats60,enhance60:enhance60};
+})();
+</script>
+
 </body>
 </html>
