@@ -142,6 +142,30 @@ pre,code{max-width:100%;overflow-x:auto}
 @media(max-width:400px){
  #coursesBtn{display:none}
 }
+
+/* v80: forum replies, event notifications, ring, wallet, dark contrast */
+.badge.cur{background:#dbeafe;color:#1d4ed8}
+body.dark footer{background:#0b1626;color:#cbd5e1;border-top:1px solid var(--line)}
+body.dark footer a{color:#7dd3fc}
+body.dark .btn.ghost{background:#16283f;color:#bae6fd}
+body.dark .badge{background:#16283f;color:#bae6fd}
+body.dark .badge.ok{background:#14532d;color:#bbf7d0}
+body.dark .badge.warn{background:#713f12;color:#fde68a}
+body.dark .msg{background:#16283f}
+body.dark .msg.me{background:var(--deep);color:#fff}
+body.dark .empty{border-color:#155e86}
+.ringwrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}
+.ringwrap svg{flex:none}
+.replies{border-inline-start:3px solid var(--line);margin:10px 0 4px;padding-inline-start:14px}
+.replies .msg{max-width:100%}
+.replybox{margin-top:10px}
+.replybox textarea{min-height:64px}
+.attachlink{display:inline-flex;margin-top:8px;background:var(--pale);color:var(--deep);border-radius:999px;padding:6px 12px;font-weight:800;text-decoration:none;word-break:break-all}
+body.dark .attachlink{background:#16283f;color:#bae6fd}
+.msgtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wallet{background:linear-gradient(135deg,var(--sky),var(--blue));color:#0f2a4a;border:0}
+.wallet .muted,.wallet .small{color:#164e63}
+.attempts{line-height:2}
 </style></head><body>
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
@@ -150,7 +174,7 @@ pre,code{max-width:100%;overflow-x:auto}
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v79</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v80</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -166,7 +190,7 @@ const ICONS={'العربي':'📖','الإنجليزي':'🔤','الرياضيا
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s),app=$('#app');
 let authUser=null,profile=null,guest=false,custom=[],announcements=[],notes=[],board=[],settings=null;
-let view='landing',courseSubject=null,currentLesson=null,lectureTab='parts',test=null,quizState=null,supportTimer=null,notifItems=[],notifUnread=0,supportUnread=0,courseFilter='الكل';
+let view='landing',courseSubject=null,groupSubject=null,forumReplies=[],currentLesson=null,lectureTab='parts',test=null,quizState=null,supportTimer=null,notifItems=[],notifUnread=0,supportUnread=0,courseFilter='الكل';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lessons=()=>SEED.concat(custom),isOwner=()=>!!authUser&&(authUser.email||'').toLowerCase()===OWNER_EMAIL,today=()=>new Date().toISOString().slice(0,10);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3800)}
@@ -175,9 +199,21 @@ function buildNotifications(){const seen=profile?.notifSeenAt||0;notifItems=[];
  if(supportUnread)notifItems.push({icon:'💬',title:'عندك '+supportUnread+' رسالة دعم جديدة',body:'افتح الدعم عشان تشوف الرد',at:new Date().toISOString(),go:'support',unread:true});
  if(profile?.mistakes?.length)notifItems.push({icon:'🎯',title:profile.mistakes.length+' غلطة محتاجة مراجعة',body:'حلها من أخطائي عشان تثبت المعلومة',at:new Date().toISOString(),go:'mistakes',unread:false});
  if(profile){const n=nextLesson();if(n)notifItems.push({icon:'▶️',title:'خطوتك الجاية: '+n.subject,body:n.title,at:new Date().toISOString(),go:'study',unread:false})}
- notifItems=notifItems.slice(0,8);notifUnread=notifItems.filter(x=>x.unread).length;
+
+ forumReplies.slice(0,3).forEach(r=>notifItems.push({icon:'↩️',title:'رد جديد على رسالتك في '+r.subject,body:(r.author||'طالب')+': '+r.text.slice(0,90),at:r.at,go:'groups',sub:r.subject,unread:Date.parse(r.at||0)>seen}));
+ if(profile&&(profile.resultHistory46||[]).length){const last=[...profile.resultHistory46].sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0))[0];
+  if(last&&last.submittedAt)notifItems.push({icon:'📝',title:'تصحيح '+(last.kind==='hw'?'واجبك':'امتحانك')+': '+last.score+'/'+last.total,body:(last.subject||'')+' • محاضرة '+(last.no||'')+(last.passed?' • ناجح ✅':' • محتاج مراجعة'),at:new Date(last.submittedAt).toISOString(),go:'study',unread:last.submittedAt>seen})}
+ if(profile){outer:for(const sub of SUBJECTS){for(const lec of lecturesOf(sub)){const st=lectureState(lec);
+   if(st.watched===lec.parts.length&&st.hw?.passed&&!st.ex){notifItems.push({icon:'🧪',title:'امتحان جديد جاهز: '+sub,body:'محاضرة '+lec.no+' — خلصت الشرح والواجب، الامتحان مستنيك',at:new Date().toISOString(),go:'course',sub,unread:false});break outer}}}}
+ if(profile){for(const sub of SUBJECTS){const pp=progress(sub);if(pp.pct>=80&&pp.done<pp.total){
+   notifItems.push({icon:'🏅',title:'قربت من شهادة '+sub,body:'خلصت '+pp.pct+'% من الدروس، كمّل الباقي والواجبات والامتحانات',at:new Date().toISOString(),go:'certs',unread:false});break}}}
+ notifItems=notifItems.slice(0,10);notifUnread=notifItems.filter(x=>x.unread).length;
  const bb=$('#bellBadge');if(bb){bb.hidden=!notifUnread||!!(test&&!test.submitted);bb.textContent=notifUnread>9?'9+':notifUnread}}
-async function loadNotifications(){supportUnread=0;
+async function loadNotifications(){supportUnread=0;forumReplies=[];
+ if(authUser&&!guest){try{const r=await sb.from('lesson_comments').select('*').like('lesson_key','group:%').order('created_at',{ascending:false}).limit(200);
+  if(!r.error&&r.data){const mine=new Set(r.data.filter(c=>c.author_id===authUser.id).map(c=>String(c.id)));
+   forumReplies=r.data.filter(c=>c.author_id!==authUser.id).map(c=>{const m=String(c.body||'').match(/^\[رد: ([^\]]+)\]\s*/);
+    return m&&mine.has(m[1])?{subject:String(c.lesson_key).slice(6),author:c.author_name,text:String(c.body).slice(m[0].length),at:c.created_at}:null}).filter(Boolean)}}catch(e){}}
  if(authUser&&!guest){try{const q=isOwner()?sb.from('support_messages').select('id',{count:'exact',head:true}).eq('sender','student').eq('read_by_owner',false)
   :sb.from('support_messages').select('id',{count:'exact',head:true}).eq('student_id',authUser.id).eq('sender','owner').eq('read_by_student',false);
   const r=await q;if(!r.error)supportUnread=r.count||0}catch(e){}}
@@ -187,7 +223,7 @@ function drawNotifications(){const panel=$('#notifPanel');buildNotifications();
  +(notifItems.length?notifItems.map((x,i)=>`<button class="notifitem" data-notif="${i}">${x.icon} <b>${esc(x.title)}</b>${x.unread?' <span class="badge warn">جديد</span>':''}<small>${esc(x.body||'')}${x.at?' • '+new Date(x.at).toLocaleString('ar-EG'):''}</small></button>`).join('')
  :'<div class="empty">لسه مفيش إشعارات 🌱</div>');
  $('#notifClose').onclick=()=>panel.hidden=true;
- panel.querySelectorAll('[data-notif]').forEach(b=>b.onclick=()=>{panel.hidden=true;go(notifItems[+b.dataset.notif].go)})}
+ panel.querySelectorAll('[data-notif]').forEach(b=>b.onclick=()=>{panel.hidden=true;const x=notifItems[+b.dataset.notif];if(x.sub){courseSubject=x.sub;groupSubject=x.sub}go(x.go)})}
 function blank(){return{done:[],doneAt:{},favs:[],notes:{},watch:[],points:0,streak:0,lastDay:null,quiz:{},hw:{},exam:{},mock:{},lectureHw:{},lectureExam:{},hwDrafts:{},examDrafts:{},resultHistory46:[],mistakes:[],badges:[],daily:{},fixedMistakes:0,weeklyTarget:10,mode:'light',color:'#0ea5e9',sound:false,recentSearches:[]}}
 function ensure(p){const b=blank();for(const k in b)if(p[k]==null)p[k]=b[k];return p}
 function dataOf(p){const d={...p};delete d.name;delete d.email;delete d.points;return d}
@@ -316,8 +352,11 @@ function auth(mode,msg=''){shell('auth');const up=mode==='up';
    const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;await loadProfile(r.data.user);go('home')}
   catch(e){btn.disabled=false;err.textContent=/[؀-ۿ]/.test(e.message||'')?e.message:authError(e)}}}
 async function logout(){save(true);await flushSave();try{await sb.auth.signOut()}catch(e){}authUser=null;profile=null;guest=false;go('landing')}
-function courseCard(s){const p=progress(s);return`<article class="card course" data-course="${esc(s)}"><div class="ic">${ICONS[s]}</div><h3>كورس ${esc(s)}</h3>
- <p class="muted">${lecturesOf(s).length} محاضرة • خلصت ${p.done}/${p.total} جزء</p><div class="bar"><i style="width:${p.pct}%"></i></div><p><b>${p.pct}%</b></p><button class="btn ghost">افتح الكورس</button></article>`}
+function courseCard(s){const p=progress(s);const watched=(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).find(l=>l&&l.subject===s);
+ const nextLec=lecturesOf(s).find(lec=>lec.parts.some(x=>!profile.done.includes(x.id)));
+ const lastTxt=watched?'آخر محاضرة: المحاضرة '+lectureOf(watched).no:(nextLec?'ابدأ من المحاضرة '+nextLec.no:'خلصت المادة 🏆');
+ return`<article class="card course" data-course="${esc(s)}"><div class="ic">${ICONS[s]}</div><h3>كورس ${esc(s)}</h3>
+ <p class="muted">${lecturesOf(s).length} محاضرة • خلصت ${p.done}/${p.total} جزء</p><p><span class="badge cur">▶️ ${lastTxt}</span></p><div class="bar"><i style="width:${p.pct}%"></i></div><p><b>${p.pct}%</b></p><button class="btn ghost">افتح الكورس</button></article>`}
 function bindCourses(){app.querySelectorAll('[data-course]').forEach(c=>c.onclick=()=>{courseSubject=c.dataset.course;go('course')})}
 function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf(next);
  const recent=(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).filter(Boolean).slice(0,4);
@@ -326,6 +365,12 @@ function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf
  const maxDay=Math.max(1,...days.map(d=>d.count));
  app.innerHTML=`<section class="card"><span class="badge">أهلاً ${esc(profile.name)} 👋</span><h1>خطوتك الجاية واضحة</h1>
  <p class="muted">${esc(next.subject)} • محاضرة ${lec.no} • ${esc(next.title)}</p>
+ <div class="ringwrap"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="تقدمك ${p.pct}%">
+ <circle cx="60" cy="60" r="52" fill="none" stroke="var(--pale)" stroke-width="10"/>
+ <circle cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"
+ stroke-dasharray="326.7" stroke-dashoffset="${(326.7*(1-p.pct/100)).toFixed(1)}" transform="rotate(-90 60 60)"/>
+ <text x="60" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">${p.pct}%</text></svg>
+ <div><b>تقدمك الكلي</b><p class="muted">خلصت ${p.done} من ${p.total} جزء في الست مواد</p></div></div>
  <button class="btn" id="continueBtn">▶️ كمّل من هنا</button> <button class="btn ghost" id="studyBtn">🧭 مركز المذاكرة</button></section>
  <div class="stats mt"><div class="stat"><b>${p.pct}%</b><span>تقدمك</span></div><div class="stat"><b>${profile.points||0}</b><span>نقطة</span></div>
  <div class="stat"><b>${profile.streak||0}</b><span>يوم متتالي</span></div><div class="stat"><b>${examDays()}</b><span>يوم للامتحان</span></div></div>
@@ -357,6 +402,7 @@ function course(sub){if(!SUBJECTS.includes(sub))return courses();courseSubject=s
  <div class="row"><span class="badge ${st.watched===lec.parts.length?'ok':''}">شرح ${st.watched}/${lec.parts.length}</span>
  <span class="badge ${st.hw?.passed?'ok':st.hw?'warn':''}">واجب ${st.hw?st.hw.score+'/'+st.hw.total:'لسه'}</span>
  <span class="badge ${st.ex?.passed?'ok':st.ex?'warn':''}">امتحان ${st.ex?st.ex.score+'/'+st.ex.total:'لسه'}</span></div>
+ <p class="small">الواجب: ${st.hw?st.hw.score+'/'+st.hw.total+(st.hw.passed?' ✅':' ❌'):'لسه'} • الامتحان: ${st.ex?st.ex.score+'/'+st.ex.total+(st.ex.passed?' ✅':' ❌'):'لسه'}</p>
  <div class="bar mt"><i style="width:${st.pct}%"></i></div></div>
  <button class="btn" data-lec="${esc(lec.key)}">${st.pct?'كمّل':'ابدأ'} المحاضرة</button></article>`}).join('')}</div>`;
  $('#backCourses').onclick=()=>go('courses');app.querySelectorAll('[data-lec]').forEach(b=>b.onclick=()=>openLesson(b.dataset.lec))}
@@ -395,6 +441,7 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
  else if(lectureTab==='tests'){const card=(kind,title,mins,count,r)=>`<article class="card"><h3>${title}</h3>
    <div class="stats"><div class="stat"><b>${mins}</b><span>دقيقة</span></div><div class="stat"><b>${count}</b><span>سؤال</span></div>
    <div class="stat"><b>${r?r.score+'/'+r.total:'—'}</b><span>نتيجتك</span></div></div>
+   <p class="small">محاولاتك: ${(profile.resultHistory46||[]).filter(x=>x.key===lec.key&&x.kind===kind).length||(r?1:0)} • آخر نتيجة: ${r?r.score+'/'+r.total:'—'}</p>
    <p class="muted">${kind==='hw'?'حل الواجب يفتح بعد ما تسلّم بس.':'النتيجة والحل بعد التسليم.'} التصحيح فوري، وكل محاولة بتتسجل.</p>
    <details><summary><b>إزاي أسلّم؟</b></summary><p class="muted">ابدأ، جاوب سؤال سؤال، وبعدين دوس إنهاء التسليم وأكد. مش هتقدر تخرج قبل التسليم، وإجاباتك بتتحفظ وانت بتحل.</p></details>
    <button class="btn wide" data-test="${kind}">${r?'حل تاني':'الدخول للاختبار'}</button>
@@ -405,11 +452,15 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
   body.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>preTest(lec,b.dataset.test));
   body.querySelectorAll('[data-solution]').forEach(b=>b.onclick=()=>solution(lec,b.dataset.solution))}
  else if(lectureTab==='files'){const sums=BUILTIN_SUMMARIES.filter(x=>x.subject===l.subject);
+  const lecCount=lecturesOf(l.subject).length,chunk=Math.max(1,Math.ceil(lecCount/Math.max(1,sums.length)));
+  const relIdx=Math.min(sums.length-1,Math.floor((lec.no-1)/chunk)),rel=sums[relIdx],others=sums.filter((x,i)=>i!==relIdx);
+  const sumCard=(x,tag)=>`<article class="card mt"><span class="badge ${tag?'cur':''}">${tag||esc(x.subject)}</span><h3>${esc(x.icon||'📝')} ${esc(x.title)}</h3><ul>${(x.points||[]).map(pt=>`<li class="muted">${esc(pt)}</li>`).join('')}</ul></article>`;
   const files=notes.filter(x=>x.subject===l.subject&&(!x.lesson_key||x.lesson_key===l.id||x.lesson_key===lec.key));
   body.innerHTML='<h2>📁 ملفات وملخصات '+esc(l.subject)+'</h2><p class="muted">الملخص جنب الدرس عشان تراجع بسرعة من غير ما تلف.</p>'
   +(files.length?files.map(x=>`<article class="card mt"><h3>${esc(x.title)}</h3>${/\.pdf($|\?)/i.test(x.file_url||'')?`<iframe class="fileframe" src="${esc(x.file_url)}" title="${esc(x.title)}" loading="lazy"></iframe>`:`<a class="btn" href="${esc(x.file_url)}" target="_blank" rel="noopener">فتح الملف</a>`}</article>`).join('')
    :'<div class="empty">لسه مفيش ملفات مرفوعة للمادة دي، بس ملخصاتها الجاهزة تحت 🌱</div>')
-  +sums.map(x=>`<article class="card mt"><span class="badge">${esc(x.subject)}</span><h3>${esc(x.icon||'📝')} ${esc(x.title)}</h3><ul>${(x.points||[]).map(pt=>`<li class="muted">${esc(pt)}</li>`).join('')}</ul></article>`).join('')}
+  +(rel?'<h3 class="mt">📌 ملخص المحاضرة دي</h3>'+sumCard(rel,'ملخص المحاضرة '+lec.no):'')
+  +(others.length?'<h3 class="mt">ملخصات تانية في '+esc(l.subject)+'</h3>'+others.map(x=>sumCard(x)).join(''):'')}
  else{body.innerHTML=`<h2>ملاحظاتي</h2><label>اكتب ملاحظتك على الدرس<textarea id="noteText">${esc(profile.notes[l.id]||'')}</textarea></label>
   <button class="btn" id="saveNote">احفظ الملاحظة</button><h2 class="mt">أسئلة الطلاب</h2><div id="comments"><div class="empty">بنحمّل الأسئلة…</div></div>
   <label>اسأل سؤال<textarea id="commentText" maxlength="1000"></textarea></label><button class="btn" id="sendComment">ابعت السؤال</button>`;
@@ -417,10 +468,11 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
   loadComments(l.id);$('#sendComment').onclick=()=>sendComment(l.id)}}
 async function loadComments(key){const box=$('#comments');if(!box)return;
  const r=await sb.from('lesson_comments').select('*').eq('lesson_key',key).order('created_at',{ascending:true}).limit(200);
- box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل الأسئلة دلوقتي</div>':r.data.length?r.data.map(c=>`<div class="part">
+ box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل الأسئلة دلوقتي<br><button class="btn ghost mt" id="retryComments">حاول تاني</button></div>':r.data.length?r.data.map(c=>`<div class="part">
  <div class="grow"><b>${esc(c.author_name||'طالب')}</b><p>${esc(c.body)}</p><span class="small">${new Date(c.created_at).toLocaleString('ar-EG')}</span></div>
  ${(isOwner()||c.author_id===authUser?.id)?`<button class="chip" data-delcomment="${c.id}">حذف</button>`:''}</div>`).join('')
  :'<div class="empty">لسه مفيش أسئلة، كن أول واحد يسأل 🌱</div>';
+ const rc=$('#retryComments');if(rc)rc.onclick=()=>loadComments(key);
  box.querySelectorAll('[data-delcomment]').forEach(b=>b.onclick=async()=>{await sb.from('lesson_comments').delete().eq('id',b.dataset.delcomment);loadComments(key)})}
 async function sendComment(key){if(guest)return toast('سجل دخول عشان تسأل');const body=$('#commentText').value.trim();if(!body)return toast('اكتب السؤال الأول');
  const r=await sb.from('lesson_comments').insert({lesson_key:key,author_id:authUser.id,author_name:profile.name,body});
@@ -494,6 +546,8 @@ function solution(lec,kind,opts={}){shell('lecture');const r=(kind==='hw'?profil
  ${r.submittedAt?`<span class="small" style="color:#0f2a4a">اتسلّم ${new Date(r.submittedAt).toLocaleString('ar-EG')}</span>`:''}</section>
  <div class="stats mt"><div class="stat"><b>${correct}</b><span>✅ صح</span></div><div class="stat"><b>${wrong}</b><span>❌ غلط</span></div>
  <div class="stat"><b>${blank}</b><span>⬜ غير محلول</span></div><div class="stat"><b>${dur}</b><span>⏱️ المدة</span></div></div>
+ ${(()=>{const hist=(profile.resultHistory46||[]).filter(x=>x.key===lec.key&&x.kind===kind).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
+  return hist.length?`<section class="card mt"><h3>🗂️ محاولاتك (${hist.length})</h3><div class="attempts">${hist.map((h,i)=>`<div class="row between"><span>محاولة ${hist.length-i} • ${h.submittedAt?new Date(h.submittedAt).toLocaleString('ar-EG'):''}</span><span class="badge ${h.passed?'ok':'warn'}">${h.score}/${h.total} ${h.passed?'✅ ناجح':'❌'}</span></div>`).join('')}</div></section>`:''})()}
  <div class="tabs"><button data-rf="all" class="on">كل الأسئلة</button><button data-rf="ok">الصح بس</button>
  <button data-rf="bad">الغلط بس</button><button data-rf="blank">غير المحلول</button></div><div id="reviewOut"></div>
  <div class="row mt"><button class="btn" id="retryBtn">حل تاني</button><button class="btn ghost" id="mistakesBtn">🎯 راجع أخطائي</button>
@@ -566,33 +620,66 @@ function summaries(){shell('summaries');
   ${files.map(x=>`<article class="card"><span class="badge">${esc(x.subject)}</span><h3>${esc(x.title)}</h3>
   <a class="btn" href="${esc(x.file_url)}" target="_blank" rel="noopener">فتح الملخص</a></article>`).join('')}</div>`};
  app.querySelectorAll('[data-sum]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-sum]').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw(b.dataset.sum)});draw('الكل')}
-function groups(){shell('groups');let subject=SUBJECTS[0];
- app.innerHTML=`<h1>👥 مجموعات النقاش</h1><p class="muted">اسأل زمايلك في كل مادة. الرسائل ظاهرة لطلاب المنصة، فمتكتبش بيانات شخصية.</p>
+function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(groupSubject)?groupSubject:SUBJECTS[0];let filter='all',msgType='سؤال';
+ app.innerHTML=`<h1>👥 مجموعات النقاش</h1><p class="muted">اسأل زمايلك في كل مادة ورد على أسئلتهم. الرسائل ظاهرة لطلاب المنصة، فمتكتبش بيانات شخصية.</p>
  <div class="tabs">${SUBJECTS.map(s=>`<button data-group="${esc(s)}" class="${s===subject?'on':''}">${ICONS[s]} ${esc(s)}</button>`).join('')}</div>
+ <div class="tabs" id="groupFilter"><button data-filter="all" class="on">الكل</button><button data-filter="mine">موضوعاتي</button><button data-filter="open">أسئلة لسه من غير رد</button></div>
  <section class="card"><h2 id="groupTitle"></h2><div id="groupMsgs"></div>
  <div class="tabs" id="groupType"><button data-type="سؤال" class="on">❓ سؤال</button><button data-type="مشاركة">💡 مشاركة</button></div>
  <label>اربطها بدرس (اختياري)<select id="groupLesson"><option value="">من غير درس محدد</option></select></label>
  <label>رسالتك<textarea id="groupText" maxlength="900" placeholder="اكتب سؤالك أو شارك معلومة"></textarea></label>
+ <label>📎 مرفق رابط (اختياري)<input id="groupAttach" dir="ltr" placeholder="https://…"></label>
  <button class="btn" id="groupSend">ابعت</button></section>`;
- let msgType='سؤال';
  app.querySelectorAll('#groupType [data-type]').forEach(b=>b.onclick=()=>{msgType=b.dataset.type;
   app.querySelectorAll('#groupType [data-type]').forEach(x=>x.classList.toggle('on',x===b))});
+ app.querySelectorAll('#groupFilter [data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;
+  app.querySelectorAll('#groupFilter [data-filter]').forEach(x=>x.classList.toggle('on',x===b));load()});
  const fillLessons=()=>{$('#groupLesson').innerHTML='<option value="">من غير درس محدد</option>'
   +lessons().filter(l=>l.subject===subject).map(l=>`<option value="${esc(l.title)}">${esc(l.title)}</option>`).join('')};fillLessons();
+ const parse=c=>{let body=String(c.body||''),replyTo=null,type='مشاركة',lesson=null,attach=null;
+  let m=body.match(/^\[رد: ([^\]]+)\]\s*/);if(m){replyTo=m[1];body=body.slice(m[0].length)}
+  m=body.match(/^\[(سؤال|مشاركة)\](?:\s*\[درس: ([^\]]+)\])?(?:\s*\[مرفق: ([^\]]+)\])?\s*/);
+  if(m){type=m[1];lesson=m[2]||null;attach=m[3]||null;body=body.slice(m[0].length)}
+  if(attach&&!/^https?:\/\//i.test(attach))attach=null;
+  return{...c,replyTo,type,lesson,attach,text:body}};
+ const msgHtml=(c,isReply)=>`<div class="msg ${c.author_id===authUser?.id?'me':''}">
+  ${isReply?'<span class="badge cur">↩️ رد</span>':`<span class="badge">${c.type==='سؤال'?'❓ سؤال':'💡 مشاركة'}</span>`}
+  ${c.lesson?`<span class="badge">📚 ${esc(c.lesson)}</span>`:''}<br><b>${esc(c.author_name||'طالب')}</b><br>${esc(c.text)}
+  ${c.attach?`<br><a class="attachlink" href="${esc(c.attach)}" target="_blank" rel="noopener noreferrer">📎 فتح المرفق</a>`:''}
+  <small>${new Date(c.created_at).toLocaleString('ar-EG')}</small>
+  <div class="msgtools">${!isReply?`<button class="chip" data-reply="${c.id}">↩️ رد</button>`:''}
+  ${(isOwner()||c.author_id===authUser?.id)?`<button class="chip" data-delmsg="${c.id}">حذف</button>`:''}</div>
+  ${!isReply?`<div class="replybox" id="reply-${c.id}" hidden><label>ردك<textarea maxlength="900" placeholder="اكتب ردك"></textarea></label>
+  <button class="btn" data-sendreply="${c.id}">ابعت الرد</button></div>`:''}</div>`;
  const load=async()=>{$('#groupTitle').textContent='مجموعة '+subject;const box=$('#groupMsgs');box.innerHTML='<div class="empty">بنحمّل الرسائل…</div>';
-  const r=await sb.from('lesson_comments').select('*').eq('lesson_key','group:'+subject).order('created_at',{ascending:true}).limit(200);
-  box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل الرسائل</div>':r.data.length?r.data.map(c=>{
-   const m=String(c.body||'').match(/^\[(سؤال|مشاركة)\](?:\s*\[درس: ([^\]]+)\])?\s*/);
-   const type=m?m[1]:'مشاركة',lesson=m?.[2],text=m?c.body.slice(m[0].length):c.body;
-   return`<div class="msg ${c.author_id===authUser?.id?'me':''}"><span class="badge">${type==='سؤال'?'❓ سؤال':'💡 مشاركة'}</span>
-   ${lesson?`<span class="badge">📚 ${esc(lesson)}</span>`:''}<br><b>${esc(c.author_name||'طالب')}</b><br>${esc(text)}
-   <small>${new Date(c.created_at).toLocaleString('ar-EG')}</small></div>`}).join('')
-  :'<div class="empty">لسه مفيش رسائل، ابدأ النقاش 🌱</div>'};
- app.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{subject=b.dataset.group;app.querySelectorAll('[data-group]').forEach(x=>x.classList.toggle('on',x===b));fillLessons();load()});
+  const r=await sb.from('lesson_comments').select('*').eq('lesson_key','group:'+subject).order('created_at',{ascending:true}).limit(300);
+  if(r.error){box.innerHTML='<div class="empty">معرفناش نحمّل الرسائل<br><button class="btn ghost mt" id="retryGroup">حاول تاني</button></div>';
+   $('#retryGroup').onclick=load;return}
+  const all=(r.data||[]).map(parse),tops=all.filter(c=>!c.replyTo),replies=all.filter(c=>c.replyTo);
+  const byParent={};replies.forEach(c=>{(byParent[c.replyTo]=byParent[c.replyTo]||[]).push(c)});
+  let shown=tops;
+  if(filter==='mine')shown=tops.filter(c=>c.author_id===authUser?.id);
+  if(filter==='open')shown=tops.filter(c=>c.type==='سؤال'&&!(byParent[String(c.id)]||[]).length);
+  box.innerHTML=shown.length?shown.map(c=>msgHtml(c,false)
+   +((byParent[String(c.id)]||[]).length?`<div class="replies">${byParent[String(c.id)].map(x=>msgHtml(x,true)).join('')}</div>`:'')).join('')
+  :'<div class="empty">'+(filter==='mine'?'لسه ما كتبتش موضوعات هنا 🌱':filter==='open'?'مفيش أسئلة مستنية رد، كله اترد عليه 🎉':'لسه مفيش رسائل، ابدأ النقاش 🌱')+'</div>';
+  box.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const el=document.getElementById('reply-'+b.dataset.reply);
+   if(el){el.hidden=!el.hidden;if(!el.hidden)el.querySelector('textarea')?.focus()}});
+  box.querySelectorAll('[data-sendreply]').forEach(b=>b.onclick=async()=>{if(guest)return toast('سجل دخول عشان ترد');
+   const ta=document.querySelector('#reply-'+b.dataset.sendreply+' textarea'),text=ta?.value.trim();if(!text)return toast('اكتب الرد الأول');
+   const r2=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,author_id:authUser.id,author_name:profile.name,body:'[رد: '+b.dataset.sendreply+'] '+text});
+   if(r2.error)return toast('معرفناش نبعت الرد');toast('✅ اتبعت الرد');load()});
+  box.querySelectorAll('[data-delmsg]').forEach(b=>b.onclick=async()=>{await sb.from('lesson_comments').delete().eq('id',b.dataset.delmsg);load()})};
+ app.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{subject=b.dataset.group;groupSubject=subject;
+  app.querySelectorAll('[data-group]').forEach(x=>x.classList.toggle('on',x===b));fillLessons();load()});
  $('#groupSend').onclick=async()=>{if(guest)return toast('سجل دخول عشان تبعت');const text=$('#groupText').value.trim();if(!text)return;
-  const lessonTitle=$('#groupLesson').value,body='['+msgType+']'+(lessonTitle?' [درس: '+lessonTitle+']':'')+' '+text;
+  const attach=$('#groupAttach').value.trim();
+  if(attach&&!/^https?:\/\//i.test(attach))return toast('المرفق لازم يبدأ بـ https://');
+  const lessonTitle=$('#groupLesson').value;
+  const body='['+msgType+']'+(lessonTitle?' [درس: '+lessonTitle+']':'')+(attach?' [مرفق: '+attach+']':'')+' '+text;
   const r=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,author_id:authUser.id,author_name:profile.name,body});
-  if(r.error)return toast('معرفناش نبعت الرسالة');$('#groupText').value='';load()};load()}
+  if(r.error)return toast('معرفناش نبعت الرسالة');$('#groupText').value='';$('#groupAttach').value='';load()};load()}
+
 async function leaderboard(){shell('leaderboard');await loadBoard();
  app.innerHTML=`<h1>🏆 ترتيب الطلاب</h1><section class="card">${board.length?board.map((r,i)=>`<div class="part">
  <div class="num">${i+1}</div><div class="grow"><b>${esc(r.name)} ${r.me?'⭐ انت':''}</b><p class="muted">خلص ${r.done} درس</p></div>
@@ -655,7 +742,7 @@ function help(){shell('help');const faqs=[
 function profileView(tab='data'){shell('profile');const p=progress();
  if(tab==='saved'){const saved=(profile.favs||[]).map(id=>lessons().find(l=>l.id===id)).filter(Boolean);
   app.innerHTML=`<h1>👤 حسابي</h1><div class="tabs"><button id="tabData">بياناتي</button><button class="on">⭐ محفوظاتي (${saved.length})</button></div>`
-  +(saved.length?`<div class="grid2">${saved.map(l=>`<article class="card"><span class="badge">${esc(l.subject)}</span><h3>${esc(l.title)}</h3>
+  +(saved.length?`<div class="grid2">${saved.map(l=>`<article class="card"><span class="badge">${esc(l.subject)}</span> <span class="badge cur">المحاضرة ${lectureOf(l)?.no||''}</span><h3>${esc(l.title)}</h3>
    <div class="row"><button class="btn" data-open="${esc(l.id)}">افتح الدرس</button>
    <button class="btn ghost" data-unfav="${esc(l.id)}">شيل من المحفوظة</button></div></article>`).join('')}</div>`
    :'<div class="empty">لسه مفيش دروس محفوظة، دوس ☆ احفظ الدرس جوه أي محاضرة 🌱</div>');
@@ -669,6 +756,12 @@ function profileView(tab='data'){shell('profile');const p=progress();
  ${profile.governorate?'<br>المحافظة: '+esc(profile.governorate):''}</p>
  <div class="stats"><div class="stat"><b>${profile.points||0}</b><span>نقطة</span></div><div class="stat"><b>${p.pct}%</b><span>تقدمك</span></div>
  <div class="stat"><b>${profile.streak||0}</b><span>يوم متتالي</span></div><div class="stat"><b>${profile.favs.length}</b><span>محفوظة</span></div></div></section>
+ <section class="card mt wallet"><h2>👛 محفظة النقاط</h2>
+ <div class="stats"><div class="stat"><b>${profile.points||0}</b><span>رصيدك</span></div>
+ <div class="stat"><b>${Math.floor((profile.points||0)/200)+1}</b><span>مستواك</span></div>
+ <div class="stat"><b>${200-((profile.points||0)%200)}</b><span>نقطة للمستوى اللي جاي</span></div></div>
+ <div class="bar mt"><i style="width:${((profile.points||0)%200)/2}%"></i></div>
+ <p class="muted">بتكسب إزاي؟ خلّص درس +10 • سؤال صح في الواجب/الامتحان +5 • نجاح واجب +10 • نجاح امتحان +15 • تدريب سريع: كل إجابة صح +2. المنصة مجانية، مفيش دفع ولا اشتراكات.</p></section>
  <section class="card mt"><h2>بياناتي</h2><label>الاسم<input id="pName" value="${esc(profile.name)}"></label>
  <label>المحافظة<select id="pGov"><option value="">اختر</option>${GOVERNORATES.map(g=>`<option ${g===profile.governorate?'selected':''}>${g}</option>`).join('')}</select></label>
  <label>رقم ولي الأمر<input id="pPhone" value="${esc(profile.parentPhone||'')}" inputmode="tel"></label>
