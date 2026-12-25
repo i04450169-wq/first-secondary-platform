@@ -366,7 +366,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v72';
+const APP_VERSION='v73';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -11424,6 +11424,104 @@ apply72();
 window.__v72={nextMode72:nextMode72,effective72:effective72,toggle72:toggle72,
  ensureHeader72:ensureHeader72,ensureLanding72:ensureLanding72,
  ensureFooter72:ensureFooter72,apply72:apply72};
+})();
+</script>
+
+<!-- ===== v73: contrast audit fix (screenshot) ===== -->
+<style id="v73-style">
+/* Every light card gets dark text; headings/paragraphs inherit it */
+.card,.lesson-card,.subject-card,.lecture-card,.review,.comment,.notifItem,.v41-thread,
+.v46-card,.v46-tile,.v54-card,.v55-card,.v60-card,.v69-card,.v71-card,.lp-step,.lp-course,
+.lp-stat,.v69-stat,.stat,.subj,.v26-course,.v38-pre,.v58-qcard,.v30-qcard,.wcBox,.confirmBox,
+.authcard,.v26-acc,.v44-unit,.v45-day,.v53-cal-card,.v57-card,.v58-faq,.v64-card,.v65-quick,
+.v66-complete,.v71-home,.v26-result,.v22-step,.v21-q,.empty{
+ color:var(--text)!important}
+:where(.card,.lesson-card,.lecture-card,.review,.comment,.notifItem,.v46-card,.v54-card,
+.v55-card,.v60-card,.v69-card,.v71-card,.lp-step,.lp-course,.v26-course,.v38-pre,.wcBox,
+.confirmBox,.authcard,.v26-acc,.v44-unit,.v45-day,.v57-card,.v58-faq,.v64-card,.v71-home)
+ :where(h1,h2,h3,h4,p,li,small,span,b,strong,div,label){color:inherit}
+:where(.card,.v46-card,.v54-card,.v55-card,.v60-card,.v69-card,.v71-card,.lp-step,.lp-course)
+ :where(p,small){color:var(--muted)}
+/* Continue cards: sky block, ink text (was white-on-white) */
+.v44-card{background:#3FC7F3!important;background-image:none!important;color:#111827!important;
+ border:1px solid #7DD3FC!important;border-radius:24px!important}
+.v44-card .v44-sub{color:#075985!important;opacity:1!important}
+.v44-card .v44-title{color:#111827!important}
+.v44-card button{background:#FACC15!important;color:#111827!important;border:0!important}
+/* Today lessons + all remaining green blocks -> sky/ink or navy/white */
+.v45-today-card,.v33-next,.v34-sum,.v35-vid,.v35-acc,.v45-sched-head,.v46-head,.v46-gallery,
+.v47-board,.v48-analytics,.v49-strip,.v50-strip,.v58-hero,.courses-head,.v20-path,.v20-dash,
+.v20-next,.v21-lecture,.v26-stat,.v26-cover,.face,.noteic,.timer,.v41-head,.hero,.ownerhead,
+.v69-hero,.authhero{background:#3FC7F3!important;background-image:none!important;color:#111827!important;
+ border:1px solid #7DD3FC!important;border-radius:24px!important}
+:where(.v45-today-card,.v33-next,.v34-sum,.v35-vid,.v35-acc,.v45-sched-head,.v46-head,
+.v46-gallery,.v47-board,.v48-analytics,.v49-strip,.v50-strip,.v58-hero,.courses-head,
+.v20-path,.v20-dash,.v20-next,.v21-lecture,.v26-stat,.face,.hero,.ownerhead,.v69-hero,.authhero)
+ :where(h1,h2,h3,h4,p,li,span,b,strong,small,div){color:inherit}
+:where(.v45-today-card,.v33-next,.v34-sum,.v45-sched-head,.v46-head,.v47-board,.v48-analytics,
+.v49-strip,.v50-strip,.v58-hero) :where(p,li,small){color:#1E3A5F!important}
+.v45-today-card button,.v33-next button,.v34-sum button{background:#FFFFFF!important;color:#075985!important;border:1px solid #BAE6FD!important}
+.v45-wallet,.maintOverlay,.course-card{background:#0F2A4A!important;background-image:none!important;color:#FFFFFF!important;border-radius:24px!important}
+:where(.v45-wallet,.maintOverlay,.course-card) :where(h1,h2,h3,h4,p,li,span,b,strong,small,div){color:inherit}
+.v45-wallet .v45-wstats div,.v45-wallet .v45-earn{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.v45-wallet .v45-wbar{background:rgba(255,255,255,.25)!important}
+.v45-wallet .v45-wbar i{background:#FACC15!important;background-image:none!important}
+.v45-wbtns button{background:#FACC15!important;color:#111827!important}
+.v45-wbtns button.ghost{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.5)!important}
+/* Green buttons/chips/tabs -> sky blue, white text; semantic red/yellow untouched */
+.v26-watch,.v27-done,.v45-slot button,.v45-chips button.on,.v45-ntools button.on,.v46-chips button.on,
+.v47-chip.on,.v47-btools button.on,.v49-know,.v49-sort button.on,.v50-chip.on,.v53-lesson button,
+.v55-tools button.on,.v38-tab.on,.v29-menu button.on,.confirmYes,.v21-submit,.v28-support,
+.v26-acc>summary,.v44-unit .v44-ubar i,.chartbar i,.qdot.answered,.v20-chip.on,.obDots i.on{
+ background:#0369A1!important;background-image:none!important;color:#fff!important;border-color:#0369A1!important}
+.v26-acc>summary :where(span,b,small){color:#fff!important}
+.v44-unit>summary,.v45-day h3,.v45-group,.v45-time,.v30-qnum{color:#0284C7!important}
+.v45-time{background:#E0F2FE!important}
+.v44-ring{background:conic-gradient(#FACC15 calc(var(--p)*1%),#E0F2FE 0)!important}
+.v44-ring b{background:#0EA5E9!important;color:#fff!important}
+.avatar,.v48-avatar,.v50-comment .v50-av,.lp-step .n{background:#0EA5E9!important;background-image:none!important;color:#fff!important}
+.levelring b,.levelring span{color:var(--text)!important}
+.notifItem.unread{border-color:#38BDF8!important;background:#F0F9FF!important}
+#wcModal .notifItem.unread{border-color:#38BDF8!important;background:#F0F9FF!important}
+#wcModal .notifIcon{background:#E0F2FE!important}
+.v21-part{background:#F0F9FF!important;color:#111827!important;border:1px solid #BAE6FD!important}
+.v21-part.cur{border-color:#0EA5E9!important;background:#E0F2FE!important}
+.v22-num{background:#0EA5E9!important;color:#fff!important}
+.v52-skip{background:#0F2A4A!important}
+#v52install{background:#0F2A4A!important;color:#fff!important;border-color:#38BDF8!important}
+:root[data-theme=dark] .v44-card,:root[data-theme=dark] .v45-today-card,
+:root[data-theme=dark] .v33-next,:root[data-theme=dark] .v34-sum{background:#17344F!important;color:#F8FAFC!important;border-color:#24344D!important}
+:root[data-theme=dark] .v44-card .v44-title,:root[data-theme=dark] .v45-today-card :where(h3,li){color:#F8FAFC!important}
+:root[data-theme=dark] .v44-card .v44-sub{color:#7DD3FC!important}
+:root[data-theme=dark] .notifItem.unread,:root[data-theme=dark] #wcModal .notifItem.unread{background:#12263D!important}
+/* Header: no squeezed empty search circle on phones */
+#notifBell{background:#F0F9FF!important;color:#075985!important;border:1px solid #DBEAFE!important}
+@media(max-width:760px){
+ .v26-search{flex:none!important;width:44px;height:44px;padding:0!important;background:transparent!important}
+ .v26-search input,#v67clear{display:none!important}
+ .v26-search button{width:44px;height:44px;display:grid;place-items:center;font-size:18px;padding:0!important}
+ header{gap:7px!important}
+ #v72cta{white-space:nowrap}
+}
+@media(min-width:761px){.v26-search input{min-width:150px}}
+</style>
+<script>
+(function(){
+function fix73(){
+ var q=document.getElementById('v26q');
+ if(q&&!q.dataset.v73){q.dataset.v73='1';
+  var btn=q.parentElement?q.parentElement.querySelector('button'):null;
+  if(btn)btn.addEventListener('click',function(e){
+   if(window.innerWidth<=760&&typeof openGlobalSearch==='function'){
+    e.preventDefault();e.stopImmediatePropagation();openGlobalSearch();}},true);
+ }
+ /* hide any truly empty header button (no text, no label) */
+ document.querySelectorAll('header > button').forEach(function(b){
+  if(!b.textContent.trim()&&!b.getAttribute('aria-label'))b.style.display='none';});
+}
+var _r73=render;render=function(v){var o=_r73(v);try{fix73()}catch(e){}return o};
+setInterval(function(){try{fix73()}catch(e){}},1200);fix73();
+window.__v73={fix73:fix73};
 })();
 </script>
 </body>
