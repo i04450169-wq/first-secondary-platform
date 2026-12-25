@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v60';
+const APP_VERSION='v61';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -8964,6 +8964,283 @@ function enhance60(){
 try{new MutationObserver(function(){try{enhance60()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 try{enhance60()}catch(e){console.warn('v60 landing',e)}
 window.__v60={stats60:stats60,enhance60:enhance60};
+})();
+</script>
+
+<!-- ===== v61: exam timer polish + flag-for-review + pre-submit review (scoped, original) ===== -->
+<style id="v61-style">
+.v21-test .v21-timerbar.v61-timer{position:sticky;top:8px;z-index:60;align-items:center;background:linear-gradient(120deg,#052e24,#075e4f 60%,#0e7c66);border:1.5px solid rgba(232,163,61,.65);border-radius:18px;box-shadow:0 12px 30px rgba(5,46,40,.35);transition:background .4s ease}
+.v21-test .v21-timerbar.v61-timer #v21Left{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:1.5px;direction:ltr;display:inline-block}
+.v21-test .v21-timerbar.v61-warn{background:linear-gradient(120deg,#7c2d12,#b45309 60%,#d97706)}
+.v21-test .v21-timerbar.v61-danger{background:linear-gradient(120deg,#7f1d1d,#b91c1c 60%,#dc2626);animation:v61pulse 1s ease-in-out infinite}
+@keyframes v61pulse{0%,100%{box-shadow:0 12px 30px rgba(185,28,28,.35)}50%{box-shadow:0 12px 38px rgba(220,38,38,.75)}}
+.v61-track{flex:1 1 100%;height:10px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
+.v61-track i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#e8a33d,#f6c453);transition:width .5s linear}
+.v61-warn .v61-track i{background:linear-gradient(90deg,#fde68a,#f59e0b)}
+.v61-danger .v61-track i{background:#fff}
+.v61-ansbar{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:14px}
+.v61-ansbar .v61-track{flex:1;height:8px}
+.v61-ansbar .v61-track i{background:linear-gradient(90deg,#2dd4a8,#5eead4);transition:width .3s ease}
+.v21-q.v61-flagged{border-color:#d97706!important;box-shadow:0 0 0 2px rgba(217,119,6,.35),0 10px 24px rgba(217,119,6,.14)}
+.v61-flagbtn{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;min-height:38px;transition:transform .15s ease,background .2s ease,color .2s ease,border-color .2s ease}
+.v61-flagbtn:hover{border-color:#d97706;color:#b45309}
+.v61-flagbtn:active{transform:scale(.95)}
+.v61-flagbtn[aria-pressed="true"]{background:linear-gradient(135deg,#d97706,#b45309);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(217,119,6,.4)}
+.v61-flagbadge{display:inline-block;margin:2px 0 10px;background:rgba(217,119,6,.15);color:#b45309;border:1.5px solid rgba(217,119,6,.55);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:900}
+:root[data-theme=dark] .v61-flagbadge{color:#fbbf24}
+.v61-review{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:18px;margin:16px 0;box-shadow:var(--shadow)}
+.v61-review h3{margin:0 0 4px;font-size:19px}
+.v61-review .v61-sub{margin:0 0 12px;color:var(--muted);font-weight:700;line-height:1.8}
+.v61-counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.v61-count{border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;background:rgba(14,124,102,.12);color:#075e4f}
+.v61-count.miss{background:rgba(220,38,38,.12);color:#b91c1c}
+.v61-count.flag{background:rgba(217,119,6,.15);color:#b45309}
+:root[data-theme=dark] .v61-count{color:#5eead4}
+:root[data-theme=dark] .v61-count.miss{color:#fca5a5}
+:root[data-theme=dark] .v61-count.flag{color:#fbbf24}
+.v61-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.v61-chip{position:relative;width:44px;height:44px;border-radius:14px;border:2px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:16px;font-weight:900;cursor:pointer;transition:transform .15s ease,background .2s ease,color .2s ease}
+.v61-chip:active{transform:scale(.92)}
+.v61-chip.done{background:linear-gradient(135deg,#075e4f,#0e7c66);border-color:transparent;color:#fff}
+.v61-chip.flagged{border-color:#d97706;box-shadow:0 0 0 2px rgba(217,119,6,.35)}
+.v61-chip.flagged:after{content:"🚩";position:absolute;top:-11px;inset-inline-end:-7px;font-size:14px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.v61-filters{display:flex;flex-wrap:wrap;gap:8px}
+.v61-filter{border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;min-height:42px;transition:transform .15s ease}
+.v61-filter:active{transform:scale(.95)}
+.v61-filter[aria-pressed="true"]{background:linear-gradient(135deg,#052e24,#0e7c66);border-color:transparent;color:#fff}
+.v61-empty{display:none;text-align:center;color:var(--muted);font-weight:800;padding:18px 10px;margin:0}
+.v61-review .v61-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.v61-jump{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#e8a33d,#d97706);color:#fff;box-shadow:0 8px 20px rgba(217,119,6,.35);min-height:44px}
+.v61-jump:active{transform:scale(.96)}
+.v61-jump:disabled{opacity:.45;box-shadow:none;cursor:default}
+.v61-clearflags{border:1.5px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:11px 16px;font:inherit;font-weight:900;cursor:pointer;min-height:44px}
+.v21-q.v61-flash{animation:v61flash 1.2s ease}
+@keyframes v61flash{0%{box-shadow:0 0 0 4px rgba(232,163,61,.85)}100%{box-shadow:0 0 0 0 rgba(232,163,61,0)}}
+@media(max-width:520px){.v21-test .v21-timerbar.v61-timer{top:6px}.v21-test .v21-timerbar.v61-timer #v21Left{font-size:21px}.v61-chip{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.v21-test .v21-timerbar.v61-danger{animation:none}.v61-track i,.v61-chip,.v61-flagbtn,.v61-filter{transition:none}.v21-q.v61-flash{animation:none;box-shadow:0 0 0 3px rgba(232,163,61,.8)}}
+</style>
+<script>
+/* ===== v61 layer: DOM-scoped only. Enhances the live timed test (.v21-test
+   with #v21Left) and the solution view; never touches answers, scoring,
+   deadlines or the submit flow. Flags persist per question text hash. ===== */
+(function(){
+var KEY61='v61flags';
+function flags61(){try{var a=JSON.parse(localStorage.getItem(KEY61)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveFlags61(a){try{localStorage.setItem(KEY61,JSON.stringify(a.slice(-300)))}catch(e){}}
+function hash61(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'q'+h.toString(36)}
+function qText61(q){var b=q.querySelector('p b')||q.querySelector('p');return b?b.textContent.trim():q.textContent.trim().slice(0,200)}
+function qs61(card){return Array.prototype.slice.call(card.querySelectorAll('.v21-q'))}
+function answered61(q){return !!q.querySelector('.v21-opt.sel,.opt.sel')}
+function isFlag61(q){return flags61().indexOf(q.dataset.v61hash)>=0}
+
+function applyFilter61(card){
+ var f=card.dataset.v61filter||'all',shown=0;
+ qs61(card).forEach(function(q){
+  var show=true;
+  if(f==='miss')show=!answered61(q)&&!q.classList.contains('right')&&!q.classList.contains('wrong');
+  else if(f==='flag')show=isFlag61(q);
+  else if(f==='right')show=q.classList.contains('right');
+  else if(f==='wrong')show=q.classList.contains('wrong');
+  q.style.display=show?'':'none';if(show)shown++;
+ });
+ var empty=card.querySelector('.v61-empty');
+ if(empty)empty.style.display=shown?'none':'block';
+ card.querySelectorAll('.v61-filter').forEach(function(b){
+  b.setAttribute('aria-pressed',String(b.dataset.v61f===f));
+ });
+}
+function refresh61(card){
+ var qs=qs61(card),done=0,flag=0;
+ qs.forEach(function(q,i){
+  var a=answered61(q),fl=isFlag61(q);
+  if(a)done++;if(fl)flag++;
+  q.classList.toggle('v61-flagged',fl);
+  var btn=q.querySelector('.v61-flagbtn');
+  if(btn){btn.setAttribute('aria-pressed',String(fl));
+   btn.textContent=fl?'🚩 معلّم للمراجعة — دوس تشيل العلامة':'🏳️ علّم السؤال ده للمراجعة';}
+  var chip=card.querySelector('.v61-chip[data-v61i="'+i+'"]');
+  if(chip){chip.classList.toggle('done',a);chip.classList.toggle('flagged',fl);
+   chip.setAttribute('aria-label','سؤال '+(i+1)+(a?' — اتجاوب':' — لسه من غير إجابة')+(fl?' — معلّم للمراجعة':''));}
+ });
+ var c=function(sel,txt){var el=card.querySelector(sel);if(el)el.textContent=txt};
+ c('.v61-count.done','✅ اتجاوب: '+done+' من '+qs.length);
+ c('.v61-count.miss','⬜ لسه: '+(qs.length-done));
+ c('.v61-count.flag','🚩 معلّم: '+flag);
+ var ansFill=card.querySelector('.v61-ansbar .v61-track i');
+ if(ansFill)ansFill.style.width=(qs.length?Math.round(done/qs.length*100):0)+'%';
+ var ansTxt=card.querySelector('.v61-ansbar b');
+ if(ansTxt)ansTxt.textContent=done+'/'+qs.length;
+ var jumpMiss=card.querySelector('[data-v61jump="miss"]');
+ if(jumpMiss)jumpMiss.disabled=done>=qs.length;
+ var jumpFlag=card.querySelector('[data-v61jump="flag"]');
+ if(jumpFlag)jumpFlag.disabled=!flag;
+ applyFilter61(card);
+}
+function jump61(card,i){
+ card.dataset.v61filter='all';applyFilter61(card);
+ var q=qs61(card)[i];if(!q)return;
+ q.scrollIntoView({behavior:'smooth',block:'center'});
+ q.classList.remove('v61-flash');void q.offsetWidth;q.classList.add('v61-flash');
+ setTimeout(function(){q.classList.remove('v61-flash')},1400);
+}
+function reviewPanel61(card,solution){
+ var qs=qs61(card);
+ var panel=document.createElement('section');
+ panel.className='v61-review';panel.id=solution?'v61solreview':'v61review';
+ panel.setAttribute('aria-label',solution?'مراجعة الحل':'مراجعة قبل التسليم');
+ var right=qs.filter(function(q){return q.classList.contains('right')}).length;
+ var wrong=qs.filter(function(q){return q.classList.contains('wrong')}).length;
+ panel.innerHTML='<h3>'+(solution?'🔍 راجع الحل على مهلك':'🧭 راجع قبل ما تسلّم')+'</h3>'
+  +'<p class="v61-sub">'+(solution
+    ?'فلتر الأسئلة الصح والغلط والمعلّمة، ودوس على أي رقم تروح للسؤال على طول.'
+    :'دوس على رقم أي سؤال تروحله، وعلّم اللي شاكك فيه بـ🚩 عشان ترجعله قبل التسليم.')+'</p>'
+  +(solution
+    ?'<div class="v61-counts"><span class="v61-count done">✅ صح: '+right+'</span>'
+     +'<span class="v61-count miss">❌ غلط أو فاضي: '+wrong+'</span>'
+     +'<span class="v61-count flag">🚩 معلّم: 0</span></div>'
+    :'<div class="v61-counts"><span class="v61-count done">✅ اتجاوب: 0</span>'
+     +'<span class="v61-count miss">⬜ لسه: 0</span>'
+     +'<span class="v61-count flag">🚩 معلّم: 0</span></div>')
+  +'<div class="v61-chips">'+qs.map(function(q,i){
+     return '<button type="button" class="v61-chip" data-v61i="'+i+'" aria-label="سؤال '+(i+1)+'">'+(i+1)+'</button>';
+    }).join('')+'</div>'
+  +'<div class="v61-filters" role="group" aria-label="فلترة الأسئلة">'
+  +'<button type="button" class="v61-filter" data-v61f="all" aria-pressed="true">الكل</button>'
+  +(solution
+    ?'<button type="button" class="v61-filter" data-v61f="right" aria-pressed="false">✅ الصح بس</button>'
+     +'<button type="button" class="v61-filter" data-v61f="wrong" aria-pressed="false">❌ الغلط بس</button>'
+    :'<button type="button" class="v61-filter" data-v61f="miss" aria-pressed="false">⬜ اللي لسه ما اتجاوبش</button>')
+  +'<button type="button" class="v61-filter" data-v61f="flag" aria-pressed="false">🚩 المعلّمة بس</button>'
+  +'</div>'
+  +(solution?'':'<div class="v61-actions">'
+    +'<button type="button" class="v61-jump" data-v61jump="miss">⬜ روح لأول سؤال فاضي</button>'
+    +'<button type="button" class="v61-jump" data-v61jump="flag">🚩 روح لأول سؤال معلّم</button>'
+    +'<button type="button" class="v61-clearflags">شيل كل العلامات</button></div>');
+ panel.querySelectorAll('.v61-chip').forEach(function(chip){
+  chip.onclick=function(){jump61(card,parseInt(chip.dataset.v61i,10)||0)};
+ });
+ panel.querySelectorAll('.v61-filter').forEach(function(b){
+  b.onclick=function(){card.dataset.v61filter=b.dataset.v61f;applyFilter61(card)};
+ });
+ var jm=panel.querySelector('[data-v61jump="miss"]');
+ if(jm)jm.onclick=function(){var i=qs61(card).findIndex(function(q){return !answered61(q)});if(i>=0)jump61(card,i)};
+ var jf=panel.querySelector('[data-v61jump="flag"]');
+ if(jf)jf.onclick=function(){var i=qs61(card).findIndex(function(q){return isFlag61(q)});if(i>=0)jump61(card,i)};
+ var cf=panel.querySelector('.v61-clearflags');
+ if(cf)cf.onclick=function(){
+  var mine=qs61(card).map(function(q){return q.dataset.v61hash});
+  saveFlags61(flags61().filter(function(h){return mine.indexOf(h)<0}));
+  refresh61(card);
+  if(window.toast)toast('اتشالت علامات المراجعة من الأسئلة دي');
+ };
+ return panel;
+}
+function enhanceTest61(card){
+ if(card.dataset.v61)return;card.dataset.v61='1';
+ var qs=qs61(card);if(!qs.length)return;
+ /* flag buttons */
+ qs.forEach(function(q){
+  q.dataset.v61hash=hash61(qText61(q));
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='v61-flagbtn';btn.setAttribute('aria-pressed','false');
+  btn.onclick=function(){
+   var a=flags61(),h=q.dataset.v61hash,i=a.indexOf(h);
+   if(i>=0)a.splice(i,1);else a.push(h);
+   saveFlags61(a);refresh61(card);
+  };
+  var h3=q.querySelector('h3');
+  if(h3&&h3.nextSibling)q.insertBefore(btn,h3.nextSibling);
+  else if(h3)q.appendChild(btn);
+  else q.insertBefore(btn,q.firstChild);
+ });
+ /* timer polish: sticky bar + time track + answered track */
+ var bar=card.querySelector('.v21-timerbar');
+ if(bar){
+  bar.classList.add('v61-timer');
+  bar.setAttribute('role','timer');
+  var track=document.createElement('div');track.className='v61-track';
+  track.setAttribute('aria-hidden','true');track.innerHTML='<i></i>';
+  bar.appendChild(track);
+  var ans=document.createElement('div');ans.className='v61-ansbar';
+  ans.innerHTML='<span>📝 تقدمك</span><div class="v61-track" aria-hidden="true"><i style="width:0%"></i></div><b>0/'+qs.length+'</b>';
+  bar.appendChild(ans);
+ }
+ /* review panel right before the submit button */
+ var panel=reviewPanel61(card,false);
+ var submit=card.querySelector('.v21-submit');
+ if(submit)card.insertBefore(panel,submit);else card.appendChild(panel);
+ var empty=document.createElement('p');empty.className='v61-empty';
+ empty.textContent='مفيش أسئلة في الفلتر ده دلوقتي 🎉';
+ if(submit)card.insertBefore(empty,submit);else card.appendChild(empty);
+ card.addEventListener('click',function(){setTimeout(function(){refresh61(card)},30)});
+ refresh61(card);
+}
+function enhanceSolution61(card){
+ if(card.dataset.v61sol)return;card.dataset.v61sol='1';
+ var qs=qs61(card);if(!qs.length)return;
+ qs.forEach(function(q){
+  q.dataset.v61hash=hash61(qText61(q).replace(/^\d+\.\s*/,''));
+  if(isFlag61(q)){
+   var badge=document.createElement('span');badge.className='v61-flagbadge';
+   badge.textContent='🚩 كنت معلّم السؤال ده للمراجعة';
+   q.insertBefore(badge,q.firstChild);
+   q.classList.add('v61-flagged');
+  }
+ });
+ var panel=reviewPanel61(card,true);
+ card.insertBefore(panel,qs[0]);
+ var empty=document.createElement('p');empty.className='v61-empty';
+ empty.textContent='مفيش أسئلة في الفلتر ده 🎉';
+ card.insertBefore(empty,qs[0]);
+ /* counts + chips reflect right/wrong/flagged */
+ var flag=qs.filter(function(q){return isFlag61(q)}).length;
+ var fc=panel.querySelector('.v61-count.flag');
+ if(fc)fc.textContent='🚩 معلّم: '+flag;
+ qs.forEach(function(q,i){
+  var chip=panel.querySelector('.v61-chip[data-v61i="'+i+'"]');
+  if(chip){chip.classList.toggle('done',q.classList.contains('right'));
+   chip.classList.toggle('flagged',isFlag61(q));
+   chip.setAttribute('aria-label','سؤال '+(i+1)+(q.classList.contains('right')?' — صح':' — غلط أو فاضي')+(isFlag61(q)?' — معلّم للمراجعة':''));}
+ });
+}
+/* ---- timer watcher: colour states + one-time warnings ---- */
+var lastEl61=null,warned61={},total61=0;
+function tick61(){
+ var el=document.getElementById('v21Left');
+ if(!el){lastEl61=null;return}
+ var card=el.closest('.v21-test');if(!card)return;
+ if(el!==lastEl61){
+  lastEl61=el;warned61={};
+  var title=(card.querySelector('h2')||{}).textContent||'';
+  total61=/واجب/.test(title)?15*60:20*60;
+ }
+ var m=/(\d+):(\d{2})/.exec(el.textContent||'');
+ if(!m)return;
+ var left=(parseInt(m[1],10)||0)*60+(parseInt(m[2],10)||0);
+ if(left>total61)total61=left;
+ var bar=card.querySelector('.v61-timer');if(!bar)return;
+ bar.classList.toggle('v61-danger',left<=60);
+ bar.classList.toggle('v61-warn',left>60&&left<=300);
+ var fill=bar.querySelector('.v61-track i');
+ if(fill)fill.style.width=(total61?Math.max(0,Math.min(100,left/total61*100)):0)+'%';
+ bar.setAttribute('aria-label','الوقت الباقي '+el.textContent);
+ if(left<=300&&left>60&&!warned61.five){warned61.five=1;
+  if(window.toast)toast('⏰ فاضل ٥ دقايق — راجع المعلّم والفاضي بسرعة');}
+ if(left<=60&&left>0&&!warned61.one){warned61.one=1;
+  if(window.toast)toast('🚨 فاضل دقيقة واحدة! سلّم قبل ما الوقت يخلص',true);}
+}
+function scan61(){
+ document.querySelectorAll('.v21-test').forEach(function(card){
+  try{
+   if(card.querySelector('#v21Left'))enhanceTest61(card);
+   else if(card.querySelector('.v21-q.right,.v21-q.wrong'))enhanceSolution61(card);
+  }catch(e){console.warn('v61',e)}
+ });
+}
+try{new MutationObserver(function(){scan61()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(function(){try{tick61()}catch(e){}},500);
+try{scan61()}catch(e){console.warn('v61',e)}
+window.__v61={scan61:scan61,flags61:flags61,hash61:hash61,refresh61:refresh61};
 })();
 </script>
 
