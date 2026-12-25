@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v52';
+const APP_VERSION='v53';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -6768,6 +6768,333 @@ try{new MutationObserver(queue52).observe(document.body,
 window.__v52={a11y52:a11y52,enhance52:enhance52,setOffline52:setOffline52,
  setOnline52:setOnline52,standalone52:standalone52,snoozed52:snoozed52,
  maybeShowInstall52:maybeShowInstall52};
+})();
+</script>
+<!-- ===== v53: study plan polish + weekly goal + streak calendar (scoped, original) ===== -->
+<style id="v53-style">
+.v53-box{margin-top:14px;border-top:.5px dashed rgba(7,94,79,.35);padding-top:14px}
+.v53-pace{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.v53-pace span{border:.5px solid var(--border);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:900;color:var(--muted)}
+.v53-pace span.good{color:#067647;border-color:rgba(6,118,71,.45)}
+.v53-pace span.warn{color:#b45309;border-color:rgba(180,83,9,.5)}
+.v53-pace span.gold{color:#92400e;border-color:rgba(232,163,61,.65);background:rgba(232,163,61,.14)}
+:root[data-theme=dark] .v53-pace span.good{color:#5eead4}
+:root[data-theme=dark] .v53-pace span.warn{color:#fcd34d}
+:root[data-theme=dark] .v53-pace span.gold{color:#fcd34d}
+.v53-today h4{margin:0 0 10px;color:#075e4f}
+:root[data-theme=dark] .v53-today h4{color:#5eead4}
+.v53-lesson{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:.5px solid rgba(7,94,79,.14);text-align:right}
+.v53-lesson:first-of-type{border-top:0;padding-top:2px}
+.v53-lesson .tx{flex:1;min-width:0}
+.v53-lesson .tx small{display:block;font-weight:900;color:var(--muted);font-size:12px}
+.v53-lesson .tx b{display:block;line-height:1.55;font-size:15px}
+.v53-lesson button{flex:none;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:900;cursor:pointer;min-height:46px;background:linear-gradient(135deg,#075e4f,#0e7c66);color:#fff;box-shadow:0 8px 20px rgba(7,94,79,.28)}
+.v53-lesson button:active{transform:scale(.96)}
+.v53-weekbar{height:12px;border-radius:999px;background:rgba(7,94,79,.14);overflow:hidden;margin:12px 0 6px}
+.v53-weekbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0e7c66,#159a7c 55%,#e8a33d);transition:width .45s cubic-bezier(.32,.72,0,1)}
+.v53-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 4px}
+.v53-days div{text-align:center;font-size:11px;font-weight:900;color:var(--muted)}
+.v53-days b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 3px;border-radius:50%;border:.5px solid var(--border);background:var(--card);font-size:13px;color:var(--muted)}
+.v53-days div.on b{background:linear-gradient(135deg,#075e4f,#0e7c66);color:#fff;border-color:transparent}
+.v53-days div.today b{box-shadow:0 0 0 3px rgba(232,163,61,.65)}
+.v53-days div.future{opacity:.45}
+.v53-step{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.v53-step button{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(7,94,79,.4);background:transparent;color:inherit;font:inherit;font-size:20px;font-weight:900;cursor:pointer}
+.v53-step button:active{transform:scale(.94)}
+.v53-step span{font-weight:900;color:var(--muted);font-size:13px}
+.v53-cal-card{border:.5px solid rgba(7,94,79,.18);border-radius:26px;padding:18px;margin:14px 0;background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .v53-cal-card{background:rgba(255,255,255,.05)}
+.v53-cal-card h3{margin:0 0 4px;color:#075e4f}
+:root[data-theme=dark] .v53-cal-card h3{color:#5eead4}
+.v53-cal-sub{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:13px;line-height:1.8}
+.v53-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.v53-cal .dow{text-align:center;font-size:11px;font-weight:900;color:var(--muted);padding-bottom:2px}
+.v53-cell{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:900;border:.5px solid rgba(7,94,79,.16);background:rgba(7,94,79,.05);color:var(--muted);position:relative}
+.v53-cell.l1{background:rgba(14,124,102,.28);color:#075e4f}
+.v53-cell.l2{background:rgba(14,124,102,.55);color:#fff}
+.v53-cell.l3{background:linear-gradient(140deg,#075e4f,#0e7c66);color:#fff}
+.v53-cell.l4{background:linear-gradient(140deg,#b45309,#e8a33d);color:#fff}
+:root[data-theme=dark] .v53-cell.l1{color:#5eead4}
+.v53-cell.today{box-shadow:0 0 0 3px rgba(232,163,61,.7)}
+.v53-cal-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.v53-cal-stats div{flex:1;min-width:96px;text-align:center;border:.5px solid var(--border);background:var(--card);border-radius:17px;padding:10px 6px}
+.v53-cal-stats b{display:block;font-size:20px;color:#075e4f;line-height:1.3}
+:root[data-theme=dark] .v53-cal-stats b{color:#5eead4}
+.v53-cal-stats span{font-size:12px;font-weight:800;color:var(--muted)}
+.v53-legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:800;color:var(--muted)}
+.v53-legend i{width:16px;height:16px;border-radius:5px;display:inline-block;border:.5px solid rgba(7,94,79,.2)}
+@media(max-width:430px){.v53-cell{border-radius:9px;font-size:12px}.v53-days b{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.v53-weekbar i,.v53-lesson button,.v53-step button{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+function esc53(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function me53(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function view53(){try{return typeof view!=='undefined'?view:''}catch(e){return ''}}
+var DAY=864e5;
+function dayKey53(ts){var d=new Date(ts);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function startOfDay53(ts){var d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()}
+
+/* activity per local day from real records only:
+   lessons finished (doneAt) + lessons opened (watch) + daily challenge days */
+function activity53(u){
+ var map={};
+ function add(key,n){if(key)map[key]=(map[key]||0)+(n||1)}
+ var doneAt=(u&&u.doneAt)||{};
+ Object.keys(doneAt).forEach(function(id){
+  var t=+doneAt[id];if(t>0)add(dayKey53(t),2)});
+ ((u&&u.watch)||[]).forEach(function(w){
+  if(w&&+w.at>0)add(dayKey53(+w.at),1)});
+ var daily=(u&&u.daily)||{};
+ Object.keys(daily).forEach(function(k){if(daily[k])add(k,1)});
+ return map;
+}
+function lessonsDoneBetween53(u,from,to){
+ var doneAt=(u&&u.doneAt)||{},n=0;
+ Object.keys(doneAt).forEach(function(id){
+  var t=+doneAt[id];if(t>=from&&t<to)n++});
+ return n;
+}
+/* pace: needed per day vs actual last-7-days pace, honest projection */
+function pace53(u){
+ var plan=null;
+ try{plan=(typeof studyPlan==='function')?studyPlan(u):null}catch(e){}
+ if(!plan)return null;
+ var now=Date.now(),todayStart=startOfDay53(now);
+ var doneToday=lessonsDoneBetween53(u,todayStart,todayStart+DAY);
+ var last7=lessonsDoneBetween53(u,todayStart-6*DAY,todayStart+DAY);
+ var perDayPace=last7/7;
+ var finishDays=(plan.totalRem>0&&perDayPace>0)
+  ?Math.ceil(plan.totalRem/perDayPace):null;
+ return {days:plan.days,totalRem:plan.totalRem,needPerDay:plan.perDay,
+  doneToday:doneToday,last7:last7,perDayPace:perDayPace,
+  finishDays:finishDays,
+  onTrack:plan.totalRem===0||(finishDays!=null&&finishDays<=plan.days),
+  rows:plan.rows};
+}
+/* today's suggested lessons: weakest subjects first, unfinished, in order */
+function todayLessons53(u,limit){
+ var all=[];
+ try{all=(typeof lessons==='function')?lessons():[]}catch(e){}
+ var done={};((u&&u.done)||[]).forEach(function(id){done[id]=1});
+ var pctBySubj={};
+ try{
+  (typeof SUBJECTS!=='undefined'?SUBJECTS:[]).forEach(function(s){
+   pctBySubj[s]=(typeof progress==='function')?progress(u,s).pct:0});
+ }catch(e){}
+ return all.filter(function(l){return l&&!done[l.id]})
+  .map(function(l,i){return {l:l,i:i,p:(pctBySubj[l.subject]==null?0:pctBySubj[l.subject])}})
+  .sort(function(a,b){return (a.p-b.p)||(a.i-b.i)})
+  .slice(0,limit||4).map(function(x){return x.l});
+}
+/* current week (Monday start, same as weekStart) day-by-day */
+function week53(u){
+ var ws=null;
+ try{ws=(typeof weekStart==='function')?weekStart():null}catch(e){}
+ if(ws==null){var d=new Date();d.setHours(0,0,0,0);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));ws=d.getTime()}
+ var todayStart=startOfDay53(Date.now());
+ var names=['الاتنين','التلات','الأربع','الخميس','الجمعة','السبت','الأحد'];
+ var days=[];
+ for(var i=0;i<7;i++){
+  var from=ws+i*DAY;
+  days.push({name:names[i],from:from,
+   done:lessonsDoneBetween53(u,from,from+DAY),
+   today:from===todayStart,future:from>todayStart});
+ }
+ var wd=0;try{wd=(typeof weeklyDone==='function')?weeklyDone(u)
+  :days.reduce(function(a,d){return a+d.done},0)}catch(e){}
+ var wt=(u&&u.weeklyTarget)||10;
+ var daysLeft=days.filter(function(d){return !d.future}).length;
+ var remainingDays=Math.max(1,7-daysLeft+1); /* including today */
+ return {days:days,wd:wd,wt:wt,
+  pct:wt?Math.min(100,Math.round(wd/wt*100)):0,
+  left:Math.max(0,wt-wd),remainingDays:remainingDays,
+  needPerDay:Math.max(0,Math.ceil(Math.max(0,wt-wd)/remainingDays))};
+}
+function findCard53(text){
+ var found=null;
+ document.querySelectorAll('#app .card').forEach(function(c){
+  if(found)return;
+  var h=c.querySelector('h3');
+  if(h&&h.textContent.indexOf(text)>-1)found=c;
+ });
+ return found;
+}
+function sig53(u){
+ return [(u.done||[]).length,Object.keys(u.doneAt||{}).length,
+  (u.watch||[]).length,Object.keys(u.daily||{}).length,
+  u.weeklyTarget||10,u.streak||0,dayKey53(Date.now())].join('|');
+}
+
+/* ---------- study plan polish (inside the existing plan card) ---------- */
+function plan53(){
+ if(view53()!=='home')return;
+ var u=me53();if(!u)return;
+ var card=findCard53('خطة مذاكرة');if(!card)return;
+ var pace=pace53(u);if(!pace)return;
+ var sig=sig53(u);
+ var box=card.querySelector('#v53plan');
+ if(box&&box.dataset.sig===sig)return;
+ if(!box){box=document.createElement('div');box.id='v53plan';box.className='v53-box';
+  card.appendChild(box)}
+ box.dataset.sig=sig;
+ var html='<div class="v53-pace">';
+ if(pace.totalRem===0){
+  html+='<span class="gold">🏆 خلصت كل الدروس — راجع وحل امتحانات شاملة</span>';
+ }else{
+  html+='<span class="'+(pace.doneToday>=pace.needPerDay?'good':'warn')+'">'
+   +(pace.doneToday>=pace.needPerDay?'✅':'⏳')+' النهارده خلصت '
+   +pace.doneToday+' من هدف '+pace.needPerDay+' درس</span>';
+  if(pace.finishDays!=null){
+   html+='<span class="'+(pace.onTrack?'good':'warn')+'">'
+    +(pace.onTrack?'🚀 على معدلك آخر 7 أيام هتخلص قبل الامتحان'
+                 :'⚠️ على معدلك آخر 7 أيام هتحتاج '+pace.finishDays
+                   +' يوم والامتحان بعد '+pace.days+' — زوّد شوية 💪')
+    +'</span>';
+  }else{
+   html+='<span>📈 خلّص أول درس والخطة هتحسب معدلك وتقولك هتخلص إمتى</span>';
+  }
+ }
+ html+='</div>';
+ var picks=todayLessons53(u,Math.max(2,Math.min(4,pace.needPerDay||3)));
+ if(picks.length){
+  html+='<div class="v53-today"><h4>🎯 دروس النهارده المقترحة (الأضعف الأول)</h4>'
+   +picks.map(function(l){
+     return '<div class="v53-lesson"><div class="tx"><small>'
+      +esc53(l.subject)+'</small><b>'+esc53(l.title)+'</b></div>'
+      +'<button type="button" data-v53open="'+esc53(l.id)+'">▶️ ابدأ</button></div>';
+    }).join('')+'</div>';
+ }
+ box.innerHTML=html;
+ box.querySelectorAll('[data-v53open]').forEach(function(b){
+  b.onclick=function(){
+   if(typeof openLesson==='function')openLesson(b.getAttribute('data-v53open'))};
+ });
+}
+
+/* ---------- weekly goal polish (home + profile goal cards) ---------- */
+function weekly53(){
+ var v=view53();if(v!=='home'&&v!=='profile')return;
+ var u=me53();if(!u)return;
+ var card=findCard53('هدفي الأسبوعي');if(!card)return;
+ var w=week53(u),sig=sig53(u);
+ var box=card.querySelector('#v53week');
+ if(box&&box.dataset.sig===sig)return;
+ if(!box){box=document.createElement('div');box.id='v53week';box.className='v53-box';
+  card.appendChild(box)}
+ box.dataset.sig=sig;
+ var msg=w.left===0?'🎉 قفلت هدف الأسبوع، وحش!'
+  :(w.pct>=50?'🔥 عدّيت نص الهدف — فاضل '+w.left+' دروس في '
+     +w.remainingDays+' أيام (حوالي '+w.needPerDay+' في اليوم)'
+   :'💪 فاضل '+w.left+' دروس في '+w.remainingDays
+     +' أيام — يعني حوالي '+w.needPerDay+' درس في اليوم');
+ box.innerHTML='<div class="v53-weekbar" role="progressbar" aria-valuemin="0" '
+  +'aria-valuemax="100" aria-valuenow="'+w.pct+'" aria-label="تقدم هدف الأسبوع">'
+  +'<i style="width:'+w.pct+'%"></i></div>'
+  +'<p style="margin:0;font-weight:800;color:var(--muted)">'+msg+'</p>'
+  +'<div class="v53-days">'+w.days.map(function(d){
+     return '<div class="'+(d.done>0?'on':'')+(d.today?' today':'')
+      +(d.future?' future':'')+'"><b>'+(d.done>0?d.done:'·')+'</b>'
+      +d.name+'</div>';
+    }).join('')+'</div>'
+  +'<div class="v53-step"><button type="button" data-v53step="-1" '
+  +'aria-label="قلل الهدف الأسبوعي">−</button>'
+  +'<span>ظبط هدفك درس درس: <b>'+w.wt+'</b> درس في الأسبوع</span>'
+  +'<button type="button" data-v53step="1" '
+  +'aria-label="زوّد الهدف الأسبوعي">+</button></div>';
+ box.querySelectorAll('[data-v53step]').forEach(function(b){
+  b.onclick=function(){
+   var n=Math.max(1,Math.min(50,(u.weeklyTarget||10)
+    +parseInt(b.getAttribute('data-v53step'),10)));
+   if(typeof setWeeklyTarget==='function')setWeeklyTarget(n);
+   else{u.weeklyTarget=n;if(typeof render==='function')render(view53())}
+  };
+ });
+}
+
+/* ---------- streak calendar: last 28 days of real activity ---------- */
+function calendar53(){
+ if(view53()!=='home')return;
+ var u=me53();if(!u)return;
+ var sig=sig53(u);
+ var old=document.getElementById('v53cal');
+ if(old&&old.dataset.sig===sig)return;
+ var act=activity53(u);
+ var todayStart=startOfDay53(Date.now());
+ /* align to Monday of the week containing (today - 27d) */
+ var first=todayStart-27*DAY;
+ var fd=new Date(first);
+ first=startOfDay53(first-((fd.getDay()+6)%7)*DAY);
+ var cells=[],activeDays=0,best=0,lessons28=0;
+ var dow=['الاتنين','التلات','الأربع','الخميس','الجمعة','السبت','الأحد'];
+ dow.forEach(function(n){cells.push('<div class="dow">'+n+'</div>')});
+ for(var i=0;i<35;i++){
+  var from=first+i*DAY;
+  if(from>todayStart){cells.push('<div></div>');continue}
+  var key=dayKey53(from),score=act[key]||0;
+  var done=lessonsDoneBetween53(u,from,from+DAY);
+  if(from>=todayStart-27*DAY){lessons28+=done;
+   if(score>0)activeDays++;if(done>best)best=done}
+  var lvl=score===0?0:score<=1?1:score<=3?2:score<=5?3:4;
+  var label=key;
+  try{label=new Date(from).toLocaleDateString('ar-EG-u-nu-arab',
+   {weekday:'long',day:'numeric',month:'long'})}catch(e){}
+  cells.push('<div class="v53-cell l'+lvl+(from===todayStart?' today':'')+'" '
+   +'title="'+esc53(label)+' — '+done+' درس خلصته">'
+   +new Date(from).getDate()+'</div>');
+ }
+ var sec=old||document.createElement('section');
+ sec.id='v53cal';sec.className='v53-cal-card';sec.dataset.sig=sig;
+ sec.innerHTML='<h3>🔥 تقويم السلسلة — آخر 4 أسابيع</h3>'
+  +'<p class="v53-cal-sub">كل يوم ملوّن يعني ذاكرت فيه فعلًا (درس خلصته أو فتحته أو تحدي اليوم). '
+  +'الذهبي يعني يوم تقيل. حافظ على السلسلة ما تتقطعش 💪</p>'
+  +'<div class="v53-cal" role="img" aria-label="تقويم نشاط المذاكرة آخر 28 يوم">'
+  +cells.join('')+'</div>'
+  +'<div class="v53-cal-stats">'
+  +'<div><b>🔥 '+(u.streak||0)+'</b><span>يوم متتالي دلوقتي</span></div>'
+  +'<div><b>'+activeDays+' / 28</b><span>يوم نشاط آخر 4 أسابيع</span></div>'
+  +'<div><b>'+lessons28+'</b><span>درس خلصته في الفترة دي</span></div>'
+  +'<div><b>'+best+'</b><span>أكتر دروس في يوم واحد</span></div>'
+  +'</div>'
+  +'<div class="v53-legend"><span>أقل</span>'
+  +'<i style="background:rgba(7,94,79,.05)"></i>'
+  +'<i style="background:rgba(14,124,102,.28)"></i>'
+  +'<i style="background:rgba(14,124,102,.55)"></i>'
+  +'<i style="background:#0e7c66"></i>'
+  +'<i style="background:#e8a33d"></i><span>أكتر نشاط</span></div>';
+ if(!old){
+  var planCard=findCard53('خطة مذاكرة');
+  var anchor=planCard?(planCard.closest('.grid')||planCard):null;
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+  else{var app=document.getElementById('app');if(app)app.appendChild(sec)}
+ }
+}
+
+function apply53(){
+ try{plan53()}catch(e){console.warn('v53 plan',e)}
+ try{weekly53()}catch(e){console.warn('v53 weekly',e)}
+ try{calendar53()}catch(e){console.warn('v53 calendar',e)}
+}
+var queued53=false;
+function queue53(){if(queued53)return;queued53=true;
+ var run=function(){queued53=false;apply53()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120)}
+try{
+ var _render53=render;
+ render=function(v){_render53(v);queue53()};
+}catch(e){}
+try{new MutationObserver(queue53).observe(document.getElementById('app'),
+ {childList:true,subtree:true})}catch(e){}
+queue53();
+window.__v53={activity53:activity53,pace53:pace53,week53:week53,
+ todayLessons53:todayLessons53,lessonsDoneBetween53:lessonsDoneBetween53,
+ dayKey53:dayKey53,apply53:apply53,plan53:plan53,weekly53:weekly53,
+ calendar53:calendar53};
 })();
 </script>
 </body>
