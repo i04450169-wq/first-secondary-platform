@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v29';
+const APP_VERSION='v30';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3245,6 +3245,77 @@ const _r29=render;
 render=function(v){_r29(v);try{avatar();const q=document.getElementById('v26q');if(q)q.placeholder='ابحث هنا';if((v||view)==='profile')account()}catch(e){console.warn('v29',e)}};
 avatar();setInterval(avatar,1500);
 window.__v29={avatar,account};
+})();
+</script>
+
+<style>
+/* v30 exam/homework: image-like question card + radio rows + navigator */
+.v30-test{max-width:760px;margin:auto}
+.v30-timer{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border-radius:16px;text-align:center;padding:10px;margin:10px auto;max-width:300px;box-shadow:0 8px 20px rgba(220,38,38,.3)}
+.v30-timer small{display:block;background:rgba(255,255,255,.92);color:#991b1b;border-radius:8px;padding:2px 10px;font-weight:900;width:fit-content;margin:0 auto 4px}
+.v30-timer b{font-size:30px;letter-spacing:2px}
+.v30-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.v30-stat{background:var(--card,#fff);border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.v30-stat b{background:#e5e7eb;color:#111;border-radius:8px;padding:2px 12px}
+.v30-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0}
+.v30-chip{width:38px;height:38px;border-radius:10px;border:0;background:#94a3b8;color:#fff;font-weight:900;font-size:16px;cursor:pointer;font:inherit}
+.v30-chip.done{background:#059669}
+.v30-chip.cur{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.35);transform:scale(1.08)}
+.v30-qcard{background:linear-gradient(180deg,#fff,#f8fafc);color:#0f172a;border:2px solid #cbd5e1;border-radius:18px;padding:22px 18px;box-shadow:0 10px 24px rgba(15,23,42,.12);margin:14px 0;position:relative}
+.v30-qcard:before{content:"❓";position:absolute;top:12px;inset-inline-end:14px;background:#dbeafe;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.v30-qnum{color:#047857;font-weight:900;margin:0 0 8px}
+.v30-qtext{font-size:22px;font-weight:900;line-height:1.9;margin:0;text-align:center;padding:6px 8px}
+.v30-opts{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.v30-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card,#fff);color:inherit;border:2px solid var(--border);border-radius:14px;padding:14px 16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:.15s}
+.v30-opt:hover{border-color:#059669}
+.v30-opt .radio{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid #94a3b8;display:grid;place-items:center}
+.v30-opt.sel{border-color:#059669;background:rgba(5,150,105,.10);font-weight:900}
+.v30-opt.sel .radio{border-color:#059669}
+.v30-opt.sel .radio:after{content:"";width:13px;height:13px;border-radius:50%;background:#059669}
+.v30-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.v30-nav button{padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,#0d9488,#059669);color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer}
+.v30-nav button:disabled{opacity:.35;cursor:default}
+.v30-finish{width:100%;padding:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font:inherit;font-size:19px;font-weight:900;cursor:pointer;margin:8px 0}
+.v30-later{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#eab308,#ca8a04);color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+@media(max-width:520px){.v30-qtext{font-size:19px}.v30-stats{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+window.goto30=function(i){if(!test21)return;test21.cur=Math.max(0,Math.min(test21.qs.length-1,i));renderTest21(false)};
+window.answer30=function(j){if(!test21)return;answer21(test21.cur||0,j);renderTest21(false)};
+renderTest21=function(scroll){
+ const main=document.getElementById('app');if(!main||!test21)return;
+ clearInterval(timer21);
+ const lec=test21.lec,kind=test21.kind,qs=test21.qs,answers=test21.answers,isHw=kind==='hw';
+ if(test21.cur==null)test21.cur=Math.max(0,answers.findIndex(a=>a==null));
+ const i=Math.min(test21.cur,qs.length-1);test21.cur=i;
+ const answered=answers.filter(a=>a!=null).length,q=qs[i];
+ main.innerHTML='<div class="card v21-test v30-test">'
+  +'<p style="text-align:center"><span class="lecture-no">محاضرة '+lec.no+'</span> <span class="badge">'+esc(lec.subject)+'</span></p>'
+  +'<h2 style="text-align:center;margin:6px 0">'+(isHw?'📝 واجب المحاضرة ':'🧪 امتحان المحاضرة ')+lec.no+'</h2>'
+  +'<div class="v30-timer"><small>باقي من الزمن :</small><b id="v21Left" dir="ltr">'+fmtLeft21(test21.deadline-Date.now())+'</b></div>'
+  +'<div class="v30-stats"><div class="v30-stat">عدد الأسئلة :<b>'+qs.length+'</b></div>'
+  +'<div class="v30-stat">الأسئلة المحلولة :<b id="v21Answered">'+answered+'</b></div>'
+  +'<div class="v30-stat">الأسئلة غير المحلولة :<b>'+(qs.length-answered)+'</b></div>'
+  +'<div class="v30-stat">السؤال الحالي :<b>'+(i+1)+'</b></div></div>'
+  +'<div class="v30-chips">'+qs.map((_,k)=>'<button class="v30-chip'+(answers[k]!=null?' done':'')+(k===i?' cur':'')+'" onclick="goto30('+k+')" aria-label="سؤال '+(k+1)+'">'+(k+1)+'</button>').join('')+'</div>'
+  +'<div class="v30-qcard v21-q"><p class="v30-qnum">السؤال '+(i+1)+' من '+qs.length+'</p><p class="v30-qtext">'+esc(q[0])+'</p></div>'
+  +'<div class="v30-opts">'+q[1].map((o,j)=>'<button class="v30-opt'+(answers[i]===j?' sel':'')+'" onclick="answer30('+j+')" aria-pressed="'+(answers[i]===j)+'"><span class="radio"></span><span>'+esc(o)+'</span></button>').join('')+'</div>'
+  +'<p class="v21-locknote">🔒 '+(isHw?'حل الواجب مقفول ومش هيظهر غير لما تسلّم.':'الإجابات مش هتتصحح غير بعد التسليم.')+'</p>'
+  +'<div class="v30-nav"><button onclick="goto30('+(i-1)+')" '+(i===0?'disabled':'')+'>السابق</button>'
+  +'<button onclick="goto30('+(i+1)+')" '+(i===qs.length-1?'disabled':'')+'>التالي</button></div>'
+  +'<button class="v30-finish" onclick="submit21()">'+(isHw?'إنهاء الواجب وتسليمه وفتح الحل':'إنهاء الاختبار')+'</button>'
+  +'<button class="v30-later" onclick="openLesson(\''+escId21(test21.returnId)+'\')">استكمال '+(isHw?'الواجب':'الاختبار')+' لاحقًا (إجاباتك والوقت محفوظين)</button>'
+  +'</div>';
+ if(scroll!==false)window.scrollTo({top:0,behavior:'smooth'});
+ timer21=setInterval(()=>{
+  const el=document.getElementById('v21Left');
+  if(!el||!test21||test21.submitted){clearInterval(timer21);return}
+  const left=test21.deadline-Date.now();el.textContent=fmtLeft21(left);
+  if(left<=0){clearInterval(timer21);submitTest21(true)}
+ },500);
+};
+window.__v30=true;
 })();
 </script>
 </body>
