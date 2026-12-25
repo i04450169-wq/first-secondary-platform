@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v61';
+const APP_VERSION='v62';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2236,6 +2236,8 @@ window.__v20={normAr,lecState,courseStats,allStats,nextSteps};
 const PARTS_PER_LECTURE=3, HW_MINUTES=15, EXAM_MINUTES=20;
 const escId21=id=>String(id).replace(/'/g,'');
 let test21=null, timer21=null;
+/* v62: expose read-only test state (test21 is private to this IIFE; the v39 lock could never see it) */
+window.__test21State=function(){return test21?{key:test21.key,kind:test21.kind,submitted:!!test21.submitted,deadline:test21.deadline,answered:test21.answers.filter(a=>a!=null).length,total:test21.qs.length}:null};
 
 function course21(subject){return lessons().filter(l=>l.subject===subject)}
 function partLabel21(l,pos){
@@ -3669,7 +3671,7 @@ function hero39(){
 }
 /* --- lock: homework AND exam, no exit until submit --- */
 let locked39=false;
-function active39(){try{return !!(typeof test21!=='undefined'&&test21&&!test21.submitted)}catch(e){return false}}
+function active39(){try{var st=window.__test21State?window.__test21State():null;return !!(st&&!st.submitted)}catch(e){return false}}
 function setLock39(on){
  if(on===locked39){if(on)enforce39();return}
  locked39=on;document.body.classList.toggle('v39-locked',on);
@@ -3685,7 +3687,7 @@ function enforce39(){
  const card=document.querySelector('#app .v21-test, #app .card');
  if(card&&!document.getElementById('v39lockbar')){
   const bar=document.createElement('div');bar.id='v39lockbar';bar.className='v39-lockbar';
-  let kind='الاختبار';try{kind=test21&&test21.kind==='hw'?'الواجب':'الامتحان'}catch(e){}
+  let kind='الاختبار';try{var st39=window.__test21State?window.__test21State():null;kind=st39&&st39.kind==='hw'?'الواجب':'الامتحان'}catch(e){}
   bar.textContent='🔒 '+kind+' مقفول — مش هتقدر تخرج غير لما تسلّم';
   card.insertBefore(bar,card.firstChild);
  }
@@ -9241,6 +9243,47 @@ try{new MutationObserver(function(){scan61()}).observe(document.body,{childList:
 setInterval(function(){try{tick61()}catch(e){}},500);
 try{scan61()}catch(e){console.warn('v61',e)}
 window.__v61={scan61:scan61,flags61:flags61,hash61:hash61,refresh61:refresh61};
+})();
+</script>
+
+<!-- ===== v62: exam/homework lock actually engages (dead-code fix, v61 kept) ===== -->
+<script>
+(function(){
+function st62(){try{return window.__test21State?window.__test21State():null}catch(e){return null}}
+function active62(){var s=st62();return !!(s&&!s.submitted)}
+function sync62(){try{if(window.__v39&&window.__v39.setLock39)window.__v39.setLock39(active62())}catch(e){}}
+function deny62(){if(window.toast)toast('🔒 كمّل وسلّم الأول، مفيش خروج قبل التسليم')}
+/* lock immediately on start (no 400ms window to slip out), unlock after submit */
+['startLectureHw21','startLectureExam21','startLessonTest','viewSolution21'].forEach(function(name){
+ var orig=window[name];if(typeof orig!=='function'||orig.__v62)return;
+ var wrapped=function(){var r=orig.apply(this,arguments);sync62();return r};
+ wrapped.__v62=true;window[name]=wrapped;
+});
+var _submit62=window.submit21;
+if(typeof _submit62==='function'&&!_submit62.__v62){
+ var wsub=async function(){var r=await _submit62.apply(this,arguments);sync62();return r};
+ wsub.__v62=true;window.submit21=wsub;
+}
+/* outermost navigation block while an unsubmitted homework/exam is active */
+var _render62=render;
+render=function(v){if(active62()&&(v||view)!=='quiz'){deny62();return}return _render62(v)};
+var _open62=window.openLesson;
+window.openLesson=function(id){if(active62()){deny62();return}return _open62(id)};
+/* block exit/return/later buttons and chrome clicks even before enforce39 removes them */
+document.addEventListener('click',function(e){
+ if(!active62())return;
+ var t=e.target;
+ var chrome=t.closest&&t.closest('header,#bottomNav,footer,#drawer,.drawer,nav,#guestBanner');
+ var btn=t.closest&&t.closest('button,a');
+ var txt=btn?(btn.textContent||'').trim():'';
+ var exitBtn=btn&&/رجوع|استكمال لاحق|خروج|إلغاء|تسجيل الخروج/.test(txt)&&!/تسليم|إنهاء/.test(txt);
+ if(chrome||exitBtn){e.preventDefault();e.stopPropagation();deny62()}
+},true);
+window.addEventListener('beforeunload',function(e){if(active62()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('popstate',function(){if(active62()){try{history.pushState({v62:1},'',location.href)}catch(e){}deny62()}});
+setInterval(sync62,150);
+sync62();
+window.__v62={state:st62,active:active62,sync:sync62};
 })();
 </script>
 
