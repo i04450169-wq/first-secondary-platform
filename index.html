@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v50';
+const APP_VERSION='v51';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -6403,6 +6403,159 @@ try{new MutationObserver(queue50).observe(document.body,{childList:true})}catch(
 queue50();
 window.__v50={notes50:notes50,forum50:forum50,board50:board50,
  enhanceReader50:enhanceReader50,load50:load50};
+})();
+</script>
+
+<!-- ===== v51: video player controls polish + speed + PiP hint + note timestamps (scoped, original) ===== -->
+<style id="v51-style">
+.v51-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 2px;padding:10px;border-radius:20px;background:rgba(7,94,79,.07);border:.5px solid var(--border)}
+.v51-bar .lbl{font-weight:900;font-size:13px;color:var(--muted)}
+.v51-chip{border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;min-height:40px;border:1.5px solid rgba(7,94,79,.4);background:var(--card);color:#075e4f}
+:root[data-theme=dark] .v51-chip{color:#5eead4}
+.v51-chip.on{background:#e8a33d;border-color:#e8a33d;color:#052e24}
+.v51-chip:active{transform:scale(.96)}
+.v51-chip:focus-visible{outline:3px solid rgba(232,163,61,.65);outline-offset:2px}
+.v51-hint{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.7}
+.v51-time{width:82px;padding:9px 10px;border:1.5px solid var(--border);border-radius:999px;font:inherit;font-weight:800;background:var(--card);color:var(--text);text-align:center}
+.v51-stamps{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.v51-stamps:empty{display:none}
+#v27slot iframe,#v27slot video.player{border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+@media(prefers-reduced-motion:reduce){.v51-chip:active{transform:none}}
+</style>
+<script>
+(function(){
+'use strict';
+var SPEEDS=[0.75,1,1.25,1.5,2],KEY='v51speed';
+function toast51(m,bad){try{if(typeof toast==='function')toast(m,bad)}catch(e){}}
+function fmt51(sec){sec=Math.max(0,Math.floor(sec||0));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;
+ return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function parse51(t){var p=String(t||'').trim().split(':').map(Number);
+ if(p.some(isNaN)||p.length<2||p.length>3)return null;
+ return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}
+function savedSpeed(){var v=parseFloat(localStorage.getItem(KEY));return SPEEDS.indexOf(v)>-1?v:1}
+var ytPlayer=null,ytReady=false,ytIframe=null;
+function ensureYT51(iframe){
+ if(ytIframe===iframe&&(ytPlayer||iframe.dataset.v51yt))return;
+ ytIframe=iframe;ytPlayer=null;ytReady=false;iframe.dataset.v51yt='1';
+ try{var src=iframe.getAttribute('src')||'';
+  if(src&&src.indexOf('enablejsapi=1')<0)
+   iframe.setAttribute('src',src+(src.indexOf('?')>-1?'&':'?')+'enablejsapi=1')}catch(e){}
+ function make(){try{ytPlayer=new YT.Player(iframe,{events:{onReady:function(){ytReady=true;
+   try{ytPlayer.setPlaybackRate(savedSpeed())}catch(e){}}}})}catch(e){}}
+ if(window.YT&&YT.Player)make();
+ else{var prev=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){if(prev)try{prev()}catch(e){}make()};
+  if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){
+   var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
+   document.head.appendChild(sc)}}}
+function media51(){var slot=document.getElementById('v27slot');
+ var root=slot||document.getElementById('app');if(!root)return null;
+ return root.querySelector('video.player,iframe')}
+function setSpeed51(v,el){
+ try{localStorage.setItem(KEY,String(v))}catch(e){}
+ if(el&&el.tagName==='VIDEO')el.playbackRate=v;
+ else if(el){if(ytReady&&ytPlayer)try{ytPlayer.setPlaybackRate(v)}catch(e){}
+  try{el.contentWindow.postMessage(JSON.stringify({event:'command',func:'setPlaybackRate',args:[v]}),'*')}catch(e){}}
+ document.querySelectorAll('.v51-speed').forEach(function(b){
+  b.classList.toggle('on',parseFloat(b.dataset.v)===v)});
+ toast51('⏩ سرعة الفيديو '+v+'x')}
+function seek51(sec,el){
+ if(!el||sec==null)return;
+ if(el.tagName==='VIDEO'){el.currentTime=sec;var pr=el.play();if(pr&&pr.catch)pr.catch(function(){})}
+ else{if(ytReady&&ytPlayer){try{ytPlayer.seekTo(sec,true);ytPlayer.playVideo()}catch(e){}}
+  try{el.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[sec,true]}),'*');
+   el.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}}
+ var slot=document.getElementById('v27slot');
+ if(slot)slot.scrollIntoView({behavior:'smooth',block:'center'})}
+function curTime51(el){
+ if(el&&el.tagName==='VIDEO')return el.currentTime;
+ if(ytReady&&ytPlayer)try{return ytPlayer.getCurrentTime()}catch(e){}
+ return null}
+function insertStamp51(sec){
+ var ta=document.getElementById('myNote');if(!ta)return;
+ var stamp='['+fmt51(sec)+'] ';
+ var a=ta.selectionStart||ta.value.length,b=ta.selectionEnd||a;
+ ta.value=ta.value.slice(0,a)+(a&&ta.value[a-1]!=='\n'?'\n':'')+stamp+ta.value.slice(b);
+ ta.focus();var pos=ta.value.indexOf(stamp,a)+stamp.length;
+ try{ta.setSelectionRange(pos,pos)}catch(e){}
+ ta.dispatchEvent(new Event('input',{bubbles:true}));
+ toast51('⏱️ اتحط وقت '+fmt51(sec)+' في ملاحظتك')}
+function stamps51(){
+ var ta=document.getElementById('myNote');if(!ta)return;
+ var box=document.getElementById('v51stamps');
+ if(!box){box=document.createElement('div');box.id='v51stamps';box.className='v51-stamps';
+  ta.parentNode.insertBefore(box,ta.nextSibling)}
+ var found=[],re=/\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g,m;
+ while((m=re.exec(ta.value))&&found.length<30)found.push(m[1]);
+ var sig=found.join(',');
+ if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+ box.innerHTML=found.length?'<span class="lbl" style="font-weight:900;font-size:13px;color:var(--muted)">⏱️ أوقات ملاحظاتك (دوس تروح للوقت):</span>'
+  +found.map(function(t){return '<button type="button" class="v51-chip v51-stamp" data-t="'+t+'">'+t+'</button>'}).join(''):'';
+ box.querySelectorAll('.v51-stamp').forEach(function(b){
+  b.onclick=function(){seek51(parse51(b.dataset.t),media51())}})}
+function player51(){
+ var el=media51();if(!el)return;
+ try{if(typeof view!=='undefined'&&view!=='player')return}catch(e){}
+ if(el.tagName==='IFRAME')ensureYT51(el);
+ if(el.tagName==='VIDEO'&&!el.dataset.v51spd){el.dataset.v51spd='1';
+  el.playbackRate=savedSpeed();
+  el.addEventListener('loadedmetadata',function(){el.playbackRate=savedSpeed()})}
+ var anchor=document.getElementById('v27doneSlot')||el;
+ if(document.getElementById('v51bar')){stamps51();return}
+ var isYT=el.tagName==='IFRAME';
+ var bar=document.createElement('div');bar.id='v51bar';bar.className='v51-bar';
+ bar.innerHTML='<span class="lbl">⏩ السرعة:</span>'
+  +SPEEDS.map(function(v){return '<button type="button" class="v51-chip v51-speed'+(v===savedSpeed()?' on':'')+'" data-v="'+v+'">'+v+'x</button>'}).join('')
+  +(isYT?'':'<button type="button" class="v51-chip" id="v51back10">⏪ 10 ثواني</button>'
+         +'<button type="button" class="v51-chip" id="v51fwd10">10 ثواني ⏩</button>')
+  +'<button type="button" class="v51-chip" id="v51pip">🪟 صورة داخل صورة</button>'
+  +'<button type="button" class="v51-chip" id="v51full">⛶ ملء الشاشة</button>'
+  +'<button type="button" class="v51-chip" id="v51stamp">⏱️ حط الوقت في ملاحظتي</button>'
+  +(isYT?'<input class="v51-time" id="v51manual" inputmode="numeric" placeholder="12:34" aria-label="وقت يدوي بالدقايق والثواني">':'')
+  +'<span class="v51-hint">'+(isYT
+    ?'🪟 صورة داخل صورة: شغّل الفيديو ملء شاشة وبعدين دوس زر الهوم، أو من إعدادات الفيديو ⚙️ لو متاحة على موبايلك. ولو الوقت الحالي ما اتعرفش، اكتبه بنفسك (12:34) ودوس «حط الوقت».'
+    :'🪟 صورة داخل صورة بتخلي الفيديو شغال في نافذة صغيرة وانت بتتنقل في المنصة.')+'</span>';
+ anchor.parentNode.insertBefore(bar,anchor);
+ bar.querySelectorAll('.v51-speed').forEach(function(b){
+  b.onclick=function(){setSpeed51(parseFloat(b.dataset.v),media51())}});
+ var back=bar.querySelector('#v51back10'),fwd=bar.querySelector('#v51fwd10');
+ if(back)back.onclick=function(){var v=media51();if(v)v.currentTime=Math.max(0,v.currentTime-10)};
+ if(fwd)fwd.onclick=function(){var v=media51();if(v)v.currentTime=Math.min(v.duration||1e9,v.currentTime+10)};
+ bar.querySelector('#v51pip').onclick=function(){
+  var v=media51();
+  if(v&&v.tagName==='VIDEO'&&document.pictureInPictureEnabled&&v.requestPictureInPicture){
+   if(document.pictureInPictureElement)document.exitPictureInPicture().catch(function(){});
+   else v.requestPictureInPicture().catch(function(){
+    toast51('المتصفح رفض صورة داخل صورة دلوقتي',true)})}
+  else toast51('🪟 شغّل الفيديو ملء شاشة وبعدين دوس زر الهوم عشان يفضل شغال في نافذة صغيرة')};
+ bar.querySelector('#v51full').onclick=function(){
+  var v=media51(),t=document.getElementById('v27slot')||v;
+  try{var r=(t.requestFullscreen||t.webkitRequestFullscreen).call(t);
+   if(r&&r.catch)r.catch(function(){toast51('ملء الشاشة مش متاح دلوقتي',true)})}
+  catch(e){toast51('ملء الشاشة مش متاح دلوقتي',true)}};
+ bar.querySelector('#v51stamp').onclick=function(){
+  var t=curTime51(media51());
+  if(t==null||isNaN(t)){var man=bar.querySelector('#v51manual');
+   t=man?parse51(man.value):null;
+   if(t==null){toast51('اكتب الوقت الأول زي 12:34',true);
+    if(man)man.focus();return}}
+  insertStamp51(t);stamps51()};
+ var ta=document.getElementById('myNote');
+ if(ta&&!ta.dataset.v51){ta.dataset.v51='1';
+  ta.addEventListener('input',stamps51)}
+ stamps51();
+}
+var queued51=false;
+function queue51(){if(queued51)return;queued51=true;
+ var run=function(){queued51=false;try{player51()}catch(e){console.warn('v51',e)}};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120)}
+var _render51=render;
+render=function(v){_render51(v);queue51()};
+try{new MutationObserver(queue51).observe(document.getElementById('app'),
+ {childList:true,subtree:true})}catch(e){}
+queue51();
+window.__v51={player51:player51,fmt51:fmt51,parse51:parse51,stamps51:stamps51};
 })();
 </script>
 </body>
