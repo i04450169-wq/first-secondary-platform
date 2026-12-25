@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v41';
+const APP_VERSION='v43';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3661,7 +3661,7 @@ body.v39-locked main{padding-bottom:24px!important}
 function hero39(){
  const hero=document.querySelector('.lp-hero');
  if(hero&&!hero.querySelector('.v39-hero-img')){
-  const img=document.createElement('img');img.className='v39-hero-img';img.src='./hero.webp';
+  const img=document.createElement('img');img.className='v39-hero-img';img.src='./hero.webp?v=42';
   img.alt='طلاب أولى ثانوي بيذاكروا على المنصة';img.loading='eager';img.decoding='async';
   const stats=hero.querySelector('.lp-stats');
   if(stats)hero.insertBefore(img,stats);else hero.appendChild(img);
@@ -4068,5 +4068,144 @@ setInterval(function(){try{wireDrawer41();ownerCard41()}catch(e){}},1200);
 window.__v41={supportView41,ownerThreads41,threads41};
 })();
 </script>
+
+<!-- ===== v42: hero image also on dashboard home top, cache-busted ===== -->
+<style id="v42-style">
+.v42-hero{margin:0 0 14px}
+.v42-hero img{display:block;width:100%;max-height:320px;object-fit:cover;object-position:center;border-radius:24px;box-shadow:0 18px 44px rgba(6,60,45,.35);border:2px solid rgba(212,175,55,.55)}
+@media(max-width:640px){.v42-hero img{max-height:220px;border-radius:18px}}
+</style>
+<script>
+(function(){
+function hero42(){
+ /* cache-bust the landing hero too, if it was created before v42 */
+ document.querySelectorAll('.v39-hero-img').forEach(function(img){
+  if(img.getAttribute('src')!=='./hero.webp?v=42')img.src='./hero.webp?v=42';
+ });
+ if(typeof view==='undefined'||view!=='home')return;
+ var app=document.getElementById('app');if(!app)return;
+ if(typeof me!=='function'||!me())return;
+ var sec=document.getElementById('v42hero');
+ if(!sec){
+  sec=document.createElement('section');sec.className='v42-hero';sec.id='v42hero';
+  var img=document.createElement('img');img.src='./hero.webp?v=42';
+  img.alt='طلاب أولى ثانوي بيذاكروا على المنصة';img.loading='eager';img.decoding='async';
+  sec.appendChild(img);
+ }
+ if(app.firstChild!==sec)app.prepend(sec);
+}
+var _render42=render;
+render=function(v){_render42(v);try{hero42()}catch(e){console.warn('v42',e)}};
+setInterval(function(){try{hero42()}catch(e){}},600);
+hero42();
+window.__v42={hero42};
+})();
+</script>
+
+<!-- ===== v43: iOS-style design layer (glass, rounded, SF-like spacing) =====
+     Original scoped styling only. Emerald/gold identity and all features,
+     organization, data and behaviour from v42 are preserved. ===== -->
+<style id="v43-ios">
+:root{
+ --ios-radius:24px;--ios-radius-lg:30px;--ios-radius-sm:16px;
+ --ios-glass:rgba(255,253,248,.72);--ios-glass-strong:rgba(255,253,248,.88);
+ --ios-hairline:rgba(7,94,79,.14);
+ --ios-shadow:0 8px 28px rgba(5,46,40,.10),0 1px 2px rgba(5,46,40,.05);
+ --ios-shadow-lg:0 20px 50px rgba(5,46,40,.18),0 2px 6px rgba(5,46,40,.06);
+ --ios-ease:cubic-bezier(.32,.72,0,1);
+}
+body{
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",system-ui,Tahoma,sans-serif;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+ letter-spacing:-.01em;
+}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.25}
+main{padding-inline:clamp(12px,3vw,24px)}
+/* Glass chrome */
+header{
+ background:linear-gradient(120deg,rgba(5,46,40,.92),rgba(7,94,79,.88) 55%,rgba(14,124,102,.86));
+ -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+ border-bottom:.5px solid rgba(255,255,255,.18);
+ box-shadow:0 8px 30px rgba(5,46,40,.22);
+}
+nav{
+ background:var(--ios-glass);
+ -webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
+ border-bottom:.5px solid var(--ios-hairline);
+}
+nav button{border:.5px solid var(--ios-hairline);background:rgba(255,255,255,.55);border-radius:999px;min-height:44px;transition:transform .18s var(--ios-ease),background .18s}
+nav button:active{transform:scale(.96)}
+/* Grouped, softly-rounded cards (iOS grouped-list feel) */
+.card,.lesson-card,.subject-card,.lecture-card,.review,.comment,.notifItem,.v41-thread{
+ border-radius:var(--ios-radius)!important;
+ border:.5px solid var(--ios-hairline)!important;
+ box-shadow:var(--ios-shadow)!important;
+}
+.card{padding:clamp(16px,3vw,22px)}
+@media(hover:hover){.card:hover,.lesson-card:hover{transform:translateY(-2px);box-shadow:var(--ios-shadow-lg)!important}}
+.hero,.authhero,.lp-hero,.v41-head{border-radius:var(--ios-radius-lg)!important;box-shadow:var(--ios-shadow-lg)}
+.v42-hero img{border-radius:var(--ios-radius-lg);border:.5px solid rgba(232,163,61,.5);box-shadow:var(--ios-shadow-lg)}
+iframe,video.player{border-radius:20px;box-shadow:var(--ios-shadow-lg)}
+/* Buttons: iOS pill / rounded-rect, springy press */
+.btn{border-radius:16px;min-height:50px;padding:12px 22px;letter-spacing:-.01em;
+ transition:transform .18s var(--ios-ease),filter .18s,box-shadow .18s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.65);border:.5px solid var(--ios-hairline);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.chip,.v20-chip{border:.5px solid var(--ios-hairline);border-radius:999px;min-height:44px}
+.chip:active,.v20-chip:active{transform:scale(.96)}
+/* Inputs: grouped field, 16px avoids iOS focus zoom */
+input,select,textarea{
+ font-size:16px;border:.5px solid var(--ios-hairline);border-radius:var(--ios-radius-sm);
+ background:rgba(255,255,255,.72);padding:13px 16px;min-height:50px;
+}
+input:focus,select:focus,textarea:focus{border-color:#0e7c66;box-shadow:0 0 0 4px rgba(21,154,124,.18)}
+/* Exam/homework options as iOS list rows */
+.opt,.v21-opt{border-radius:18px!important;border:.5px solid var(--ios-hairline)!important;
+ padding:15px 16px;min-height:58px;transition:transform .15s var(--ios-ease),background .15s,border-color .15s}
+.opt:active{transform:scale(.99)}
+/* Floating glass tab bar (keeps v35 sliding highlight + lock behaviour) */
+#bottomNav{
+ background:var(--ios-glass-strong)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+ border:.5px solid var(--ios-hairline)!important;
+ box-shadow:0 16px 44px rgba(5,46,40,.24),inset 0 .5px 0 rgba(255,255,255,.7)!important;
+}
+#bottomNav button{font-size:11px;letter-spacing:-.01em}
+#bottomNav button:active{transform:scale(.94)}
+#bottomNav .v35-hl{transition:transform .45s var(--ios-ease)}
+/* Drawer, modals, toasts: frosted sheets */
+#v28drawer{-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+ border-radius:28px 0 0 28px}
+.wcBox,.confirmBox{border-radius:28px!important;box-shadow:var(--ios-shadow-lg)}
+.wcModal{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+#toasts>*,.toast{border-radius:18px!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+/* Support bubbles: iMessage-like rounding */
+.v41-msg{border-radius:20px;padding:11px 15px}
+.v41-msg.me{border-bottom-right-radius:6px}
+.v41-msg.them{border-bottom-left-radius:6px;background:rgba(14,124,102,.09)}
+/* Progress + badges */
+.bar{height:10px;background:rgba(14,124,102,.12)}
+.badge{border-radius:999px;border:.5px solid var(--ios-hairline)}
+table td,table th{border-bottom:.5px solid var(--ios-hairline)}
+/* Dark mode glass */
+:root[data-theme=dark]{
+ --ios-glass:rgba(13,42,36,.72);--ios-glass-strong:rgba(13,42,36,.88);
+ --ios-hairline:rgba(255,255,255,.14);
+ --ios-shadow:0 8px 28px rgba(0,0,0,.35);--ios-shadow-lg:0 20px 50px rgba(0,0,0,.5);
+}
+:root[data-theme=dark] nav button,:root[data-theme=dark] .btn.ghost{background:rgba(255,255,255,.08)}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:rgba(255,255,255,.07)}
+:root[data-theme=dark] .v41-msg.them{background:rgba(255,255,255,.10)}
+@media(max-width:640px){
+ .card{border-radius:20px!important}
+ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+ .btn,nav button,.chip,.opt,#bottomNav button,#bottomNav .v35-hl{transition:none}
+ .btn:active,nav button:active,.chip:active,.opt:active,#bottomNav button:active{transform:none}
+}
+</style>
 </body>
 </html>
