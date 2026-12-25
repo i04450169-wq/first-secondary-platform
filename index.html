@@ -366,7 +366,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v75';
+const APP_VERSION='v76';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -464,11 +464,74 @@ function readLocalBackup(key){try{const raw=JSON.parse(localStorage.getItem(key)
 function errorMessage(e){return String((e&&(e.message||e.error_description||e.error))||e||'خطأ غير معروف')}
 function isNetworkError(e){const m=errorMessage(e).toLowerCase();
  return navigator.onLine===false||e instanceof TypeError||/failed to fetch|networkerror|network request failed|load failed|err_internet|err_network|fetch failed|network connection/.test(m)}
+/* v76 session helpers start */
+function isAuthSessionError(e){
+ const status=Number(e&&(e.status||e.statusCode)||0);
+ const code=String((e&&e.code)||'').toLowerCase();
+ const m=errorMessage(e).toLowerCase();
+ return status===401||code==='pgrst301'||/jwt|token.*expired|invalid.*token|session.*expired|refresh token.*(invalid|expired|not found)|invalid refresh token/.test(m);
+}
+let sessionRefreshPromise=null,sessionRefreshTimer=null,lastSessionRefreshAt=0;
+function scheduleSessionRefresh(session,floorMs){
+ clearTimeout(sessionRefreshTimer);sessionRefreshTimer=null;
+ if(!session||!session.expires_at)return;
+ const floor=Number(floorMs)||1000;
+ let delay=(session.expires_at*1000)-Date.now()-(2*60*1000);
+ if(delay<floor)delay=floor;
+ if(delay>24*60*60*1000)delay=24*60*60*1000;
+ sessionRefreshTimer=setTimeout(()=>{refreshSessionSilently(false)},delay);
+}
+async function refreshSessionSilently(force){
+ if(sessionRefreshPromise)return sessionRefreshPromise;
+ sessionRefreshPromise=(async()=>{
+  try{
+   const{data,error}=await sb.auth.getSession();
+   const session=data&&data.session;
+   if(error||!session){
+    if(!session){authToken=null;clearTimeout(sessionRefreshTimer);sessionRefreshTimer=null}
+    return false;
+   }
+   authToken=session.access_token||authToken;
+   if(session.user&&authUser)authUser=session.user;
+   const expiresMs=session.expires_at?session.expires_at*1000:0;
+   const due=!expiresMs||expiresMs-Date.now()<=(5*60*1000);
+   if(!force&&!due){scheduleSessionRefresh(session);return true}
+   if(!force&&Date.now()-lastSessionRefreshAt<30000){scheduleSessionRefresh(session,30000);return true}
+   lastSessionRefreshAt=Date.now();
+   const refreshed=await sb.auth.refreshSession();
+   const next=refreshed&&refreshed.data&&refreshed.data.session;
+   if(!next||refreshed.error){scheduleSessionRefresh(session,60000);return false}
+   authToken=next.access_token||authToken;
+   if(next.user&&authUser)authUser=next.user;
+   scheduleSessionRefresh(next);
+   return true;
+  }catch(e){
+   console.warn('silent session refresh failed',e);
+   return false;
+  }
+ })();
+ try{return await sessionRefreshPromise}
+ finally{sessionRefreshPromise=null}
+}
+function ownerDataErrorOf(data){
+ return (data&&((data.studentsRes&&data.studentsRes.error)||(data.recentRes&&data.recentRes.error)||(data.countRes&&data.countRes.error)))||null;
+}
+async function loadOwnerDataWithRefresh(loadFn){
+ await refreshSessionSilently(false);
+ let data=await loadFn();
+ let rawError=ownerDataErrorOf(data);
+ if(rawError&&isAuthSessionError(rawError)&&await refreshSessionSilently(true)){
+  data=await loadFn();
+  rawError=ownerDataErrorOf(data);
+ }
+ return{data,rawError,error:rawError&&!isAuthSessionError(rawError)?rawError:null};
+}
+/* v76 session helpers end */
 function arabicReason(e){const m=errorMessage(e),low=m.toLowerCase();
+ if(isAuthSessionError(e))return 'بنجهز الاتصال دلوقتي، حاول تاني بعد ثواني';
  let ar='السيرفر رفض العملية';
  if(isNetworkError(e))ar='مفيش اتصال بالإنترنت دلوقتي';
  else if(/row-level security|permission denied|not authorized|unauthorized|forbidden|42501/.test(low))ar='مفيش صلاحية لتنفيذ العملية دي بالحساب الحالي';
- else if(/jwt|token.*expired|invalid.*token|session.*expired/.test(low))ar='جلسة تسجيل الدخول انتهت، سجل دخول تاني';
  else if(/duplicate|unique|already exists|23505/.test(low))ar='البيانات دي موجودة أصلًا';
  else if(/bucket.*not found|bucket.*does not exist/.test(low))ar='مكان التخزين لسه مش متفعل على السيرفر';
  else if(/payload too large|file.*too large|maximum.*size|413/.test(low))ar='حجم الملف أكبر من المسموح';
@@ -513,7 +576,7 @@ async function flushSave(force){
     if(error)throw error;
     return{ok:true,error:null}}
    catch(e){lastError=e;console.error('save profile attempt '+(attempt+1)+' failed',e);
-    const status=Number(e&&(e.status||e.statusCode)||0); if(status===401){try{await sb.auth.refreshSession()}catch(_){} }
+    const status=Number(e&&(e.status||e.statusCode)||0); if(status===401||isAuthSessionError(e)){try{await refreshSessionSilently(true)}catch(_){} }
     const retryable=isNetworkError(e)||status===401||status===408||status===429||status>=500;
     if(!retryable||attempt>=2)break;
     await new Promise(r=>setTimeout(r,attempt===0?500:1500))}}
@@ -1216,18 +1279,22 @@ async function ownerView(){
  shell('owner');
  app.innerHTML='<div class="card"><h2>👑 لوحة المالك</h2>'+skeleton(5)+'</div>';
  await checkMaintenance();
- let studentsRes=await sb.rpc('owner_students');
- if(studentsRes.error){console.warn('owner_students RPC unavailable, fallback',studentsRes.error);
-  studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone,governorate').order('points',{ascending:false}).limit(200);
-  if(studentsRes.error)studentsRes=await sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200)}
- const[recentRes,countRes]=await Promise.all([
-  sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
-  sb.from('lesson_comments').select('id',{count:'exact',head:true})]);
+ const ownerLoad=await loadOwnerDataWithRefresh(async()=>{
+  let studentsRes=await sb.rpc('owner_students');
+  if(studentsRes.error&&!isAuthSessionError(studentsRes.error)){console.warn('owner_students RPC unavailable, fallback',studentsRes.error);
+   studentsRes=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone,governorate').order('points',{ascending:false}).limit(200);
+   if(studentsRes.error&&!isAuthSessionError(studentsRes.error))studentsRes=await sb.from('profiles').select('id,name,points,data').order('points',{ascending:false}).limit(200)}
+  const[recentRes,countRes]=await Promise.all([
+   sb.from('lesson_comments').select('*').order('created_at',{ascending:false}).limit(10),
+   sb.from('lesson_comments').select('id',{count:'exact',head:true})]);
+  return{studentsRes,recentRes,countRes};
+ });
+ const{studentsRes,recentRes,countRes}=ownerLoad.data;
  const recentComments=recentRes.data,commentsCount=countRes.count;
- const ownerDataError=studentsRes.error||recentRes.error||countRes.error;
- if(ownerDataError)console.error('load owner dashboard data failed',ownerDataError);
+ const ownerDataError=ownerLoad.error;
+ if(ownerLoad.rawError)console.error('load owner dashboard data failed',ownerLoad.rawError);
  const allStudents=studentsRes.data;
- const students=(allStudents||[]).length;
+ const students=allStudents?allStudents.length:null;
  const top=(allStudents||[]).slice(0,5);
  await Promise.all([loadCustom(),loadAnnouncements(),loadNotes()]);
  app.innerHTML=`<div class="card ownerhead"><h2>👑 لوحة المالك</h2><p>كل التحكم في المنصة من هنا: الدروس، الإعلانات، وأرقام الطلاب.</p>
@@ -1254,8 +1321,8 @@ async function ownerView(){
  <label>رسالة التحديث اللي هتظهر للطلاب<textarea id="maintMsg" rows="2" placeholder="المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨">${esc((appSettings&&appSettings.message)||'')}</textarea></label>
  <button class="btn ${appSettings&&appSettings.maintenance?'gold':''}" id="maintToggle" onclick="toggleMaintenance()">${appSettings&&appSettings.maintenance?'✅ افتح المنصة للطلاب':'🛠️ اقفل المنصة للتحديث'}</button>
  <p style="color:var(--muted)">نسخة المنصة الحالية: <b dir="ltr">${APP_VERSION}</b></p></div>
-<div class="card"><h3>👥 الطلاب المسجلين (${students})</h3>
- <label>فلترة بالمحافظة 📍<select id="govFilter" onchange="filterOwnerGov(this.value)"><option value="">كل المحافظات (${students})</option>${GOVERNORATES.map(g=>{const n=(allStudents||[]).filter(t=>(t.governorate||t.data?.governorate)===g).length;return n?`<option value="${g}">${g} (${n})</option>`:''}).join('')}</select></label>
+<div class="card"><h3>👥 الطلاب المسجلين (${students??'—'})</h3>
+ <label>فلترة بالمحافظة 📍<select id="govFilter" onchange="filterOwnerGov(this.value)"><option value="">كل المحافظات (${students??'—'})</option>${GOVERNORATES.map(g=>{const n=(allStudents||[]).filter(t=>(t.governorate||t.data?.governorate)===g).length;return n?`<option value="${g}">${g} (${n})</option>`:''}).join('')}</select></label>
  ${(allStudents||[]).length?`<div style="overflow-x:auto"><table id="studentsTable"><tr><th>الاسم</th><th>كود الطالب</th><th>المحافظة</th><th>رقم ولي الأمر</th><th>النقاط</th><th>دروس خلصها</th></tr>${allStudents.map(t=>{const code=t.student_code||t.data?.studentCode||'—';const ph=t.parent_phone||t.data?.parentPhone||'';const gv=t.governorate||t.data?.governorate||'';return `<tr data-gov="${esc(gv)}"><td><b>${esc(t.name)}</b></td><td dir="ltr"><b>${esc(code)}</b></td><td>${gv?'📍 '+esc(gv):'—'}</td><td>${ph?`<a href="tel:${esc(ph)}" dir="ltr">📱 ${esc(ph)}</a>`:'—'}</td><td>⭐ ${t.points||0}</td><td>${(t.data?.done||[]).length}</td></tr>`}).join('')}</table></div>`:'<p>لسه مفيش طلاب مسجلين</p>'}</div>
  <div class="card"><h3>💬 أحدث أسئلة الطلاب</h3>
  ${(recentComments||[]).map(c=>{const l=lessons().find(x=>x.id===c.lesson_key);return `<div class="comment"><div class="meta">👤 ${esc(c.name)} — ${fmtDate(c.created_at)}${l?' — على درس: '+esc(l.title):''}</div><p style="margin:6px 0">${esc(c.body)}</p><button class="btn ghost" onclick="delOwnerComment(${c.id})">🗑️ حذف</button></div>`}).join('')||'<p>لسه مفيش أسئلة من الطلاب</p>'}</div>
@@ -1456,12 +1523,14 @@ window.logoutPlatform=async()=>{
  finally{loggingOut=false;btns.forEach(b=>b.disabled=false)}
 };
 sb.auth.onAuthStateChange(async(event,session)=>{
- if(session&&session.access_token)authToken=session.access_token;
- if(event==='SIGNED_OUT'&&!loggingOut&&profile&&!guest){authUser=null;profile=null;guest=false;authToken=null;auth('in')}
+ if(session&&session.access_token){authToken=session.access_token;scheduleSessionRefresh(session)}
+ if(event==='SIGNED_OUT'){clearTimeout(sessionRefreshTimer);sessionRefreshTimer=null;
+  if(!loggingOut&&profile&&!guest){authUser=null;profile=null;guest=false;authToken=null;auth('in')}}
 });
 (async()=>{
  app.innerHTML='<div class="card" style="margin:40px auto;max-width:430px"><h2 style="text-align:center">🎓 منصة أولى ثانوي</h2>'+skeleton(4)+'</div>';
  const av=document.getElementById('appVersion');if(av)av.textContent='نسخة المنصة '+APP_VERSION;
+ await refreshSessionSilently(false);
  await Promise.all([loadCustom(),loadAnnouncements(),loadNotes(),checkMaintenance()]);
  startMaintenancePoll();
  const{data}=await sb.auth.getSession();
@@ -11909,6 +11978,58 @@ entries75();
 window.__v75={stats75:stats75,currentCourses75:currentCourses75,
  mistakeCounts75:mistakeCounts75,buildCustom75:buildCustom75,
  results75:results75,fixNaN75:fixNaN75,view75:view75,entries75:entries75};
+})();
+</script>
+
+<script>
+/* ===== v76: silent session refresh + never show JWT/session-expired banner ===== */
+(function(){
+'use strict';
+var lastOwnerRetry76=0,lastScrubRefresh76=0,scrubQueued76=false;
+function badText76(t){
+ return /JWT\s*expired|جلسة تسجيل الدخول انتهت/i.test(String(t||''));
+}
+function scrub76(root){
+ root=root||document.body;
+ if(!root||!root.querySelectorAll)return 0;
+ var removed=0;
+ Array.prototype.slice.call(root.querySelectorAll('.err,.toast,[role="alert"],#saveState')).forEach(function(el){
+  var text=el.textContent||'';
+  if(!badText76(text)||text.length>320)return;
+  var target=(el.closest&&el.closest('.err,.toast,[role="alert"]'))||el;
+  if(!target||target===document.body||target.id==='app')return;
+  if(target.id==='saveState'){target.textContent='';target.title='';removed++;return}
+  if(target.remove){target.remove();removed++}
+ });
+ if(removed&&Date.now()-lastScrubRefresh76>30000){
+  lastScrubRefresh76=Date.now();
+  var p=(typeof refreshSessionSilently==='function')?refreshSessionSilently(true):Promise.resolve(false);
+  Promise.resolve(p).then(function(ok){
+   var now=Date.now();
+   if(ok&&typeof view!=='undefined'&&view==='owner'&&typeof render==='function'&&now-lastOwnerRetry76>60000){
+    lastOwnerRetry76=now;render('owner');
+   }
+  }).catch(function(){});
+ }
+ return removed;
+}
+function queueScrub76(){
+ if(scrubQueued76)return;scrubQueued76=true;
+ setTimeout(function(){scrubQueued76=false;try{scrub76(document.body)}catch(e){}},0);
+}
+function silentRefresh76(){
+ try{if(typeof refreshSessionSilently==='function')refreshSessionSilently(false)}catch(e){}
+}
+try{new MutationObserver(queueScrub76).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='visible')silentRefresh76();
+});
+window.addEventListener('online',silentRefresh76);
+window.addEventListener('focus',silentRefresh76);
+window.addEventListener('pageshow',silentRefresh76);
+setInterval(silentRefresh76,5*60*1000);
+silentRefresh76();queueScrub76();
+window.__v76={scrub76:scrub76,badText76:badText76,refresh76:silentRefresh76};
 })();
 </script>
 </body>
