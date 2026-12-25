@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v39';
+const APP_VERSION='v40';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3706,6 +3706,199 @@ window.openLesson=function(id){if(locked39&&active39()){if(window.toast)toast('�
 setInterval(()=>{hero39();setLock39(active39())},400);
 hero39();
 window.__v39={hero39,setLock39,active39};
+})();
+</script>
+
+<!-- v40 owner: student inspect + password reset help (passwords are hashed, never retrievable) -->
+<style>
+#v40owner .v40-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+#v40owner .v40-grid div{background:var(--bg);border-radius:14px;padding:12px;line-height:1.7}
+#v40owner .v40-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px;line-height:1.8;font-weight:700}
+.v40-rowbtn{margin-inline-start:8px}
+#v40recovery{position:fixed;inset:0;z-index:9998;background:rgba(2,44,34,.72);display:grid;place-items:center;padding:16px}
+#v40recovery .card{width:min(430px,100%)}
+</style>
+<script>
+(function(){
+let students40=null,loading40=false,selected40=null;
+const $40=id=>document.getElementById(id);
+async function emailForCode40(code){
+ if(!code||code==='—')return null;
+ try{const{data,error}=await sb.rpc('email_for_student_code',{code:String(code).trim().toUpperCase()});
+  if(error||!data)return null;return String(data).toLowerCase()}catch(e){return null}
+}
+async function sendReset40(email,btn){
+ email=String(email||'').trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('اكتب إيميل صحيح الأول',true);return false}
+ if(btn)btn.disabled=true;
+ try{
+  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error)throw error;
+  toast('✅ اتبعت رابط إعادة تعيين كلمة السر على إيميل الطالب');
+  return true;
+ }catch(e){
+  const m=String(e&&e.message||'').toLowerCase();
+  toast(m.includes('rate')||m.includes('too many')?'حاولنا كتير، استنى شوية وحاول تاني':'معرفناش نبعت رابط الاسترجاع، اتأكد من الإيميل وحاول تاني',true);
+  return false;
+ }finally{if(btn)btn.disabled=false}
+}
+window.__v40sendReset=sendReset40;
+/* ---- student self-service: forgot password on login card ---- */
+function forgot40(){
+ const go=$40('go'),emailEl=$40('email');
+ if(!go||!emailEl||$40('v40forgot'))return;
+ if(!/دخول/.test(go.textContent))return;
+ const b=document.createElement('button');
+ b.id='v40forgot';b.type='button';b.className='btn ghost';b.style.cssText='width:100%;margin-top:10px';
+ b.textContent='🔑 نسيت كلمة السر؟ ابعتلي رابط استرجاع';
+ b.onclick=async()=>{
+  const ident=emailEl.value.trim();
+  if(!ident){toast('اكتب إيميلك أو كود الطالب فوق الأول',true);emailEl.focus();return}
+  let email=ident.toLowerCase();
+  if(!ident.includes('@')){
+   email=await emailForCode40(ident);
+   if(!email){toast('الكود ده مش موجود، اتأكد منه أو اكتب إيميلك',true);return}
+  }
+  await sendReset40(email,b);
+ };
+ go.after(b);
+}
+/* ---- recovery landing: set a new password ---- */
+function recovery40(){
+ if($40('v40recovery'))return;
+ const ov=document.createElement('div');ov.id='v40recovery';
+ ov.innerHTML='<div class="card"><h2>🔑 كلمة سر جديدة</h2>'
+  +'<p style="color:var(--muted);line-height:1.8">اكتب كلمة سر جديدة لحسابك (6 حروف على الأقل)، وبعدها هتدخل بيها على طول.</p>'
+  +'<label>كلمة السر الجديدة<input id="v40newpass" type="password" autocomplete="new-password"></label>'
+  +'<label>كررها تاني<input id="v40newpass2" type="password" autocomplete="new-password"></label>'
+  +'<div class="err" id="v40rerr"></div>'
+  +'<button class="btn" id="v40rsave" style="width:100%">حفظ كلمة السر والدخول</button></div>';
+ document.body.appendChild(ov);
+ $40('v40rsave').onclick=async()=>{
+  const p1=$40('v40newpass').value,p2=$40('v40newpass2').value,err=$40('v40rerr'),btn=$40('v40rsave');
+  if(p1.length<6)return err.textContent='كلمة السر لازم 6 حروف على الأقل';
+  if(p1!==p2)return err.textContent='الكلمتين مش زي بعض، راجعهم';
+  btn.disabled=true;err.textContent='ثواني...';
+  try{
+   const{data,error}=await sb.auth.updateUser({password:p1});
+   if(error)throw error;
+   ov.remove();
+   try{history.replaceState(null,'',location.pathname)}catch(e){}
+   toast('✅ اتغيرت كلمة السر، أهلاً بيك');
+   if(data&&data.user){await loadProfile(data.user);render()}else location.reload();
+  }catch(e){btn.disabled=false;err.textContent='معرفناش نغير كلمة السر، ممكن الرابط انتهى — اطلب رابط استرجاع جديد'}
+ };
+}
+if(/type=recovery/.test(location.hash))setTimeout(recovery40,600);
+try{sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recovery40()})}catch(e){}
+/* ---- owner: inspect + reset ---- */
+async function loadStudents40(){
+ if(loading40)return students40;loading40=true;
+ try{
+  let r=await sb.rpc('owner_students');
+  if(r.error)r=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone,governorate').order('points',{ascending:false}).limit(200);
+  students40=r.error?[]:(r.data||[]);
+ }catch(e){students40=[]}
+ loading40=false;return students40;
+}
+function stats40(t){
+ const d=t.data||{},done=d.done||[];
+ const hw=Object.values(d.hw||{}),ex=Object.values(d.exam||{});
+ const quiz=Object.values(d.quiz||{});
+ return{done:done.length,streak:d.streak||0,lastDay:d.lastDay||'—',
+  hwPass:hw.filter(v=>v>=2).length,hwTotal:hw.length,
+  exPass:ex.filter(v=>v>=3).length,exTotal:ex.length,
+  quizAvg:quiz.length?Math.round(quiz.reduce((a,b)=>a+(+b||0),0)/quiz.length):null,
+  mistakes:(d.mistakes||[]).length,favs:(d.favs||[]).length,
+  notes:Object.keys(d.notes||{}).length,badges:(d.badges||[]).length,
+  certs:Object.keys(d.certsIssued||{}).length};
+}
+function subjectRows40(t){
+ const done=new Set((t.data&&t.data.done)||[]);
+ return SUBJECTS.map(sub=>{
+  const all=lessons().filter(l=>l.subject===sub);
+  const n=all.filter(l=>done.has(l.id)).length;
+  const pct=all.length?Math.round(n/all.length*100):0;
+  return '<div class="chartrow"><span>'+esc(sub)+'</span><div class="chartbar"><i style="width:'+pct+'%"></i></div><span>'+n+'/'+all.length+' ('+pct+'%)</span></div>';
+ }).join('');
+}
+async function inspect40(t){
+ selected40=t;
+ const box=$40('v40detail');if(!box)return;
+ const st=stats40(t);
+ const code=t.student_code||(t.data&&t.data.studentCode)||'—';
+ const ph=t.parent_phone||(t.data&&t.data.parentPhone)||'—';
+ const gv=t.governorate||(t.data&&t.data.governorate)||'—';
+ box.innerHTML='<h3>🔎 '+esc(t.name)+'</h3>'
+  +'<div class="v40-grid">'
+  +'<div>كود الطالب<br><b dir="ltr">'+esc(code)+'</b></div>'
+  +'<div>المحافظة<br><b>'+esc(gv)+'</b></div>'
+  +'<div>رقم ولي الأمر<br><b dir="ltr">'+esc(ph)+'</b></div>'
+  +'<div>الإيميل<br><b dir="ltr" id="v40email">بنجهزه...</b></div>'
+  +'<div>النقاط<br><b>⭐ '+(t.points||0)+'</b></div>'
+  +'<div>دروس خلصها<br><b>'+st.done+'</b></div>'
+  +'<div>سلسلة المذاكرة<br><b>🔥 '+st.streak+' يوم</b></div>'
+  +'<div>آخر يوم مذاكرة<br><b>'+esc(st.lastDay)+'</b></div>'
+  +'<div>واجبات ناجحة<br><b>'+st.hwPass+' من '+st.hwTotal+'</b></div>'
+  +'<div>امتحانات ناجحة<br><b>'+st.exPass+' من '+st.exTotal+'</b></div>'
+  +'<div>متوسط الاختبارات<br><b>'+(st.quizAvg===null?'—':st.quizAvg+'%')+'</b></div>'
+  +'<div>أخطاء مسجلة<br><b>'+st.mistakes+'</b></div>'
+  +'<div>شهادات<br><b>'+st.certs+'</b></div>'
+  +'<div>مفضلة / ملاحظات<br><b>'+st.favs+' / '+st.notes+'</b></div>'
+  +'</div>'
+  +'<h4>📚 تقدمه في المواد</h4>'+subjectRows40(t)
+  +'<div class="v40-note">🔐 كلمة سر الطالب مش بتتسترجع ولا بتظهر لحد، حتى المالك — هي متخزنة مشفرة (hashed) على السيرفر. الحل الوحيد: نبعتله رابط إعادة تعيين على إيميله وهو يختار كلمة سر جديدة بنفسه.</div>'
+  +'<label style="margin-top:12px">إيميل الطالب (بيتملى من كوده، عدّله لو غلط)<input id="v40resetEmail" type="email" dir="ltr" placeholder="example@mail.com"></label>'
+  +'<button class="btn gold" id="v40resetBtn" style="width:100%">📧 ابعت رابط إعادة تعيين كلمة السر</button>';
+ box.scrollIntoView({behavior:'smooth',block:'start'});
+ const email=await emailForCode40(code);
+ const emEl=$40('v40email'),inEl=$40('v40resetEmail');
+ if(emEl)emEl.textContent=email||'مش معروف — اكتبه يدوي';
+ if(inEl&&email&&!inEl.value)inEl.value=email;
+ const btn=$40('v40resetBtn');
+ if(btn)btn.onclick=async()=>{
+  const em=inEl?inEl.value.trim():'';
+  if(!await askConfirm('نبعت رابط إعادة تعيين كلمة السر لـ '+t.name+' على إيميله؟'))return;
+  await sendReset40(em,btn);
+ };
+}
+async function ownerCard40(){
+ if(typeof isOwner!=='function'||!isOwner())return;
+ if(view!=='owner'||$40('v40owner'))return;
+ const head=document.querySelector('.ownerhead');if(!head)return;
+ const card=document.createElement('div');card.className='card';card.id='v40owner';
+ card.innerHTML='<h3>🔎 فحص طالب + 🔑 استرجاع كلمة السر</h3>'
+  +'<p style="color:var(--muted);line-height:1.8">اختار طالب عشان تشوف تقدمه كله، ولو نسي كلمة سره ابعتله رابط إعادة تعيين على إيميله. كلمات السر متشفرة ومش بتتسترجع لأي حد.</p>'
+  +'<label>ابحث بالاسم أو الكود<input id="v40search" placeholder="اكتب اسم الطالب أو كوده..."></label>'
+  +'<div id="v40list">بنحمّل الطلاب...</div><div id="v40detail"></div>';
+ head.after(card);
+ const list=await loadStudents40();
+ const draw=q=>{
+  const el=$40('v40list');if(!el)return;
+  const rows=(list||[]).filter(t=>!q||String(t.name||'').includes(q)||String(t.student_code||(t.data&&t.data.studentCode)||'').toUpperCase().includes(q.toUpperCase())).slice(0,30);
+  el.innerHTML=rows.length?rows.map((t,i)=>'<p><b>'+esc(t.name)+'</b> <span dir="ltr">'+esc(t.student_code||(t.data&&t.data.studentCode)||'')+'</span> — ⭐ '+(t.points||0)+' <button class="btn ghost v40-rowbtn" data-v40="'+esc(t.id)+'">🔎 افحص</button></p>').join('')
+   :'<p>مفيش طالب مطابق للبحث ده</p>';
+  el.querySelectorAll('[data-v40]').forEach(b=>b.onclick=()=>{
+   const t=(students40||[]).find(x=>String(x.id)===b.dataset.v40);
+   if(t)inspect40(t);
+  });
+ };
+ draw('');
+ const search=$40('v40search');
+ if(search)search.oninput=()=>draw(search.value.trim());
+ /* row buttons in the existing students table too */
+ document.querySelectorAll('#studentsTable tr').forEach(tr=>{
+  if(tr.querySelector('[data-v40row]')||!tr.cells||tr.cells.length<2)return;
+  const code=(tr.cells[1].textContent||'').trim();
+  const t=(students40||[]).find(x=>String(x.student_code||(x.data&&x.data.studentCode)||'')===code);
+  if(!t)return;
+  const b=document.createElement('button');b.className='btn ghost v40-rowbtn';b.dataset.v40row='1';b.textContent='🔎 افحص';
+  b.onclick=()=>inspect40(t);
+  tr.cells[0].appendChild(b);
+ });
+}
+setInterval(()=>{try{forgot40();ownerCard40()}catch(e){}},700);
+window.__v40={inspect40,loadStudents40,sendReset40,recovery40};
 })();
 </script>
 </body>
