@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v56';
+const APP_VERSION='v57';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -8061,6 +8061,189 @@ queue56();
 window.__v56={ctaFor56:ctaFor56,skeletonHTML56:skeletonHTML56,
  stepFromDots56:stepFromDots56,apply56:apply56,
  polishTour56:polishTour56,polishEmpty56:polishEmpty56};
+})();
+</script>
+<!-- v57: themes polish, dark mode (auto), font size (scoped, original) -->
+<style id="v57-style">
+:root{--v57-accent:#0e7c66;--v57-fs:1}
+html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+html.v57-anim body,html.v57-anim .card,html.v57-anim nav,html.v57-anim #bottomNav,
+html.v57-anim input,html.v57-anim select,html.v57-anim textarea,html.v57-anim .btn{
+ transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
+::selection{background:var(--v57-accent);color:#fff}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--v57-accent) 65%,transparent);outline-offset:2px}
+body{font-size:calc(16.5px*var(--v57-fs))}
+nav button.on{background:linear-gradient(120deg,color-mix(in srgb,var(--v57-accent) 78%,#000),var(--v57-accent))!important;
+ box-shadow:0 6px 16px color-mix(in srgb,var(--v57-accent) 45%,transparent)!important}
+.bar i,.uprog i{background:linear-gradient(90deg,var(--v57-accent),#e8a33d)!important}
+.card a{color:var(--v57-accent)}
+:root[data-theme=dark] .card a{color:color-mix(in srgb,var(--v57-accent) 55%,#fff)}
+/* dark polish */
+:root[data-theme=dark]{--bg:#06120f;--card:#0c241e;--border:#1e4a3e}
+:root[data-theme=dark] .card{border:1px solid rgba(94,234,212,.10);
+ box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+:root[data-theme=dark] img{filter:brightness(.94)}
+:root[data-theme=dark] ::placeholder{color:#7fa295}
+:root[data-theme=dark] .v57-card{background:var(--card)}
+/* settings card */
+.v57-card{border-radius:28px;padding:18px;margin:0 0 14px}
+.v57-card h3{margin:0 0 4px}.v57-sub{color:var(--muted);font-weight:700;font-size:13px;margin:0 0 6px;line-height:1.8}
+.v57-label{font-weight:900;margin:16px 0 8px}
+.v57-presets{display:flex;gap:10px;flex-wrap:wrap}
+.v57-preset{width:52px;height:52px;border-radius:50%;border:3px solid transparent;cursor:pointer;
+ display:grid;place-items:center;color:#fff;font-size:20px;font-weight:900;padding:0;
+ box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .18s ease}
+.v57-preset:active{transform:scale(.93)}
+.v57-preset[aria-pressed=true]{border-color:var(--text);transform:scale(1.08)}
+.v57-seg{display:flex;gap:6px;background:rgba(14,124,102,.10);border-radius:16px;padding:5px}
+:root[data-theme=dark] .v57-seg{background:rgba(255,255,255,.07)}
+.v57-seg button{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-weight:900;
+ font-size:14.5px;border-radius:12px;padding:11px 4px;min-height:48px;cursor:pointer;transition:.18s}
+.v57-seg button[aria-pressed=true]{background:var(--v57-accent);color:#fff;
+ box-shadow:0 5px 14px color-mix(in srgb,var(--v57-accent) 45%,transparent)}
+.v57-preview{border:1.5px dashed color-mix(in srgb,var(--v57-accent) 55%,transparent);
+ border-radius:16px;padding:12px 14px;margin-top:12px;line-height:1.9;font-weight:700}
+.v57-preview small{display:block;color:var(--muted);font-weight:800}
+@media(prefers-reduced-motion:reduce){.v57-preset,.v57-seg button{transition:none}
+ html.v57-anim *{transition:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var PRESETS=[
+ ['emerald','زمردي','#0e7c66'],['violet','بنفسجي','#7c3aed'],
+ ['blue','أزرق','#2563eb'],['rose','وردي','#db2777'],
+ ['amber','ذهبي','#d97706'],['cyan','سماوي','#0891b2']];
+var FONTS=[[0.92,'صغير'],[1,'عادي'],[1.12,'كبير'],[1.25,'كبير أوي']];
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function me57(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function preset57(){
+ var id=lsGet('v57preset')||'emerald';
+ for(var i=0;i<PRESETS.length;i++)if(PRESETS[i][0]===id)return PRESETS[i];
+ return PRESETS[0];
+}
+function font57(){
+ var v=parseFloat(lsGet('v57font'));
+ for(var i=0;i<FONTS.length;i++)if(FONTS[i][0]===v)return v;
+ return 1;
+}
+function mode57(){
+ var u=me57(),m=u&&u.mode;
+ return (m==='dark'||m==='auto')?m:'light';
+}
+function systemDark57(){
+ try{return window.matchMedia('(prefers-color-scheme: dark)').matches}
+ catch(e){return false}
+}
+function effectiveDark57(){
+ var m=mode57();return m==='dark'||(m==='auto'&&systemDark57());
+}
+function apply57(animate){
+ var root=document.documentElement,p=preset57(),f=font57(),dark=effectiveDark57();
+ if(animate){root.classList.add('v57-anim');
+  setTimeout(function(){root.classList.remove('v57-anim')},420)}
+ root.style.setProperty('--v57-accent',p[2]);
+ root.style.setProperty('--accent',p[2]);
+ root.style.setProperty('--v57-fs',String(f));
+ root.dataset.v57preset=p[0];
+ root.dataset.theme=dark?'dark':'light';
+ var meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute('content',dark?'#06120f':'#075e4f');
+ var app=document.getElementById('app');
+ if(app)app.style.zoom=(f===1?'':String(f));
+}
+/* keep auto/preset/font applied after every original applyTheme() */
+try{
+ var _applyTheme57=applyTheme;
+ applyTheme=function(){_applyTheme57();apply57(false)};
+}catch(e){}
+try{
+ var mq=window.matchMedia('(prefers-color-scheme: dark)');
+ var onMq=function(){if(mode57()==='auto'){apply57(true);settings57(true)}};
+ if(mq.addEventListener)mq.addEventListener('change',onMq);
+ else if(mq.addListener)mq.addListener(onMq);
+}catch(e){}
+function esc57(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function settings57(force){
+ if(typeof view==='undefined'||view!=='settings')return;
+ var app=document.getElementById('app');if(!app)return;
+ var p=preset57(),f=font57(),m=mode57();
+ var sig=[p[0],m,f].join('|');
+ var old=document.getElementById('v57settings');
+ if(old&&old.dataset.sig===sig&&!force)return;
+ var wrap=document.createElement('div');
+ wrap.className='card v57-card';wrap.id='v57settings';wrap.dataset.sig=sig;
+ var modes=[['light','☀️ نهاري'],['dark','🌙 ليلي'],['auto','📱 تلقائي']];
+ wrap.innerHTML='<h3>🎨 المظهر وحجم الخط</h3>'
+  +'<p class="v57-sub">اختار لون المنصة ووضعها وحجم الخط — اختيارك بيتحفظ على طول.</p>'
+  +'<p class="v57-label">لون المنصة: '+esc57(p[1])+'</p>'
+  +'<div class="v57-presets" role="group" aria-label="لون المنصة">'
+  +PRESETS.map(function(x){
+    return '<button type="button" class="v57-preset" data-v57preset="'+x[0]
+     +'" style="background:linear-gradient(135deg,'+x[2]+',color-mix(in srgb,'
+     +x[2]+' 55%,#000))" aria-pressed="'+(x[0]===p[0])+'" aria-label="لون '
+     +esc57(x[1])+'" title="'+esc57(x[1])+'">'+(x[0]===p[0]?'✓':'')+'</button>';
+   }).join('')+'</div>'
+  +'<p class="v57-label">الوضع</p>'
+  +'<div class="v57-seg" role="group" aria-label="الوضع">'
+  +modes.map(function(x){
+    return '<button type="button" data-v57mode="'+x[0]+'" aria-pressed="'
+     +(x[0]===m)+'">'+x[1]+'</button>'}).join('')+'</div>'
+  +(m==='auto'?'<p class="v57-sub" style="margin-top:8px">التلقائي بيتبع وضع موبايلك — دلوقتي: '
+    +(systemDark57()?'ليلي 🌙':'نهاري ☀️')+'</p>':'')
+  +'<p class="v57-label">حجم الخط</p>'
+  +'<div class="v57-seg" role="group" aria-label="حجم الخط">'
+  +FONTS.map(function(x){
+    return '<button type="button" data-v57font="'+x[0]+'" aria-pressed="'
+     +(x[0]===f)+'" style="font-size:'+Math.round(14.5*x[0])+'px">'+x[1]
+     +'</button>'}).join('')+'</div>'
+  +'<div class="v57-preview"><small>👀 معاينة</small>'
+  +'أهلاً بيك في المنصة! كده شكل الكلام وحجمه هيبقى في الدروس والامتحانات.</div>';
+ if(old)old.replaceWith(wrap);
+ else{
+  var anchor=document.getElementById('v48settings');
+  if(anchor&&anchor.parentNode===app)anchor.after(wrap);else app.prepend(wrap);
+ }
+ wrap.querySelectorAll('[data-v57preset]').forEach(function(b){
+  b.onclick=function(){
+   lsSet('v57preset',b.getAttribute('data-v57preset'));
+   var u=me57(),pr=preset57();
+   if(u){u.color=pr[2];if(typeof save==='function')save()}
+   apply57(true);settings57(true);
+   if(typeof toast==='function')toast('🎨 لون المنصة بقى '+pr[1]);
+  }});
+ wrap.querySelectorAll('[data-v57mode]').forEach(function(b){
+  b.onclick=function(){
+   var u=me57();if(!u)return;
+   u.mode=b.getAttribute('data-v57mode');
+   if(typeof save==='function')save();
+   apply57(true);settings57(true);
+  }});
+ wrap.querySelectorAll('[data-v57font]').forEach(function(b){
+  b.onclick=function(){
+   lsSet('v57font',b.getAttribute('data-v57font'));
+   apply57(false);settings57(true);
+  }});
+}
+function run57(){apply57(false);try{settings57(false)}catch(e){console.warn('v57 settings',e)}}
+var queued57=false;
+function queue57(){
+ if(queued57)return;queued57=true;
+ var run=function(){queued57=false;run57()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120);
+}
+try{
+ var _render57=render;
+ render=function(v){_render57(v);queue57()};
+}catch(e){}
+try{new MutationObserver(queue57).observe(document.body,
+ {childList:true,subtree:true})}catch(e){}
+run57();
+window.__v57={PRESETS:PRESETS,FONTS:FONTS,preset57:preset57,font57:font57,
+ mode57:mode57,effectiveDark57:effectiveDark57,apply57:apply57,settings57:settings57};
 })();
 </script>
 </body>
