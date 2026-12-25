@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v70';
+const APP_VERSION='v71';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -10572,5 +10572,473 @@ button,a,input,select,textarea{touch-action:manipulation}
 #splash{background:linear-gradient(160deg,#052e28,#0e7c66)!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<!-- ===== v71: subject discussion groups + weekly plan + exam retry mastery + smaller/delayed install prompt (scoped, original) ===== -->
+<style id="v71-style">
+.v71-head{border-radius:28px;padding:20px;margin:14px 0;color:#fff;background:linear-gradient(140deg,#052e24,#075e4f 55%,#0e7c66);box-shadow:0 18px 40px rgba(5,46,40,.26)}
+.v71-head h2{margin:0 0 6px}.v71-head p{margin:0;line-height:1.8;font-weight:700;opacity:.94}
+.v71-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.v71-chips button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:9px 15px;font:inherit;font-weight:900;cursor:pointer;min-height:42px}
+.v71-chips button.on{background:linear-gradient(135deg,#075e4f,#159a7c);color:#fff;border-color:transparent}
+.v71-chips button small{opacity:.85;font-weight:800}
+.v71-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.v71-card{border:1px solid var(--border);background:var(--card);border-radius:22px;padding:16px;box-shadow:0 10px 26px rgba(5,46,40,.08)}
+.v71-card h3{margin:0 0 6px}.v71-card p{color:var(--muted);line-height:1.75;font-weight:700}
+.v71-msg{border:1px solid var(--border);background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0}
+.v71-msg.mine{border-color:rgba(232,163,61,.75);background:linear-gradient(180deg,rgba(232,163,61,.10),var(--card))}
+.v71-msg .meta{color:var(--muted);font-size:13px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v71-msg .ava{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:#075e4f;color:#fff;font-weight:900;flex:none}
+.v71-msg p{margin:7px 0;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.v71-mini{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-weight:900;cursor:pointer;background:rgba(14,124,102,.13);color:#075e4f;min-height:38px}
+:root[data-theme=dark] .v71-mini{color:#5eead4}
+.v71-bar{height:10px;border-radius:999px;background:rgba(14,124,102,.15);overflow:hidden;margin:8px 0}
+.v71-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0e7c66,#e8a33d);transition:width .5s ease}
+.v71-day{border:1px solid var(--border);background:var(--card);border-radius:22px;padding:15px;margin:12px 0}
+.v71-day.today{border-color:rgba(232,163,61,.85);box-shadow:0 12px 30px rgba(232,163,61,.18)}
+.v71-day.past{opacity:.78}
+.v71-day h3{margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v71-tag{background:#e8a33d;color:#052e24;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:900}
+.v71-slot{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px dashed var(--border);padding:10px 0}
+.v71-slot .tt{font-weight:900;line-height:1.6}.v71-slot .ss{color:var(--muted);font-size:13px;font-weight:800}
+.v71-lvl{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:900;background:rgba(14,124,102,.13);color:#075e4f}
+.v71-lvl.gold{background:rgba(232,163,61,.2);color:#92400e}
+.v71-lvl.red{background:rgba(220,38,38,.12);color:#b91c1c}
+:root[data-theme=dark] .v71-lvl{color:#5eead4}:root[data-theme=dark] .v71-lvl.gold{color:#fcd34d}:root[data-theme=dark] .v71-lvl.red{color:#fca5a5}
+.v71-home{border:1px solid rgba(232,163,61,.55);background:linear-gradient(140deg,rgba(7,94,79,.08),rgba(232,163,61,.10));border-radius:24px;padding:16px;margin:14px 0}
+.v71-home h3{margin:0 0 4px}.v71-home p{margin:0 0 10px;color:var(--muted);font-weight:700;line-height:1.75}
+.v71-home .row{display:flex;gap:8px;flex-wrap:wrap}
+.v71-home button{flex:1 1 140px;border:0;border-radius:16px;padding:13px 10px;font:inherit;font-weight:900;cursor:pointer;background:#075e4f;color:#fff;min-height:48px}
+.v71-home button.gold{background:#e8a33d;color:#052e24}
+.v71-search{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:12px 17px;font:inherit;font-size:16px;margin:6px 0 2px}
+.v71-empty{border:1.5px dashed rgba(14,124,102,.45);border-radius:20px;padding:22px;text-align:center;color:var(--muted);font-weight:800;line-height:1.9}
+/* install prompt: smaller, and held back until the delay in the v71 script passes */
+#v52install{width:min(92vw,384px)!important;padding:10px 12px!important;gap:10px!important;border-radius:20px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important}
+#v52install img{width:40px!important;height:40px!important;border-radius:12px!important}
+#v52install .tx b{font-size:14px!important}
+#v52install .tx span{font-size:12px!important;line-height:1.5!important}
+#v52install button{padding:7px 13px!important;min-height:36px!important;font-size:13px}
+body:not(.v71-install-ok) #v52install.show{transform:translate(-50%,180%)!important;opacity:0!important;pointer-events:none!important}
+@media(max-width:430px){#v52install .acts{flex-direction:row!important}}
+@media(prefers-reduced-motion:reduce){.v71-bar i{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+function esc71(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function me71(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function subjects71(){try{return typeof SUBJECTS!=='undefined'?SUBJECTS.slice():[]}catch(e){return[]}}
+function lessons71(){try{return typeof lessons==='function'?lessons():[]}catch(e){return[]}}
+function locked71(){return document.body.classList.contains('v39-locked')}
+function maint71(){try{return !!(typeof appSettings!=='undefined'&&appSettings&&appSettings.maintenance&&!(typeof isOwner==='function'&&isOwner()))}catch(e){return false}}
+function icon71(s){try{return (typeof SUBJ_META!=='undefined'&&SUBJ_META[s])?SUBJ_META[s][0]:'📚'}catch(e){return '📚'}}
+function toast71(m,g){try{if(window.toast)toast(m,g)}catch(e){}}
+function date71(ts){try{return new Date(ts).toLocaleString('ar-EG-u-nu-arab',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+
+/* ---------- 1) subject discussion groups (lesson_comments, lesson_key='group:<subject>') ---------- */
+function groupKey71(subject){return 'group:'+subject}
+var groupSubject71=null,groupMsgs71=[],groupCounts71=null,groupQuery71='',groupLoading71=false,groupError71='';
+async function loadGroups71(){
+ groupLoading71=true;groupError71='';
+ var subs=subjects71();
+ if(!groupSubject71||subs.indexOf(groupSubject71)<0)groupSubject71=subs[0]||'';
+ try{
+  var res=await sb.from('lesson_comments').select('*')
+   .eq('lesson_key',groupKey71(groupSubject71))
+   .order('created_at',{ascending:true}).limit(200);
+  if(res.error)throw res.error;
+  groupMsgs71=res.data||[];
+ }catch(e){groupMsgs71=[];groupError71='معرفناش نحمّل رسايل المجموعة دلوقتي، حدّث وحاول تاني.'}
+ try{
+  var cres=await sb.from('lesson_comments').select('lesson_key')
+   .like('lesson_key','group:%').limit(1000);
+  if(!cres.error&&cres.data){
+   groupCounts71={};
+   cres.data.forEach(function(r){
+    var s=String(r.lesson_key||'').slice(6);
+    groupCounts71[s]=(groupCounts71[s]||0)+1;
+   });
+  }
+ }catch(e){}
+ groupLoading71=false;
+ if(typeof view!=='undefined'&&view==='groups')drawGroups71();
+}
+function drawGroups71(){
+ var app=document.getElementById('app');if(!app)return;
+ var subs=subjects71(),u=me71();
+ var signed=false;try{signed=!!(typeof authUser!=='undefined'&&authUser)}catch(e){}
+ var owner=false;try{owner=typeof isOwner==='function'&&isOwner()}catch(e){}
+ var q=groupQuery71.trim();
+ var msgs=groupMsgs71.filter(function(m){
+  return !q||String(m.body||'').indexOf(q)>=0||String(m.name||'').indexOf(q)>=0});
+ var chips=subs.map(function(s){
+  var n=groupCounts71?(groupCounts71[s]||0):null;
+  return '<button type="button" class="'+(s===groupSubject71?'on':'')+'" data-v71group="'+esc71(s)+'">'
+   +icon71(s)+' '+esc71(s)+(n!=null?' <small>('+n+')</small>':'')+'</button>';
+ }).join('');
+ var list;
+ if(groupLoading71)list='<div class="v71-empty">⏳ بنحمّل رسايل مجموعة '+esc71(groupSubject71)+'…</div>';
+ else if(groupError71)list='<div class="v71-empty">⚠️ '+esc71(groupError71)+'</div>';
+ else if(!msgs.length)list='<div class="v71-empty">👥 لسه مفيش نقاش في مجموعة '+esc71(groupSubject71)+'.<br>كن أول واحد يفتح موضوع أو يسأل سؤال 👇</div>';
+ else list=msgs.map(function(m){
+  var mine=signed&&typeof authUser!=='undefined'&&authUser&&m.user_id===authUser.id;
+  return '<article class="v71-msg'+(mine?' mine':'')+'"><div class="meta">'
+   +'<span class="ava">'+esc71(String(m.name||'؟').trim().charAt(0)||'؟')+'</span>'
+   +'<b>'+esc71(m.name||'طالب')+'</b><span>'+esc71(date71(m.created_at))+'</span>'
+   +(mine?'<span class="v71-tag">رسالتك</span>':'')
+   +'</div><p>'+esc71(m.body||'')+'</p>'
+   +((mine||owner)?'<button type="button" class="v71-mini" data-v71del="'+esc71(m.id)+'">🗑️ حذف</button>':'')
+   +'</article>';
+ }).join('');
+ var starters=['مش فاهم جزئية…','إزاي أذاكر المادة دي؟','مين خلص محاضرة…؟','عايز مثال على…'];
+ var composer=signed
+  ?'<div class="v71-chips">'+starters.map(function(t){
+     return '<button type="button" data-v71start="'+esc71(t)+'">'+esc71(t)+'</button>'}).join('')+'</div>'
+   +'<label>اكتب في مجموعة '+esc71(groupSubject71)
+   +'<textarea id="v71body" rows="2" maxlength="1000" placeholder="اسأل أو شارك معلومة تفيد زمايلك…"></textarea></label>'
+   +'<div class="err" id="v71err"></div>'
+   +'<button type="button" class="btn" id="v71post">نشر في المجموعة</button>'
+  :'<p style="color:var(--muted);font-weight:800;line-height:1.9">انت بتقرا بس دلوقتي. سجل دخول بحسابك عشان تكتب في مجموعات النقاش.</p>'
+   +'<button type="button" class="btn gold" data-v71go="profile">سجل دخول</button>';
+ app.innerHTML='<div class="v71-head"><h2>👥 مجموعات النقاش</h2>'
+  +'<p>مجموعة لكل مادة: اسأل، جاوب زمايلك، وشارك طريقة مذاكرتك. الرسايل ظاهرة لكل طلاب المنصة، فخليك محترم وما تبعتش أي بيانات شخصية.</p></div>'
+  +'<div class="v71-chips">'+chips+'</div>'
+  +'<input class="v71-search" id="v71q" type="search" placeholder="🔍 دور في رسايل المجموعة…" value="'+esc71(groupQuery71)+'" aria-label="بحث في رسايل المجموعة">'
+  +'<div id="v71list">'+list+'</div>'
+  +'<div class="card" style="margin-top:14px"><h3>✍️ شارك في النقاش</h3>'+composer+'</div>';
+ app.querySelectorAll('[data-v71group]').forEach(function(b){
+  b.onclick=function(){groupSubject71=b.getAttribute('data-v71group');groupQuery71='';
+   drawGroups71();loadGroups71()};
+ });
+ var qEl=document.getElementById('v71q');
+ if(qEl)qEl.oninput=function(){groupQuery71=qEl.value;
+  var pos=qEl.selectionStart;drawGroups71();
+  var nq=document.getElementById('v71q');if(nq){nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}}};
+ app.querySelectorAll('[data-v71start]').forEach(function(b){
+  b.onclick=function(){var t=document.getElementById('v71body');
+   if(t){t.value=b.getAttribute('data-v71start')+' ';t.focus()}};
+ });
+ app.querySelectorAll('[data-v71del]').forEach(function(b){
+  b.onclick=async function(){
+   if(typeof askConfirm==='function'&&!await askConfirm('تحذف الرسالة دي؟'))return;
+   try{
+    var r=await sb.from('lesson_comments').delete().eq('id',b.getAttribute('data-v71del'));
+    if(r.error)throw r.error;
+    toast71('✅ الرسالة اتحذفت');loadGroups71();
+   }catch(e){toast71('معرفناش نحذف الرسالة',true)}
+  };
+ });
+ var post=document.getElementById('v71post');
+ if(post)post.onclick=async function(){
+  var body=(document.getElementById('v71body').value||'').trim();
+  var err=document.getElementById('v71err');
+  if(!body){err.textContent='اكتب رسالتك الأول';return}
+  post.disabled=true;err.textContent='';
+  try{
+   var r=await sb.from('lesson_comments').insert({
+    lesson_key:groupKey71(groupSubject71),user_id:authUser.id,
+    name:(u&&u.name)||'طالب',body:body}).select().single();
+   if(r.error)throw r.error;
+   toast71('✅ رسالتك اتنشرت في مجموعة '+groupSubject71);
+   groupQuery71='';loadGroups71();
+  }catch(e){err.textContent='معرفناش ننشر الرسالة، حاول تاني.';post.disabled=false}
+ };
+ wireGo71(app);
+}
+function groupsView71(){
+ try{shell('groups')}catch(e){try{view='groups'}catch(err){}}
+ drawGroups71();loadGroups71();window.scrollTo(0,0);
+}
+
+/* ---------- 2) weekly plan (Mon–Sun, weakest subjects first) ---------- */
+function weekPlan71(u,all,nowMs){
+ all=all||lessons71();
+ var now=new Date(nowMs||Date.now());now.setHours(0,0,0,0);
+ var monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+ var done=(u&&u.done)||[],doneAt=(u&&u.doneAt)||{};
+ var byId={};all.forEach(function(l){byId[l.id]=l});
+ var subs=subjects71();
+ if(!subs.length)subs=Array.from(new Set(all.map(function(l){return l.subject})));
+ var pct={};
+ subs.forEach(function(s){
+  var ls=all.filter(function(l){return l.subject===s});
+  pct[s]=ls.length?ls.filter(function(l){return done.indexOf(l.id)>=0}).length/ls.length:1;
+ });
+ var order=subs.slice().sort(function(a,b){return pct[a]-pct[b]});
+ var queues={};
+ order.forEach(function(s){
+  queues[s]=all.filter(function(l){return l.subject===s&&done.indexOf(l.id)<0});
+ });
+ var target=(u&&u.weeklyTarget)||10;
+ var perDay=Math.max(2,Math.min(6,Math.ceil(target/7)));
+ var days=[];
+ for(var i=0;i<7;i++){
+  var date=new Date(monday);date.setDate(monday.getDate()+i);
+  var start=date.getTime(),end=start+864e5;
+  var completed=Object.keys(doneAt).filter(function(id){
+   return doneAt[id]>=start&&doneAt[id]<end&&byId[id];
+  }).map(function(id){return byId[id]});
+  var items=[];
+  if(end>now.getTime()){
+   var guard=0;
+   while(items.length<perDay&&guard++<80){
+    var progressed=false;
+    for(var j=0;j<order.length&&items.length<perDay;j++){
+     var q=queues[order[j]];
+     if(q&&q.length){items.push(q.shift());progressed=true}
+    }
+    if(!progressed)break;
+   }
+  }
+  days.push({date:start,items:items,completed:completed,
+   today:start===now.getTime(),past:end<=now.getTime()});
+ }
+ var weekDone=days.reduce(function(a,d){return a+d.completed.length},0);
+ var remaining=Object.values(queues).reduce(function(a,q){return a+q.length},0)
+  +days.reduce(function(a,d){return a+d.items.length},0);
+ return{days:days,perDay:perDay,target:target,weekDone:weekDone,
+  remaining:remaining,order:order};
+}
+function weekView71(){
+ try{shell('week71')}catch(e){try{view='week71'}catch(err){}}
+ var app=document.getElementById('app'),u=me71();if(!app||!u)return;
+ var plan=weekPlan71(u);
+ var pctT=plan.target?Math.min(100,Math.round(plan.weekDone/plan.target*100)):0;
+ var daysLeft='';try{daysLeft=' • فاضل '+examDays()+' يوم على الامتحانات'}catch(e){}
+ var body=plan.days.map(function(day){
+  var name=new Date(day.date).toLocaleDateString('ar-EG-u-nu-arab',
+   {weekday:'long',day:'numeric',month:'long'});
+  var doneRows=day.completed.map(function(l){
+   return '<div class="v71-slot"><div><div class="tt">✅ '+esc71(l.title)+'</div>'
+    +'<div class="ss">'+icon71(l.subject)+' '+esc71(l.subject)+' — خلصته</div></div></div>';
+  }).join('');
+  var rows=day.items.map(function(l){
+   return '<div class="v71-slot"><div><div class="tt">'+esc71(l.title)+'</div>'
+    +'<div class="ss">'+icon71(l.subject)+' '+esc71(l.subject)+'</div></div>'
+    +'<button type="button" class="v71-mini" data-v71open="'+esc71(l.id)+'">▶️ ابدأ</button></div>';
+  }).join('');
+  var empty=(!doneRows&&!rows)
+   ?'<p style="color:var(--muted);font-weight:800">'+(day.past?'مفيش دروس اتخلصت اليوم ده.':'يوم راحة أو مراجعة خفيفة 🌿')+'</p>':'';
+  return '<section class="v71-day'+(day.today?' today':'')+(day.past?' past':'')+'">'
+   +'<h3>📅 '+esc71(name)+(day.today?'<span class="v71-tag">النهارده</span>':'')+'</h3>'
+   +doneRows+rows+empty+'</section>';
+ }).join('');
+ app.innerHTML='<div class="v71-head"><h2>🗓️ خطة الأسبوع</h2>'
+  +'<p>مذاكرة إيه كل يوم من الاتنين للأحد، بادئين بأضعف موادك. '
+  +plan.perDay+' دروس في اليوم تقريبًا'+daysLeft+'.</p></div>'
+  +'<div class="v71-card"><h3>🎯 هدفك الأسبوعي: '+plan.weekDone+' / '+plan.target+' دروس ('+pctT+'%)</h3>'
+  +'<div class="v71-bar"><i style="width:'+pctT+'%"></i></div>'
+  +'<p>'+(plan.weekDone>=plan.target?'🏆 حققت هدف الأسبوع، جامد جدًا!'
+    :'لسه '+(plan.target-plan.weekDone)+' دروس على هدف الأسبوع. فاضل عليك '+plan.remaining+' درس في المنهج كله.')+'</p>'
+  +'<button type="button" class="v71-mini" data-v71go="schedule45">📅 جدول الحصص بالمواعيد</button></div>'
+  +body;
+ app.querySelectorAll('[data-v71open]').forEach(function(b){
+  b.onclick=function(){if(window.openLesson)openLesson(b.getAttribute('data-v71open'))};
+ });
+ wireGo71(app);window.scrollTo(0,0);
+}
+
+/* ---------- 3) exam retry + mastery per subject ---------- */
+function mastery71(u){
+ u=u||{};
+ var subs=subjects71();
+ var hist=Array.isArray(u.resultHistory46)?u.resultHistory46:[];
+ var seen={};
+ hist.forEach(function(h){seen[h.kind+'|'+h.key+'|'+h.submittedAt]=1});
+ var rows=subs.map(function(s){
+  var attempts=[];
+  hist.filter(function(h){return h.subject===s}).forEach(function(h){
+   attempts.push({kind:h.kind,key:h.key,score:h.score,total:h.total,
+    pct:h.total?Math.round(h.score/h.total*100):0,passed:!!h.passed,at:h.submittedAt||0});
+  });
+  [['hw',u.lectureHw],['exam',u.lectureExam]].forEach(function(pair){
+   var store=pair[1]||{};
+   Object.keys(store).forEach(function(key){
+    var sub=store[key];if(!sub)return;
+    var l=lessons71().find(function(x){return x.id===key});
+    if(!l||l.subject!==s)return;
+    if(sub.submittedAt&&seen[pair[0]+'|'+key+'|'+sub.submittedAt])return;
+    attempts.push({kind:pair[0],key:key,score:sub.score,total:sub.total,
+     pct:sub.total?Math.round(sub.score/sub.total*100):0,
+     passed:!!sub.passed,at:sub.submittedAt||0});
+   });
+  });
+  attempts.sort(function(a,b){return (a.at||0)-(b.at||0)});
+  var bestMock=(u.mock&&u.mock[s]!=null)?Math.round(u.mock[s]/15*100):null;
+  var bestQuiz=(u.quiz&&u.quiz[s]!=null)?Math.round(u.quiz[s]/8*100):null;
+  var pcts=attempts.map(function(a){return a.pct});
+  if(bestMock!=null)pcts.push(bestMock);
+  if(bestQuiz!=null)pcts.push(bestQuiz);
+  var best=pcts.length?Math.max.apply(null,pcts):null;
+  var avg=pcts.length?Math.round(pcts.reduce(function(a,b){return a+b},0)/pcts.length):null;
+  var last=attempts.length?attempts[attempts.length-1].pct:(best!=null?best:null);
+  var score=(best==null)?null:Math.round(best*.5+avg*.3+last*.2);
+  var level,cls;
+  if(score==null){level='لسه ما بدأتش 🌱';cls=''}
+  else if(score>=85&&pcts.length>=2){level='متقن 🏆';cls='gold'}
+  else if(score>=70){level='قوي 💪';cls=''}
+  else if(score>=50){level='بيتحسن 📈';cls=''}
+  else{level='محتاج إعادة 🔁';cls='red'}
+  var worst=attempts.slice().sort(function(a,b){return a.pct-b.pct})[0]||null;
+  return{subject:s,attempts:attempts.length,best:best,avg:avg,last:last,
+   score:score,level:level,cls:cls,bestMock:bestMock,bestQuiz:bestQuiz,
+   passed:attempts.filter(function(a){return a.passed}).length,worst:worst};
+ });
+ return rows;
+}
+function retryTarget71(u,row){
+ if(row.worst)return{kind:row.worst.kind,key:row.worst.key,
+  label:(row.worst.kind==='hw'?'🔁 أعد أضعف واجب':'🔁 أعد أضعف امتحان محاضرة')+' ('+row.worst.pct+'%)'};
+ var ls=lessons71().filter(function(l){return l.subject===row.subject});
+ for(var i=0;i<ls.length;i+=3){
+  var key=ls[i].id,sub=(u.lectureExam||{})[key];
+  if(!sub||!sub.passed)return{kind:'exam',key:key,
+   label:'🧪 ابدأ امتحان محاضرة '+(Math.floor(i/3)+1)};
+ }
+ return null;
+}
+function masteryView71(){
+ try{shell('mastery71')}catch(e){try{view='mastery71'}catch(err){}}
+ var app=document.getElementById('app'),u=me71();if(!app||!u)return;
+ var rows=mastery71(u);
+ var tried=rows.filter(function(r){return r.score!=null});
+ var overall=tried.length?Math.round(tried.reduce(function(a,r){return a+r.score},0)/tried.length):null;
+ var cards=rows.map(function(r){
+  var t=retryTarget71(u,r);
+  return '<article class="v71-card"><h3>'+icon71(r.subject)+' '+esc71(r.subject)
+   +' <span class="v71-lvl '+r.cls+'">'+esc71(r.level)+'</span></h3>'
+   +(r.score==null
+     ?'<p>لسه ما حلتش واجب أو امتحان في المادة دي. ابدأ محاضرة وسلّم واجبها عشان يظهر إتقانك هنا.</p>'
+     :'<div class="v71-bar"><i style="width:'+r.score+'%"></i></div>'
+      +'<p>إتقانك <b>'+r.score+'%</b> • محاولات محاضرات: '+r.attempts
+      +' • ناجح: '+r.passed+'<br>أفضل: '+r.best+'% • متوسط: '+r.avg+'% • آخر مرة: '+r.last+'%'
+      +(r.bestMock!=null?'<br>🧪 أفضل شامل: '+r.bestMock+'%':'')
+      +(r.bestQuiz!=null?' • 📝 أفضل اختبار قصير: '+r.bestQuiz+'%':'')+'</p>')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+   +(t?'<button type="button" class="v71-mini" data-v71retry="'+esc71(t.kind)+'|'+esc71(t.key)+'">'+esc71(t.label)+'</button>':'')
+   +'<button type="button" class="v71-mini" data-v71mock="'+esc71(r.subject)+'">🧪 امتحان شامل</button>'
+   +'<button type="button" class="v71-mini" data-v71quiz="'+esc71(r.subject)+'">📝 اختبار قصير</button>'
+   +'</div></article>';
+ }).join('');
+ app.innerHTML='<div class="v71-head"><h2>🎯 إتقان الامتحانات وإعادتها</h2>'
+  +'<p>حل الامتحان أكتر من مرة لحد ما تتقن. الإتقان بيتحسب من أفضل نتيجة ومتوسطك وآخر محاولة'
+  +(overall!=null?' — إتقانك العام دلوقتي <b>'+overall+'%</b>.':'.')+'</p></div>'
+  +'<div class="v71-grid">'+cards+'</div>'
+  +'<div class="v71-card"><h3>🔁 إزاي الإعادة بتفيدك؟</h3>'
+  +'<p>كل إعادة بتتسجل في سجل نتائجك، فتقدر تشوف تقدمك محاولة ورا محاولة. '
+  +'ابدأ بأضعف امتحان، راجع الحل والأخطاء، وبعدين عيده.</p>'
+  +'<button type="button" class="v71-mini" data-v71go="results46">🧪 سجل كل النتائج</button> '
+  +'<button type="button" class="v71-mini" data-v71go="mistakes">🎯 معمل الأخطاء</button></div>';
+ app.querySelectorAll('[data-v71retry]').forEach(function(b){
+  b.onclick=function(){
+   var parts=b.getAttribute('data-v71retry').split('|');
+   if(parts[0]==='hw'&&window.startLectureHw21)startLectureHw21(parts[1],parts[1]);
+   else if(window.startLectureExam21)startLectureExam21(parts[1],parts[1]);
+  };
+ });
+ app.querySelectorAll('[data-v71mock]').forEach(function(b){
+  b.onclick=function(){if(window.startMock)startMock(b.getAttribute('data-v71mock'))};
+ });
+ app.querySelectorAll('[data-v71quiz]').forEach(function(b){
+  b.onclick=function(){if(window.startQuiz)startQuiz(b.getAttribute('data-v71quiz'))};
+ });
+ wireGo71(app);window.scrollTo(0,0);
+}
+
+/* ---------- entry points: drawer + home card ---------- */
+function wireGo71(root){
+ root.querySelectorAll('[data-v71go]').forEach(function(b){
+  b.onclick=function(){render(b.getAttribute('data-v71go'))};
+ });
+}
+function entries71(){
+ if(locked71())return;
+ var drawer=document.getElementById('v28drawer');
+ if(drawer&&!drawer.querySelector('[data-v71drawer]')){
+  var current='';try{current=typeof view!=='undefined'?view:''}catch(e){}
+  var mk=function(v,ic,label){
+   var item=document.createElement('button');
+   item.type='button';item.className='v28-item'+(current===v?' on':'');
+   item.setAttribute('data-v71drawer',v);
+   item.innerHTML='<span class="ic">'+ic+'</span>'+label;
+   item.onclick=function(){
+    drawer.classList.remove('open');
+    var ov=document.getElementById('v28overlay');
+    if(ov){ov.classList.remove('open');ov.style.display='none'}
+    render(v);
+   };
+   return item;
+  };
+  var anchor=drawer.querySelector('[data-v69drawer]')||drawer.querySelector('a.v28-support');
+  [mk('groups','👥','مجموعات النقاش'),mk('week71','🗓️','خطة الأسبوع'),
+   mk('mastery71','🎯','إتقان الامتحانات')].forEach(function(item){
+   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(item,anchor);
+   else drawer.appendChild(item);
+  });
+ }
+ if(typeof view!=='undefined'&&view==='home'){
+  var app=document.getElementById('app');
+  if(app&&me71()&&!document.getElementById('v71home')){
+   var sec=document.createElement('section');
+   sec.className='v71-home';sec.id='v71home';
+   sec.innerHTML='<h3>👥 ذاكر مع زمايلك وخطط أسبوعك</h3>'
+    +'<p>مجموعة نقاش لكل مادة، خطة أسبوعية بتقولك تذاكر إيه كل يوم، وإعادة امتحانات لحد الإتقان.</p>'
+    +'<div class="row"><button type="button" data-v71go="groups">👥 مجموعات النقاش</button>'
+    +'<button type="button" class="gold" data-v71go="week71">🗓️ خطة الأسبوع</button>'
+    +'<button type="button" data-v71go="mastery71">🎯 إتقان الامتحانات</button></div>';
+   var anchor2=document.getElementById('v65quick')||document.getElementById('v33next')
+    ||document.getElementById('v42hero');
+   if(anchor2&&anchor2.parentNode===app)anchor2.after(sec);else app.prepend(sec);
+   wireGo71(sec);
+  }
+ }
+}
+
+/* ---------- 4) install prompt: smaller (CSS above) + delayed to a later visit ---------- */
+function installDelay71(visits){return visits>=2?15000:90000}
+function installGate71(){
+ var visits=1;
+ try{
+  if(!sessionStorage.getItem('v71visitCounted')){
+   visits=(parseInt(localStorage.getItem('v71visits')||'0',10)||0)+1;
+   localStorage.setItem('v71visits',String(visits));
+   sessionStorage.setItem('v71visitCounted','1');
+  }else{
+   visits=parseInt(localStorage.getItem('v71visits')||'1',10)||1;
+  }
+ }catch(e){}
+ setTimeout(function(){document.body.classList.add('v71-install-ok')},
+  installDelay71(visits));
+ return visits;
+}
+
+/* ---------- wiring ---------- */
+var queued71=false;
+function queue71(){
+ if(queued71)return;queued71=true;
+ var run=function(){queued71=false;try{entries71()}catch(e){console.warn('v71',e)}};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120);
+}
+var _render71=render;
+render=function(v){
+ var req=v||((typeof view!=='undefined'&&view)?view:'home');
+ if(req==='groups'||req==='week71'||req==='mastery71'){
+  if(locked71()){toast71('🔒 خلّص الواجب أو الامتحان وسلّمه الأول',true);return}
+  if(maint71()||!me71()){_render71(v);queue71();return}
+  if(req==='groups')groupsView71();
+  else if(req==='week71')weekView71();
+  else masteryView71();
+  queue71();return;
+ }
+ _render71(v);queue71();
+};
+try{new MutationObserver(queue71).observe(document.body,{childList:true,subtree:true})}catch(e){}
+installGate71();
+entries71();
+window.__v71={groupKey71:groupKey71,weekPlan71:weekPlan71,mastery71:mastery71,
+ installDelay71:installDelay71,groupsView71:groupsView71,weekView71:weekView71,
+ masteryView71:masteryView71,entries71:entries71};
+})();
+</script>
 </body>
 </html>
