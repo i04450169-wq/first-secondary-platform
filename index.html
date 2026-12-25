@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v62';
+const APP_VERSION='v63';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -2238,6 +2238,10 @@ const escId21=id=>String(id).replace(/'/g,'');
 let test21=null, timer21=null;
 /* v62: expose read-only test state (test21 is private to this IIFE; the v39 lock could never see it) */
 window.__test21State=function(){return test21?{key:test21.key,kind:test21.kind,submitted:!!test21.submitted,deadline:test21.deadline,answered:test21.answers.filter(a=>a!=null).length,total:test21.qs.length}:null};
+/* v63: bridge so the one-question UI layer can actually render the live test
+   (the v30 layer referenced private test21/renderTest21 and never activated) */
+window.__test21Bridge={get:function(){return test21},fmtLeft:function(ms){return fmtLeft21(ms)},
+ autoSubmit:function(){submitTest21(true)},render:function(){renderTest21()}};
 
 function course21(subject){return lessons().filter(l=>l.subject===subject)}
 function partLabel21(l,pos){
@@ -2315,6 +2319,8 @@ window.startLectureExam21=(key,returnId)=>startTest21(key,'exam',returnId);
 
 function renderTest21(){
  const main=document.getElementById('app');if(!main||!test21)return;
+ /* v63: one-question UI takes over the live (unsubmitted) test when present */
+ if(window.__v63Render&&!test21.submitted)return window.__v63Render(test21);
  clearInterval(timer21);
  const {lec,kind,qs,answers}=test21;
  const answered=answers.filter(a=>a!=null).length;
@@ -9284,6 +9290,111 @@ window.addEventListener('popstate',function(){if(active62()){try{history.pushSta
 setInterval(sync62,150);
 sync62();
 window.__v62={state:st62,active:active62,sync:sync62};
+})();
+</script>
+
+<!-- ===== v63: one-question exam/homework UI actually activates =====
+     The v30 layer was dead code: it assigned a global renderTest21 and read a
+     bare test21, but both live privately inside the v21 IIFE, so the live
+     test always rendered every question at once. v63 renders through the
+     __test21Bridge/__v63Render hook added in that IIFE, reuses the v30 styles
+     (question card + radio rows + navigator chips), keeps the v61 flag
+     storage/hash so solution badges still match, and has NO exit/later
+     button (v39/v62 lock: no leaving before submit). -->
+<style>
+.v63-progress{height:10px;border-radius:999px;background:var(--border);overflow:hidden;margin:10px 0 2px}
+.v63-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e8a33d,#0e7c66);transition:width .35s ease}
+.v63-chipwrap{position:relative}
+.v30-chip.flagged{box-shadow:0 0 0 2.5px #d97706}
+.v63-flag{display:block;margin:0 auto 4px;border:1.5px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:8px 18px;font:inherit;font-weight:900;cursor:pointer;min-height:42px}
+.v63-flag[aria-pressed="true"]{border-color:#d97706;color:#b45309;background:rgba(217,119,6,.12)}
+.v63-jumpmiss{display:block;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#e8a33d,#d97706);color:#fff;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.v63-jumpmiss:disabled{opacity:.45;cursor:default}
+.v63-timer.danger{animation:v63pulse 1s ease-in-out infinite}
+@keyframes v63pulse{50%{box-shadow:0 0 0 7px rgba(220,38,38,.25)}}
+@media(prefers-reduced-motion:reduce){.v63-progress i{transition:none}.v63-timer.danger{animation:none}}
+</style>
+<script>
+(function(){
+var cur63=0,key63='',timer63=null,warned63={};
+/* same storage + hash as v61 so flags match the solution view badges */
+function flags63(){try{var a=JSON.parse(localStorage.getItem('v61flags')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function hash63(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'q'+h.toString(36)}
+function isFlag63(q){return flags63().indexOf(hash63(String(q[0]).trim()))>=0}
+function bridge63(){return window.__test21Bridge||null}
+function test63(){var b=bridge63();return b?b.get():null}
+
+window.goto63=function(i){var t=test63();if(!t||t.submitted)return;
+ cur63=Math.max(0,Math.min(t.qs.length-1,i));render63(t,false)};
+window.answer63=function(j){var t=test63();if(!t||t.submitted)return;
+ if(window.answer21)window.answer21(cur63,j);render63(t,false)};
+window.flag63=function(){var t=test63();if(!t||t.submitted)return;
+ var h=hash63(String(t.qs[cur63][0]).trim()),a=flags63(),i=a.indexOf(h);
+ if(i>=0)a.splice(i,1);else a.push(h);
+ try{localStorage.setItem('v61flags',JSON.stringify(a.slice(-300)))}catch(e){}
+ render63(t,false)};
+window.jumpMiss63=function(){var t=test63();if(!t)return;
+ var i=t.answers.findIndex(function(a){return a==null});if(i>=0)window.goto63(i)};
+/* revive the dead v30 handlers too, in case anything still calls them */
+window.goto30=window.goto63;window.answer30=window.answer63;
+
+function render63(t,scroll){
+ var main=document.getElementById('app');if(!main||!t)return;
+ var b=bridge63();if(!b)return;
+ var id63=t.key+'|'+t.kind+'|'+t.startedAt;
+ if(id63!==key63){key63=id63;warned63={};
+  var first=t.answers.findIndex(function(a){return a==null});
+  cur63=first<0?0:first;}
+ cur63=Math.max(0,Math.min(t.qs.length-1,cur63));
+ var i=cur63,qs=t.qs,answers=t.answers,lec=t.lec,isHw=t.kind==='hw',q=qs[i];
+ var answered=answers.filter(function(a){return a!=null}).length;
+ var flagged=isFlag63(q);
+ main.innerHTML='<div class="card v21-test v30-test v63-test" data-v61="1">'
+  +'<p style="text-align:center"><span class="lecture-no">محاضرة '+lec.no+'</span> <span class="badge">'+esc(lec.subject)+'</span></p>'
+  +'<h2 style="text-align:center;margin:6px 0">'+(isHw?'📝 واجب المحاضرة ':'🧪 امتحان المحاضرة ')+lec.no+'</h2>'
+  +'<div class="v30-timer v63-timer" role="timer"><small>باقي من الزمن :</small><b id="v21Left" dir="ltr">'+b.fmtLeft(t.deadline-Date.now())+'</b></div>'
+  +'<div class="v63-progress" aria-hidden="true"><i style="width:'+(qs.length?Math.round(answered/qs.length*100):0)+'%"></i></div>'
+  +'<div class="v30-stats"><div class="v30-stat">عدد الأسئلة :<b>'+qs.length+'</b></div>'
+  +'<div class="v30-stat">الأسئلة المحلولة :<b id="v21Answered">'+answered+'</b></div>'
+  +'<div class="v30-stat">الأسئلة غير المحلولة :<b>'+(qs.length-answered)+'</b></div>'
+  +'<div class="v30-stat">السؤال الحالي :<b>'+(i+1)+'</b></div></div>'
+  +'<div class="v30-chips">'+qs.map(function(qq,k){
+     return '<button type="button" class="v30-chip'+(answers[k]!=null?' done':'')+(k===i?' cur':'')+(isFlag63(qq)?' flagged':'')
+      +'" onclick="goto63('+k+')" aria-label="سؤال '+(k+1)+(answers[k]!=null?' — اتجاوب':' — لسه')+(isFlag63(qq)?' — معلّم للمراجعة':'')+'">'+(k+1)+'</button>'}).join('')+'</div>'
+  +'<button type="button" class="v63-flag" aria-pressed="'+flagged+'" onclick="flag63()">'
+  +(flagged?'🚩 معلّم للمراجعة — دوس تشيل العلامة':'🏳️ علّم السؤال ده للمراجعة')+'</button>'
+  +'<div class="v30-qcard v21-q"><p class="v30-qnum">السؤال '+(i+1)+' من '+qs.length+'</p><p class="v30-qtext">'+esc(q[0])+'</p></div>'
+  +'<div class="v30-opts">'+q[1].map(function(o,j){
+     return '<button type="button" class="v30-opt'+(answers[i]===j?' sel':'')+'" onclick="answer63('+j+')" aria-pressed="'+(answers[i]===j)+'"><span class="radio"></span><span>'+esc(o)+'</span></button>'}).join('')+'</div>'
+  +'<p class="v21-locknote">🔒 '+(isHw?'حل الواجب مقفول ومش هيظهر غير لما تسلّم.':'الإجابات مش هتتصحح غير بعد التسليم.')+' مفيش خروج قبل التسليم.</p>'
+  +'<div class="v30-nav"><button type="button" onclick="goto63('+(i-1)+')" '+(i===0?'disabled':'')+'>السابق</button>'
+  +'<button type="button" onclick="goto63('+(i+1)+')" '+(i===qs.length-1?'disabled':'')+'>التالي</button></div>'
+  +'<button type="button" class="v63-jumpmiss" onclick="jumpMiss63()" '+(answered>=qs.length?'disabled':'')+'>⬜ روح لأول سؤال فاضي ('+(qs.length-answered)+')</button>'
+  +'<button type="button" class="v30-finish" onclick="submit21()">'+(isHw?'إنهاء الواجب وتسليمه وفتح الحل':'إنهاء الاختبار')+'</button>'
+  +'</div>';
+ if(scroll!==false)window.scrollTo({top:0,behavior:'smooth'});
+ clearInterval(timer63);
+ timer63=setInterval(function(){
+  var el=document.getElementById('v21Left'),tt=test63();
+  if(!el||!tt||tt.submitted){clearInterval(timer63);return}
+  var left=tt.deadline-Date.now();
+  el.textContent=b.fmtLeft(left);
+  var bar=el.closest('.v63-timer');if(bar)bar.classList.toggle('danger',left<=60000);
+  if(left<=300000&&left>60000&&!warned63.five){warned63.five=1;
+   if(window.toast)toast('⏰ فاضل ٥ دقايق — راجع المعلّم والفاضي بسرعة');}
+  if(left<=60000&&left>0&&!warned63.one){warned63.one=1;
+   if(window.toast)toast('🚨 فاضل دقيقة واحدة! سلّم قبل ما الوقت يخلص',true);}
+  if(left<=0){clearInterval(timer63);b.autoSubmit()}
+ },500);
+}
+window.__v63Render=function(t){render63(t,true)};
+/* RTL keyboard: ← next, → previous (only while a live test is on screen) */
+document.addEventListener('keydown',function(e){
+ var t=test63();if(!t||t.submitted||!document.querySelector('.v63-test'))return;
+ if(e.key==='ArrowLeft')window.goto63(cur63+1);
+ else if(e.key==='ArrowRight')window.goto63(cur63-1);
+});
+window.__v63={render:render63,cur:function(){return cur63}};
 })();
 </script>
 
