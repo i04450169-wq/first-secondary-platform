@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v55';
+const APP_VERSION='v56';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -7841,6 +7841,226 @@ queue55();
 window.__v55={favStats55:favStats55,sortedFavs55:sortedFavs55,
  lessonUrl55:lessonUrl55,shareText55:shareText55,apply55:apply55,
  hub55:hub55,playerShare55:playerShare55,ratings55:ratings55};
+})();
+</script>
+<!-- v56: onboarding tour polish, empty states, skeletons (scoped) -->
+<style id="v56-style">
+/* ---- skeletons ---- */
+.skel{border-radius:16px;min-height:20px;margin:12px 0;
+ background:linear-gradient(100deg,rgba(14,124,102,.14) 40%,rgba(232,163,61,.22) 50%,rgba(14,124,102,.14) 60%);
+ background-size:200% 100%;animation:shimmer 1.25s linear infinite}
+.skel:nth-child(3n+1){min-height:26px;width:92%}
+.skel:nth-child(3n+2){width:74%}
+.skel:nth-child(3n){width:56%}
+.v56-skelwrap{padding:6px 2px}
+.v56-skelrow{display:flex;gap:12px;align-items:center;margin:14px 0}
+.v56-skelrow .skel{margin:0}
+.v56-skelcirc{flex:none;width:48px;height:48px;min-height:48px;border-radius:50%}
+.v56-skellines{flex:1;min-width:0}
+.v56-skellines .skel{margin:8px 0}
+.v56-skellines .skel:first-child{width:82%}
+.v56-skellines .skel:last-child{width:54%;min-height:14px}
+.v56-skelcard{min-height:96px;width:100%!important;border-radius:22px}
+.v56-loadnote{text-align:center;color:var(--muted);font-weight:800;font-size:13.5px;margin:4px 0 10px}
+/* ---- empty states ---- */
+.empty,.v46-empty,.v47-empty,.v55-empty{animation:v56fade .45s ease both}
+.empty{border:1.5px dashed rgba(14,124,102,.35);border-radius:22px;
+ background:linear-gradient(160deg,rgba(14,124,102,.06),rgba(232,163,61,.08));
+ padding:30px 18px 26px;margin:10px 0}
+.empty .big{width:84px;height:84px;margin:0 auto 10px;display:grid;place-items:center;
+ font-size:42px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(14,124,102,.14));
+ box-shadow:inset 0 0 0 1.5px rgba(14,124,102,.22),0 10px 24px rgba(7,94,79,.14)}
+.empty h3{margin:6px 0 4px;color:var(--text)}
+.empty p{margin:0 auto;max-width:420px;line-height:1.9}
+.v46-empty,.v47-empty{border:1.5px dashed rgba(14,124,102,.3);border-radius:18px;
+ background:rgba(14,124,102,.05);padding:20px 14px;margin:10px 0}
+.v56-cta{display:inline-block;margin-top:14px;border:0;cursor:pointer;
+ padding:12px 22px;min-height:48px;border-radius:999px;font:inherit;font-weight:900;
+ color:#fff;background:linear-gradient(120deg,#075e4f,#159a7c);
+ box-shadow:0 10px 22px rgba(7,94,79,.28);transition:transform .18s ease,box-shadow .18s ease}
+.v56-cta:hover{transform:translateY(-2px)}
+.v56-cta:active{transform:scale(.97)}
+@keyframes v56fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ---- onboarding tour ---- */
+#wcModal.v56-tour .wcBox{position:relative;overflow:hidden;
+ animation:v56tourIn .4s cubic-bezier(.32,.72,0,1) both}
+#wcModal.v56-tour .wcBox:before{content:"";position:absolute;inset:0 0 auto 0;height:6px;
+ background:linear-gradient(90deg,#075e4f,#159a7c,#e8a33d)}
+@keyframes v56tourIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.v56-touricon{animation:v56bob 2.2s ease-in-out infinite}
+@keyframes v56bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.v56-stepmeta{display:flex;justify-content:space-between;align-items:center;
+ font-size:13px;font-weight:900;color:var(--muted);margin:2px 2px 8px}
+.v56-progress{height:8px;border-radius:999px;background:rgba(14,124,102,.15);
+ overflow:hidden;margin:0 2px 14px}
+.v56-progress i{display:block;height:100%;border-radius:999px;
+ background:linear-gradient(90deg,#075e4f,#159a7c,#e8a33d);
+ transition:width .45s cubic-bezier(.32,.72,0,1)}
+#wcModal.v56-tour .obDots i{transition:width .35s ease,background .35s ease}
+#wcModal.v56-tour .btn{min-height:52px}
+.v56-swipehint{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:10px}
+@media(prefers-reduced-motion:reduce){
+ .skel,.empty,.v46-empty,.v47-empty,.v55-empty,
+ #wcModal.v56-tour .wcBox,.v56-touricon{animation:none!important}
+ .v56-progress i,.v56-cta{transition:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+/* ---------- pure helpers (tested) ---------- */
+function ctaFor56(text){
+ var t=String(text||'');
+ if(/مفضلة|محاضرات|دروس/.test(t))return{label:'🎓 روح للكورسات',view:'lessons'};
+ if(/أخطاء|اخطاء/.test(t))return{label:'🎓 ابدأ درس وحل واجبه',view:'lessons'};
+ if(/ملخص/.test(t))return{label:'🎓 شوف الكورسات',view:'lessons'};
+ if(/إشعارات|اشعارات|ترتيب|طلاب|نتائج|بيانات/.test(t))
+  return{label:'🏠 روح للرئيسية',view:'home'};
+ return null;
+}
+function skeletonHTML56(n){
+ var count=Math.max(1,Math.min(8,n||3)),rows='';
+ for(var i=0;i<count;i++){
+  rows+='<div class="v56-skelrow" aria-hidden="true">'
+   +'<div class="skel v56-skelcirc"></div>'
+   +'<div class="v56-skellines"><div class="skel"></div><div class="skel"></div></div></div>';
+ }
+ return '<div class="v56-skelwrap" role="status" aria-label="جاري التحميل">'
+  +'<p class="v56-loadnote">⏳ جاري التحميل…</p>'+rows
+  +'<div class="skel v56-skelcard" aria-hidden="true"></div></div>';
+}
+function stepFromDots56(total,onIndex){
+ total=Math.max(1,total||1);
+ var step=Math.min(total,Math.max(1,(onIndex||0)+1));
+ return{step:step,total:total,pct:Math.round(step/total*100),
+  label:'خطوة '+step+' من '+total};
+}
+
+/* ---------- richer skeleton() ---------- */
+try{
+ if(typeof skeleton==='function'&&!skeleton.__v56){
+  var rich56=function(n){return skeletonHTML56(n)};
+  rich56.__v56=true;
+  skeleton=rich56; /* global binding used by owner/auth loaders */
+ }
+}catch(e){console.warn('v56 skeleton',e)}
+
+/* ---------- empty states: role + contextual CTA ---------- */
+function polishEmpty56(root){
+ var scope=root&&root.querySelectorAll?root:document;
+ scope.querySelectorAll('.empty,.v46-empty,.v47-empty,.v55-empty')
+ .forEach(function(el){
+  if(el.dataset.v56empty)return;
+  el.dataset.v56empty='1';
+  if(!el.getAttribute('role'))el.setAttribute('role','status');
+  var cta=ctaFor56(el.textContent);
+  if(!cta||el.querySelector('.v56-cta'))return;
+  var b=document.createElement('button');
+  b.type='button';b.className='v56-cta';b.textContent=cta.label;
+  b.onclick=function(){
+   try{if(typeof closeWC==='function')closeWC()}catch(e){}
+   try{if(typeof render==='function')render(cta.view)}catch(e){}
+  };
+  el.appendChild(document.createElement('br'));
+  el.appendChild(b);
+ });
+}
+
+/* ---------- onboarding tour polish ---------- */
+function polishTour56(){
+ var modal=document.getElementById('wcModal');
+ if(!modal||modal.getAttribute('aria-label')!=='جولة سريعة')return;
+ var box=modal.querySelector('.wcBox');
+ if(!box)return;
+ modal.classList.add('v56-tour');
+ modal.setAttribute('aria-modal','true');
+ var dots=box.querySelectorAll('.obDots i');
+ var onIndex=0;
+ dots.forEach(function(d,i){if(d.classList.contains('on'))onIndex=i});
+ var meta=stepFromDots56(dots.length||3,onIndex);
+ var sig=meta.step+'/'+meta.total;
+ /* icon bob: first big emoji block */
+ var icon=box.querySelector('div');
+ if(icon&&!icon.classList.contains('v56-stepmeta'))
+  icon.classList.add('v56-touricon');
+ if(box.dataset.v56sig===sig)return;
+ box.dataset.v56sig=sig;
+ box.querySelectorAll('.v56-stepmeta,.v56-progress,.v56-swipehint')
+  .forEach(function(x){x.remove()});
+ var head=document.createElement('div');
+ head.className='v56-stepmeta';
+ head.innerHTML='<span>🎓 جولة سريعة</span><span>'+meta.label+'</span>';
+ box.insertBefore(head,box.firstChild);
+ var bar=document.createElement('div');
+ bar.className='v56-progress';bar.setAttribute('role','progressbar');
+ bar.setAttribute('aria-valuemin','1');
+ bar.setAttribute('aria-valuemax',String(meta.total));
+ bar.setAttribute('aria-valuenow',String(meta.step));
+ bar.setAttribute('aria-label',meta.label);
+ bar.innerHTML='<i style="width:'+meta.pct+'%"></i>';
+ head.after(bar);
+ var hint=document.createElement('p');
+ hint.className='v56-swipehint';
+ hint.textContent=meta.step<meta.total
+  ?'اسحب شمال أو دوس «التالي» عشان تكمّل 👈'
+  :'دي آخر خطوة — يلا نبدأ 🚀';
+ box.appendChild(hint);
+ var next=box.querySelector('.btn.gold')||box.querySelector('.btn');
+ if(next&&document.activeElement!==next){
+  try{next.focus({preventScroll:true})}catch(e){}
+ }
+ if(!box.dataset.v56bound){
+  box.dataset.v56bound='1';
+  var startX=null;
+  box.addEventListener('touchstart',function(e){
+   startX=e.changedTouches&&e.changedTouches[0]
+    ?e.changedTouches[0].clientX:null;
+  },{passive:true});
+  box.addEventListener('touchend',function(e){
+   if(startX===null||!e.changedTouches||!e.changedTouches[0])return;
+   var dx=e.changedTouches[0].clientX-startX;startX=null;
+   /* RTL: swipe left (dx<0) = next, like the ⬅️ button */
+   if(dx<-56&&typeof window.obNext==='function')window.obNext();
+  },{passive:true});
+  box.addEventListener('keydown',function(e){
+   if(e.key==='ArrowLeft'&&typeof window.obNext==='function'){
+    e.preventDefault();window.obNext();
+   }
+  });
+ }
+}
+
+/* ---------- aria-busy while skeletons are on screen ---------- */
+function syncBusy56(){
+ var app=document.getElementById('app');
+ if(!app)return;
+ var busy=!!app.querySelector('.skel');
+ if(busy)app.setAttribute('aria-busy','true');
+ else app.removeAttribute('aria-busy');
+}
+
+function apply56(){
+ try{polishTour56()}catch(e){console.warn('v56 tour',e)}
+ try{polishEmpty56(document)}catch(e){console.warn('v56 empty',e)}
+ try{syncBusy56()}catch(e){console.warn('v56 busy',e)}
+}
+var queued56=false;
+function queue56(){
+ if(queued56)return;queued56=true;
+ var run=function(){queued56=false;apply56()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120);
+}
+try{
+ var _render56=render;
+ render=function(v){_render56(v);queue56()};
+}catch(e){}
+try{new MutationObserver(queue56).observe(document.body,
+ {childList:true,subtree:true})}catch(e){}
+queue56();
+window.__v56={ctaFor56:ctaFor56,skeletonHTML56:skeletonHTML56,
+ stepFromDots56:stepFromDots56,apply56:apply56,
+ polishTour56:polishTour56,polishEmpty56:polishEmpty56};
 })();
 </script>
 </body>
