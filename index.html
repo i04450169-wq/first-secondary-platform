@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v44';
+const APP_VERSION='v45';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -4322,6 +4322,288 @@ render=function(v){_render44(v);apply44()};
 setInterval(apply44,900);
 apply44();
 window.__v44={units44,ring44,continue44};
+})();
+</script>
+
+<!-- ===== v45: notifications center polish + wallet points card + schedule page from lessons (scoped, original) ===== -->
+<style id="v45-style">
+/* notifications center */
+#wcModal .wcBox{max-height:88vh;overflow:auto}
+#wcModal .notifItem{border-radius:20px;align-items:center}
+#wcModal .notifItem.unread{border-color:rgba(14,124,102,.55);background:rgba(14,124,102,.08)}
+#wcModal .notifIcon{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:16px;background:rgba(14,124,102,.10);font-size:24px}
+.v45-ntools{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.v45-ntools button{border:1.5px solid rgba(7,94,79,.25);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font-weight:900;cursor:pointer;min-height:42px;font-family:inherit}
+.v45-ntools button.on{background:#075e4f;color:#fff;border-color:#075e4f}
+.v45-group{font-weight:900;color:#075e4f;margin:16px 2px 2px;font-size:14px}
+:root[data-theme=dark] .v45-group{color:#5eead4}
+.v45-rel{display:inline-block;margin-inline-start:8px;background:rgba(232,163,61,.18);color:#92400e;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900}
+:root[data-theme=dark] .v45-rel{color:#fcd34d}
+.v45-nempty{text-align:center;color:var(--muted);font-weight:800;padding:18px 0 6px}
+.v45-badge{margin-inline-start:8px;background:#e11d48;color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;font-weight:900;padding:0 6px}
+/* wallet */
+.v45-wallet{border-radius:28px;padding:20px;margin:14px 0;color:#fff;background:linear-gradient(140deg,#052e24,#075e4f 55%,#0e7c66);box-shadow:0 18px 40px rgba(5,46,40,.28);position:relative;overflow:hidden}
+.v45-wallet:after{content:"👛";position:absolute;inset-inline-end:-8px;bottom:-26px;font-size:110px;opacity:.14;pointer-events:none}
+.v45-wallet h3{margin:0 0 4px;font-size:20px}
+.v45-wallet .v45-balance{font-size:42px;font-weight:900;line-height:1.15}
+.v45-wallet .v45-balance small{font-size:16px;font-weight:800;opacity:.9}
+.v45-wallet .v45-lvl{font-weight:800;opacity:.95}
+.v45-wbar{height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:10px 0 6px}
+.v45-wbar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#e8a33d);border-radius:999px}
+.v45-wstats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;position:relative;z-index:1}
+.v45-wstats div{background:rgba(255,255,255,.14);border:.5px solid rgba(255,255,255,.25);border-radius:18px;padding:10px 14px;font-weight:800;flex:1;min-width:96px;text-align:center}
+.v45-wstats b{display:block;font-size:20px}
+.v45-earn{background:rgba(255,255,255,.10);border-radius:18px;padding:12px 16px;line-height:2;font-weight:700;position:relative;z-index:1}
+.v45-wbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.v45-wbtns button{background:#fbbf24;color:#422006;border:0;border-radius:999px;padding:12px 18px;font-weight:900;cursor:pointer;min-height:48px;font-family:inherit}
+.v45-wbtns button.ghost{background:rgba(255,255,255,.16);color:#fff;border:.5px solid rgba(255,255,255,.35)}
+.v45-wbtns button:active{transform:scale(.97)}
+/* schedule */
+.v45-sched-head{border-radius:28px;padding:20px;margin:14px 0;color:#fff;background:linear-gradient(140deg,#075e4f,#0e7c66 60%,#159a7c);box-shadow:0 18px 40px rgba(5,46,40,.24)}
+.v45-sched-head h2{margin:0 0 6px}
+.v45-sched-head p{margin:0;font-weight:700;opacity:.95;line-height:1.8}
+.v45-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;-webkit-overflow-scrolling:touch}
+.v45-chips button{flex:none;border:1.5px solid rgba(7,94,79,.3);background:transparent;color:inherit;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;min-height:44px;font-family:inherit}
+.v45-chips button.on{background:#075e4f;color:#fff}
+.v45-day{border:.5px solid rgba(7,94,79,.18);border-radius:24px;padding:16px;margin:12px 0;background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .v45-day{background:rgba(255,255,255,.05)}
+.v45-day.today{border-color:#e8a33d;box-shadow:0 10px 28px rgba(232,163,61,.22)}
+.v45-day h3{margin:0 0 10px;color:#075e4f;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+:root[data-theme=dark] .v45-day h3{color:#5eead4}
+.v45-today-tag{background:#fbbf24;color:#422006;border-radius:999px;padding:3px 12px;font-size:13px}
+.v45-slot{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:.5px solid rgba(7,94,79,.14)}
+.v45-slot:first-of-type{border-top:0}
+.v45-time{flex:none;width:86px;text-align:center;background:rgba(14,124,102,.10);color:#075e4f;border-radius:14px;padding:8px 4px;font-weight:900;font-size:13px;line-height:1.5}
+:root[data-theme=dark] .v45-time{color:#5eead4}
+.v45-slot .v45-st{flex:1;min-width:0}
+.v45-slot .v45-ss{font-size:13px;font-weight:900;color:var(--muted)}
+.v45-slot .v45-stt{font-weight:800;line-height:1.5}
+.v45-slot button{flex:none;background:#075e4f;color:#fff;border:0;border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;min-height:46px;font-family:inherit}
+.v45-slot button:active{transform:scale(.97)}
+.v45-today-card{border-radius:24px;padding:16px;margin:14px 0;color:#fff;background:linear-gradient(140deg,#075e4f,#0e7c66 60%,#159a7c);box-shadow:0 14px 34px rgba(5,46,40,.24)}
+.v45-today-card h3{margin:0 0 8px}
+.v45-today-card ul{margin:0 0 12px;padding-inline-start:20px;line-height:1.9;font-weight:700}
+.v45-today-card button{background:#fbbf24;color:#422006;border:0;border-radius:999px;padding:12px 18px;font-weight:900;cursor:pointer;min-height:48px;font-family:inherit}
+@media(max-width:520px){.v45-time{width:70px}.v45-wallet .v45-balance{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.v45-wbtns button,.v45-slot button,.v45-today-card button{transition:none}}
+</style>
+<script>
+(function(){
+var schedFilter='الكل';
+function rel45(at){
+ var d=Date.now()-(at||0);if(!at||d<0)return'';
+ var m=Math.floor(d/60000);if(m<1)return'دلوقتي';if(m<60)return'من '+m+' دقيقة';
+ var h=Math.floor(m/60);if(h<24)return'من '+h+' ساعة';
+ var days=Math.floor(h/24);if(days===1)return'امبارح';if(days<30)return'من '+days+' يوم';
+ return'';
+}
+function bucket45(at){
+ var a=new Date(at||0),now=new Date();
+ var start=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ if(a.getTime()>=start)return'النهارده';
+ if(a.getTime()>=start-864e5)return'امبارح';
+ return'قبل كده';
+}
+/* --- notifications center polish: filter chips, day groups, relative time --- */
+function notif45(){
+ var box=document.querySelector('#wcModal .wcBox');
+ if(!box||box.dataset.v45)return;
+ var items=[].slice.call(box.querySelectorAll('.notifItem'));
+ if(!items.length)return;
+ var u=(typeof me==='function')?me():null;if(!u)return;
+ var notifs=u.notifs||[];
+ box.dataset.v45='1';
+ var unread=items.filter(function(it){return it.classList.contains('unread')}).length;
+ items.forEach(function(it,i){
+  var n=notifs[i];it.dataset.v45read=it.classList.contains('unread')?'0':'1';
+  if(n){it.dataset.v45bucket=bucket45(n.at);
+   var rel=rel45(n.at);
+   if(rel){var sp=document.createElement('span');sp.className='v45-rel';sp.textContent=rel;
+    var host=it.querySelector('span:nth-child(2)')||it;host.appendChild(sp);}}
+ });
+ /* day group headers */
+ var seen={};
+ items.forEach(function(it){
+  var b=it.dataset.v45bucket||'قبل كده';
+  if(!seen[b]){seen[b]=1;var hd=document.createElement('div');hd.className='v45-group';hd.dataset.v45group=b;hd.textContent=b;it.before(hd);}
+ });
+ /* filter toolbar after the title */
+ var h3=box.querySelector('h3');
+ var tools=document.createElement('div');tools.className='v45-ntools';
+ tools.innerHTML='<button type="button" class="on" data-v45f="all">الكل ('+items.length+')</button>'
+  +'<button type="button" data-v45f="unread">غير مقروء ('+unread+')</button>';
+ if(h3)h3.after(tools);else box.prepend(tools);
+ var empty=document.createElement('div');empty.className='v45-nempty';empty.textContent='🎉 مفيش إشعارات غير مقروءة';empty.style.display='none';
+ items[items.length-1].after(empty);
+ tools.querySelectorAll('[data-v45f]').forEach(function(btn){
+  btn.onclick=function(){
+   tools.querySelectorAll('[data-v45f]').forEach(function(x){x.classList.toggle('on',x===btn)});
+   var onlyUnread=btn.dataset.v45f==='unread',shown=0;
+   items.forEach(function(it){
+    var show=!onlyUnread||it.dataset.v45read==='0';
+    it.style.display=show?'':'none';if(show)shown++;
+   });
+   box.querySelectorAll('[data-v45group]').forEach(function(hd){
+    var g=hd.dataset.v45group;
+    var any=items.some(function(it){return it.dataset.v45bucket===g&&it.style.display!=='none'});
+    hd.style.display=any?'':'none';
+   });
+   empty.style.display=shown?'none':'';
+  };
+ });
+}
+/* --- drawer: unread badge + schedule entry --- */
+function drawer45(){
+ var d=document.getElementById('v28drawer');if(!d)return;
+ var u=(typeof me==='function')?me():null;
+ var nb=d.querySelector('#v28notif');
+ if(nb&&u){
+  var unread=(u.notifs||[]).filter(function(n){return !n.read}).length;
+  var badge=nb.querySelector('.v45-badge');
+  if(unread&&!badge){badge=document.createElement('span');badge.className='v45-badge';nb.appendChild(badge)}
+  if(badge){badge.textContent=unread>9?'9+':unread;badge.style.display=unread?'':'none'}
+ }
+ if(!d.querySelector('#v45sched')){
+  var prof=d.querySelector('[data-go="profile"]');
+  if(prof){
+   var b=document.createElement('button');b.className='v28-item';b.id='v45sched';b.type='button';
+   b.innerHTML='<span class="ic">📅</span>جدول الحصص';
+   b.onclick=function(){
+    d.classList.remove('open');
+    var ov=document.getElementById('v28overlay');if(ov)ov.classList.remove('open');
+    render('schedule45');
+   };
+   prof.after(b);
+  }
+ }
+}
+/* --- wallet points card on profile --- */
+function wallet45(){
+ if(typeof view==='undefined'||view!=='profile')return;
+ var app=document.getElementById('app');if(!app)return;
+ var u=(typeof me==='function')?me():null;if(!u)return;
+ var pts=u.points||0,done=(u.done||[]).length,badges=(u.badges||[]).length,streak=u.streak||0;
+ var sig=pts+'|'+done+'|'+badges+'|'+streak;
+ var old=document.getElementById('v45wallet');
+ if(old&&old.dataset.sig===sig)return;
+ var lv=(typeof levelOf==='function')?levelOf(pts):{title:'',next:null,nextAt:null,pct:0};
+ var sec=document.createElement('section');sec.className='v45-wallet';sec.id='v45wallet';sec.dataset.sig=sig;
+ sec.innerHTML='<h3>👛 محفظة النقاط</h3>'
+  +'<div class="v45-balance">⭐ '+pts+' <small>نقطة</small></div>'
+  +'<div class="v45-lvl">'+esc(lv.title||'')+(lv.next?' • فاضلك '+(lv.nextAt-pts)+' نقطة على '+esc(lv.next):' • وصلت لأعلى مستوى 👑')+'</div>'
+  +'<div class="v45-wbar"><i style="width:'+(lv.pct||0)+'%"></i></div>'
+  +'<div class="v45-wstats"><div><b>🎬 '+done+'</b>درس خلصته</div><div><b>🔥 '+streak+'</b>يوم ستريك</div><div><b>🏅 '+badges+'</b>وسام</div></div>'
+  +'<div class="v45-earn"><b>بتكسب نقاط إزاي؟</b><br>🎬 خلّص درس +10 • 📝 إجابة صح في اختبار +5<br>✅ عدّي الواجب +10 • 🧪 عدّي الامتحان +15<br>⚡ تحدي اليوم +15 • 🏅 وسام جديد +20</div>'
+  +'<div class="v45-wbtns"><button type="button" data-v45go="schedule45">📅 جدول الحصص</button>'
+  +'<button type="button" class="ghost" data-v45go="board">🥇 الترتيب</button>'
+  +'<button type="button" class="ghost" data-v45go="lessons">🎓 الكورسات</button></div>';
+ sec.querySelectorAll('[data-v45go]').forEach(function(b){b.onclick=function(){render(b.dataset.v45go)}});
+ if(old){old.replaceWith(sec);return}
+ var anchor=document.getElementById('v35acc');
+ if(anchor&&anchor.parentNode===app)anchor.after(sec);else app.prepend(sec);
+}
+/* --- schedule plan built from unfinished lessons --- */
+function plan45(u,onlySub){
+ var all=(typeof lessons==='function')?lessons():[];
+ var done=u.done||[];
+ var queues={};
+ SUBJECTS.forEach(function(sub){
+  if(onlySub&&onlySub!=='الكل'&&sub!==onlySub)return;
+  queues[sub]=all.filter(function(l){return l.subject===sub&&!done.includes(l.id)});
+ });
+ var rem=Object.values(queues).reduce(function(a,q){return a+q.length},0);
+ var perDay=3;
+ try{var sp=studyPlan(u);perDay=Math.max(2,Math.min(6,sp.perDay||3))}catch(e){}
+ if(onlySub&&onlySub!=='الكل')perDay=Math.min(perDay,3);
+ var slots=['09:00<br>الصبح','03:00<br>العصر','05:30<br>المغرب','07:00<br>بالليل','09:00<br>بالليل','10:30<br>بالليل'];
+ var days=[];
+ for(var di=0;di<7;di++){
+  var items=[],subs=Object.keys(queues).filter(function(s){return queues[s].length});
+  var guard=0;
+  while(items.length<perDay&&subs.length&&guard++<60){
+   var sub=subs[(di+items.length)%subs.length];
+   if(!queues[sub].length){subs=subs.filter(function(s){return queues[s].length});continue}
+   items.push({lesson:queues[sub].shift(),time:slots[items.length%slots.length]});
+   subs=Object.keys(queues).filter(function(s){return queues[s].length});
+  }
+  var date=new Date();date.setDate(date.getDate()+di);
+  days.push({date:date,items:items,today:di===0});
+  if(!Object.values(queues).some(function(q){return q.length}))break;
+ }
+ return{days:days,rem:rem,perDay:perDay};
+}
+function schedule45(){
+ var u=(typeof me==='function')?me():null;if(!u)return;
+ try{shell('schedule45')}catch(e){view='schedule45'}
+ var app=document.getElementById('app');if(!app)return;
+ var plan=plan45(u,schedFilter);
+ var daysLeft='';try{daysLeft=' • فاضل '+examDays()+' يوم على الامتحانات'}catch(e){}
+ var chips=['الكل'].concat(SUBJECTS).map(function(s){
+  return '<button type="button" class="'+(schedFilter===s?'on':'')+'" data-v45sub="'+esc(s)+'">'+esc(s)+'</button>';
+ }).join('');
+ var body;
+ if(!plan.rem){
+  body='<div class="v45-day"><h3>🏆 خلصت كل الدروس</h3><p style="font-weight:700;line-height:1.8">مفيش دروس فاضلة في الجدول، راجع أخطائك أو ادخل امتحان شامل.</p></div>';
+ }else{
+  body=plan.days.map(function(day){
+   if(!day.items.length)return'';
+   var name=day.date.toLocaleDateString('ar-EG-u-nu-arab',{weekday:'long',day:'numeric',month:'long'});
+   var slots=day.items.map(function(it){
+    var l=it.lesson,ic=(typeof SUBJ_META!=='undefined'&&SUBJ_META[l.subject])?SUBJ_META[l.subject][0]:'📚';
+    return '<div class="v45-slot"><div class="v45-time">'+it.time+'</div>'
+     +'<div class="v45-st"><div class="v45-ss">'+ic+' '+esc(l.subject)+'</div><div class="v45-stt">'+esc(l.title)+'</div></div>'
+     +'<button type="button" data-v45open="'+esc(l.id)+'">▶️ افتح</button></div>';
+   }).join('');
+   return '<section class="v45-day'+(day.today?' today':'')+'"><h3>📅 '+esc(name)
+    +(day.today?'<span class="v45-today-tag">النهارده</span>':'')+'</h3>'+slots+'</section>';
+  }).join('');
+ }
+ app.innerHTML='<div class="v45-sched-head"><h2>📅 جدول الحصص</h2>'
+  +'<p>جدول مذاكرة مقترح من دروسك اللي لسه مخلصتهاش ('+plan.rem+' درس فاضل'+daysLeft+'). '
+  +'المواعيد اقتراح عشان تنظم يومك، والدروس بتتفتح في أي وقت.</p></div>'
+  +'<div class="v45-chips">'+chips+'</div>'+body;
+ app.querySelectorAll('[data-v45sub]').forEach(function(b){
+  b.onclick=function(){schedFilter=b.dataset.v45sub;schedule45()};
+ });
+ app.querySelectorAll('[data-v45open]').forEach(function(b){
+  b.onclick=function(){openLesson(b.dataset.v45open)};
+ });
+ try{window.scrollTo(0,0)}catch(e){}
+}
+/* --- today teaser on home --- */
+function today45(){
+ if(typeof view==='undefined'||view!=='home')return;
+ var app=document.getElementById('app');if(!app||document.getElementById('v45today'))return;
+ var u=(typeof me==='function')?me():null;if(!u)return;
+ var plan=plan45(u,'الكل');
+ if(!plan.days.length||!plan.days[0].items.length)return;
+ var sec=document.createElement('section');sec.className='v45-today-card';sec.id='v45today';
+ sec.innerHTML='<h3>📅 حصص النهارده</h3><ul>'
+  +plan.days[0].items.slice(0,3).map(function(it){
+    return '<li>'+esc(it.lesson.subject)+' — '+esc(it.lesson.title)+'</li>';
+   }).join('')
+  +'</ul><button type="button" id="v45todayGo">📅 افتح جدول الحصص</button>';
+ sec.querySelector('#v45todayGo').onclick=function(){render('schedule45')};
+ var anchor=document.getElementById('v44cont')||document.getElementById('v33next')||document.getElementById('v42hero');
+ if(anchor&&anchor.parentNode===app)anchor.after(sec);else app.prepend(sec);
+}
+function apply45(){
+ try{notif45()}catch(e){console.warn('v45 notif',e)}
+ try{drawer45()}catch(e){console.warn('v45 drawer',e)}
+ try{wallet45()}catch(e){console.warn('v45 wallet',e)}
+ try{today45()}catch(e){console.warn('v45 today',e)}
+}
+var _render45=render;
+render=function(v){
+ if(v==='schedule45'){
+  if(document.body.classList.contains('v39-locked')){if(window.toast)toast('🔒 كمّل وسلّم الأول، مفيش خروج قبل التسليم');return}
+  schedule45();apply45();return;
+ }
+ _render45(v);apply45();
+};
+setInterval(apply45,800);
+apply45();
+window.__v45={notif45,drawer45,wallet45,schedule45,plan45,today45};
 })();
 </script>
 </body>
