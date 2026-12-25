@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v30';
+const APP_VERSION='v33';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3316,6 +3316,39 @@ renderTest21=function(scroll){
  },500);
 };
 window.__v30=true;
+})();
+</script>
+
+<!-- ===== v33: home only - greeting + next step, scoped, no global overhaul ===== -->
+<style>
+.v33-next{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.v33-next h2{margin:0 0 4px;font-size:22px}
+.v33-next p{margin:0 0 12px;opacity:.92;font-weight:700}
+.v33-next button{background:#fff;color:#14532d;border:0;border-radius:12px;padding:12px 18px;font-weight:900;font-size:16px;cursor:pointer;width:100%}
+.v33-next button:active{transform:scale(.99)}
+</style>
+<script>
+(function(){
+function next33(){
+ const app=document.getElementById('app');if(!app||document.getElementById('v33next'))return;
+ const u=me();if(!u)return;
+ const all=lessons(),done=u.done||[];
+ const watched=[...(u.watch||[])].reverse().map(w=>w.id).find(id=>!done.includes(id));
+ const next=all.find(l=>l.id===watched)||all.find(l=>!done.includes(l.id));
+ const name=(u.name||'بطل').split(' ')[0];
+ const sec=document.createElement('section');sec.className='v33-next';sec.id='v33next';
+ if(next){
+  sec.innerHTML='<h2>أهلاً '+esc(name)+' 👋</h2><p>خطوتك الجاية: '+esc(next.subject)+' — '+esc(next.title)+'</p>'
+   +'<button id="v33go">▶️ كمّل من هنا</button>';
+ }else{
+  sec.innerHTML='<h2>أهلاً '+esc(name)+' 👋</h2><p>خلصت كل الدروس، عاش يا بطل 🎉</p>'
+   +'<button id="v33go">🎓 شوف كورساتك</button>';
+ }
+ app.prepend(sec);
+ document.getElementById('v33go').onclick=()=>{if(next)openLesson(next.id);else render('lessons')};
+}
+const _r33=render;
+render=function(v){_r33(v);try{if((v||view)==='home')next33()}catch(e){console.warn('v33',e)}};
 })();
 </script>
 </body>
