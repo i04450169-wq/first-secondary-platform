@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v65';
+const APP_VERSION='v66';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -9701,6 +9701,133 @@ render=function(v){_render65(v);try{apply65()}catch(e){console.warn('v65',e)}};
 setInterval(function(){try{apply65()}catch(e){}},900);
 apply65();
 window.__v65={apply65:apply65};
+})();
+</script>
+
+<!-- ===== v66 profile/account polish (scoped to profile view only).
+     Original emerald/gold + iOS-glass identity preserved; real account
+     data only (completeness from name/governorate/parent phone/code),
+     no behaviour/data change in any earlier feature. ===== -->
+<style id="v66-style">
+#app.v66-profile{display:flex;flex-direction:column;gap:14px}
+#app.v66-profile>*{margin-top:0;margin-bottom:0}
+#app.v66-profile .card{border-radius:24px}
+#app.v66-profile .hero.premium{position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#052e26,#075e4f 55%,#0e7c66);color:#fff;
+ border:1px solid rgba(232,163,61,.45);box-shadow:0 18px 44px rgba(5,46,40,.28)}
+#app.v66-profile .hero.premium::after{content:"";position:absolute;inset:auto -60px -90px auto;
+ width:240px;height:240px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,rgba(244,188,99,.35),transparent 65%)}
+#app.v66-profile .avatar.big{position:relative;z-index:1;margin-inline:auto;
+ box-shadow:0 0 0 3px rgba(244,188,99,.85),0 0 0 7px rgba(255,255,255,.18),0 14px 30px rgba(0,0,0,.28)}
+#app.v66-profile .hero.premium h2{position:relative;z-index:1;font-size:clamp(23px,5vw,32px)}
+#app.v66-profile .hero.premium p{position:relative;z-index:1;opacity:.92;overflow-wrap:anywhere}
+#app.v66-profile .hero .stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#app.v66-profile .hero .stat{background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.28);
+ border-radius:18px;padding:12px 6px;text-align:center;backdrop-filter:blur(8px)}
+#app.v66-profile .hero .stat b{font-size:clamp(17px,4vw,25px);display:block;line-height:1.15}
+#app.v66-profile .hero .stat span{font-size:12px;opacity:.92;font-weight:700}
+.v66-complete{display:flex;align-items:center;gap:12px;text-align:start}
+.v66-complete .ring{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+ background:conic-gradient(#e8a33d calc(var(--p)*1%),rgba(7,94,79,.14) 0)}
+.v66-complete .ring b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+ background:var(--card,#fffdf8);color:#075e4f;font-size:15px}
+:root[data-theme=dark] .v66-complete .ring b{background:#12211d;color:#f4bc63}
+.v66-complete h3{margin:0 0 3px}
+.v66-complete p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.v66-complete button{margin-inline-start:auto;flex:0 0 auto}
+#app.v66-profile #v29account{display:flex;flex-direction:column;gap:14px}
+#app.v66-profile .v29-menu{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+#app.v66-profile .v29-menu::-webkit-scrollbar{display:none}
+#app.v66-profile .v29-menu button{flex:1 0 auto;min-height:46px;padding:10px 16px;border-radius:999px;
+ font-weight:800;transition:transform .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
+#app.v66-profile .v29-menu button:active{transform:scale(.96)}
+#app.v66-profile .v29-menu button.on{background:linear-gradient(135deg,#075e4f,#0e7c66);color:#fff;
+ box-shadow:0 10px 24px rgba(7,94,79,.28)}
+#app.v66-profile .v29-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#app.v66-profile .v29-detail>div{background:linear-gradient(160deg,rgba(14,124,102,.08),rgba(232,163,61,.07));
+ border:.5px solid rgba(7,94,79,.14);border-radius:18px;padding:12px;line-height:1.7;overflow-wrap:anywhere}
+#app.v66-profile .v29-detail b{color:#075e4f}
+:root[data-theme=dark] #app.v66-profile .v29-detail b{color:#7dd3c0}
+#app.v66-profile .v29-circles{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+#app.v66-profile .v29-circle{filter:drop-shadow(0 10px 22px rgba(5,46,40,.16))}
+#app.v66-profile .chartrow{align-items:center;gap:10px}
+#app.v66-profile .chartbar{height:11px;border-radius:999px;overflow:hidden;background:rgba(7,94,79,.12)}
+#app.v66-profile .chartbar i{display:block;height:100%;border-radius:999px;
+ background:linear-gradient(90deg,#0e7c66,#e8a33d);transition:width .6s cubic-bezier(.32,.72,0,1)}
+#app.v66-profile .goalring{filter:drop-shadow(0 10px 24px rgba(5,46,40,.18))}
+#app.v66-profile .chip{min-width:52px;min-height:44px;border-radius:999px;font-weight:900}
+#app.v66-profile .v66-code{border:1.5px dashed rgba(232,163,61,.65);
+ background:linear-gradient(160deg,rgba(232,163,61,.10),transparent 55%)}
+#app.v66-profile .v66-edit input,#app.v66-profile .v66-edit select,
+#app.v66-profile .v66-code input{border-radius:16px;min-height:50px;font-size:16px}
+#app.v66-profile .switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:12px 2px 2px;font-weight:800}
+#app.v66-profile .badgegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#app.v66-profile .ach{border-radius:20px;padding:14px;text-align:center;
+ border:.5px solid rgba(7,94,79,.14);background:linear-gradient(165deg,rgba(14,124,102,.06),transparent 60%)}
+#app.v66-profile .ach.on{border-color:rgba(232,163,61,.6);
+ box-shadow:0 10px 26px rgba(232,163,61,.16)}
+#app.v66-profile .ach:not(.on){opacity:.72}
+#app.v66-profile .ach .ic{font-size:34px;line-height:1.2}
+#app.v66-profile .v66-logout{border:1px solid rgba(225,29,72,.28)}
+#app.v66-profile .btn{min-height:48px;border-radius:16px}
+@media(max-width:640px){
+ #app.v66-profile .hero .stats{grid-template-columns:repeat(2,1fr)}
+ #app.v66-profile .v29-detail{grid-template-columns:repeat(2,1fr)}
+ .v66-complete{flex-wrap:wrap}
+ .v66-complete button{margin-inline-start:0;width:100%}
+ #app.v66-profile .badgegrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ #app.v66-profile .chartbar i,#app.v66-profile .v29-menu button{transition:none}
+}
+</style>
+<script>
+(function(){
+function apply66(){
+ var app=document.getElementById('app');if(!app)return;
+ var on=(typeof view!=='undefined'&&view==='profile'&&typeof me==='function'&&!!me());
+ app.classList.toggle('v66-profile',!!on);
+ if(!on)return;
+ /* tag existing cards by their real headings (no DOM moves) */
+ var tags={'🎫 كود الطالب بتاعي':'v66-code','✏️ تعديل الاسم':'v66-edit',
+  '🚪 تسجيل الخروج':'v66-logout','🏅 أوسمتي':'v66-badges','🏆 شهاداتي':'v66-certs'};
+ app.querySelectorAll('.card>h3').forEach(function(h){
+  var t=(h.textContent||'').trim();
+  Object.keys(tags).forEach(function(k){if(t.indexOf(k)===0)h.parentElement.classList.add(tags[k])});
+ });
+ /* account completeness from real profile fields only */
+ if(!document.getElementById('v66complete')){
+  var u=me(),guestMode=(typeof guest!=='undefined'&&!!guest);
+  var checks=[['الاسم',!!(u.name&&u.name!=='ضيف')],['المحافظة',!!u.governorate],
+   ['رقم ولي الأمر',!!u.parentPhone],['كود الطالب',!!u.studentCode]];
+  if(guestMode)checks=checks.slice(0,2);
+  var done=checks.filter(function(c){return c[1]}).length;
+  var pct=Math.round(done/checks.length*100);
+  var missing=checks.filter(function(c){return !c[1]}).map(function(c){return c[0]});
+  var card=document.createElement('div');
+  card.className='card v66-complete';card.id='v66complete';
+  card.innerHTML='<div class="ring" style="--p:'+pct+'" role="img" aria-label="اكتمال الحساب '+pct+'٪"><b>'+pct+'٪</b></div>'
+   +'<div><h3>'+(pct===100?'✅ حسابك كامل':'🧩 كمّل حسابك')+'</h3><p>'
+   +(pct===100?'كل بياناتك الأساسية موجودة، كده حسابك جاهز على الآخر.'
+     :'ناقصك: '+missing.join('، ')+' — كمّلهم عشان حسابك يبقى كامل.')
+   +'</p></div>'
+   +(pct===100?'':'<button type="button" class="btn gold">كمّل دلوقتي</button>');
+  var hero=app.querySelector('.hero.premium');
+  if(hero&&hero.parentNode===app)hero.after(card);else app.prepend(card);
+  var b=card.querySelector('button');
+  if(b)b.onclick=function(){
+   var target=app.querySelector('.v66-edit')||app.querySelector('.v66-code');
+   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+ }
+}
+var _render66=render;
+render=function(v){_render66(v);try{apply66()}catch(e){console.warn('v66',e)}};
+setInterval(function(){try{apply66()}catch(e){}},900);
+apply66();
+window.__v66={apply66:apply66};
 })();
 </script>
 
