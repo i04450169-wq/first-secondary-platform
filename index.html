@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v63';
+const APP_VERSION='v64';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -9395,6 +9395,202 @@ document.addEventListener('keydown',function(e){
  else if(e.key==='ArrowRight')window.goto63(cur63-1);
 });
 window.__v63={render:render63,cur:function(){return cur63}};
+})();
+</script>
+
+<!-- ===== v64: course page polish + lecture cards (scoped, original) =====
+     Lecture grid cards get a real status (new / in-progress / complete),
+     a next-step line derived from the card's own watched/homework/exam
+     badges, part pills, and a media overlay with progress %. Course
+     accordions and dashboard course cards lose the leftover purple/blue
+     and match the emerald/gold identity. No data or behaviour changes:
+     openLesson / favourite / watch handlers are untouched. -->
+<style id="v64-style">
+/* --- lecture grid cards --- */
+#lessonGrid .grid{align-items:stretch}
+.lecture-card{position:relative;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;isolation:isolate}
+.lecture-card::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;z-index:3;
+ background:linear-gradient(90deg,#0e7c66,#e8a33d)}
+.lecture-card.v64-new::before{background:linear-gradient(90deg,#9db8ad,#c9d8d0)}
+.lecture-card.v64-done::before{background:linear-gradient(90deg,#e8a33d,#f4bc63)}
+@media(hover:hover){.lecture-card:hover{transform:translateY(-4px)}}
+.lecture-card:active{transform:scale(.99)}
+.lecture-card .favbtn{z-index:5}
+.v64-media{position:relative;border-radius:18px;overflow:hidden;margin-bottom:12px;
+ box-shadow:0 10px 24px rgba(5,46,40,.20);background:linear-gradient(135deg,#052e28,#0e7c66)}
+.v64-media>img,.v64-media>.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0;margin:0}
+.v64-media::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(180deg,transparent 45%,rgba(5,46,40,.55));pointer-events:none}
+.v64-play{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+.v64-play i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;
+ font-size:20px;color:#052e28;background:rgba(244,188,99,.94);
+ box-shadow:0 10px 26px rgba(5,46,40,.38);transition:transform .2s cubic-bezier(.32,.72,0,1)}
+@media(hover:hover){.lecture-card:hover .v64-play i{transform:scale(1.1)}}
+.v64-pct{position:absolute;inset-inline-end:10px;bottom:10px;z-index:2;pointer-events:none;
+ background:rgba(5,46,40,.82);color:#fff;border:.5px solid rgba(255,255,255,.35);
+ border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.v64-status{position:absolute;inset-inline-start:10px;bottom:10px;z-index:2;pointer-events:none;
+ border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900;color:#fff;
+ background:rgba(14,124,102,.92);border:.5px solid rgba(255,255,255,.35)}
+.lecture-card.v64-new .v64-status{background:rgba(70,92,84,.92)}
+.lecture-card.v64-done .v64-status{background:linear-gradient(120deg,#d97706,#e8a33d);color:#2b1a02}
+.lecture-card h3{line-height:1.4}
+.lecture-card .lec-parts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.v64-part{background:rgba(14,124,102,.10);color:#075e4f;border:.5px solid rgba(7,94,79,.22);
+ border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900}
+:root[data-theme=dark] .v64-part{background:rgba(255,255,255,.08);color:#a7e8d4;border-color:rgba(255,255,255,.18)}
+.lecture-card .badge{margin:2px 0}
+.lecture-card .badge.v64-ok{background:#dcfce7;color:#14532d;border-color:#86efac}
+.lecture-card .badge.v64-todo{background:rgba(232,163,61,.14);color:#92400e;border-color:rgba(232,163,61,.45)}
+:root[data-theme=dark] .lecture-card .badge.v64-ok{background:#0d2a1c;color:#86efac}
+:root[data-theme=dark] .lecture-card .badge.v64-todo{background:rgba(232,163,61,.16);color:#f4bc63}
+.v64-next{display:flex;align-items:center;gap:8px;margin:10px 0 12px;padding:11px 14px;
+ border-radius:14px;font-weight:900;font-size:14px;line-height:1.5;
+ background:linear-gradient(120deg,rgba(14,124,102,.12),rgba(232,163,61,.14));
+ border:.5px solid rgba(7,94,79,.20);color:var(--text)}
+.lecture-card.v64-done .v64-next{background:linear-gradient(120deg,rgba(232,163,61,.20),rgba(244,188,99,.12))}
+.lecture-card>.btn{margin-top:auto;width:100%;min-height:52px;font-size:16px}
+.lecture-card .bar{height:9px}
+/* --- courses head + dashboard course cards (drop leftover purple) --- */
+.courses-head{background:linear-gradient(135deg,#052e28,#075e4f 55%,#0e7c66)!important;
+ border:.5px solid rgba(232,163,61,.45)!important}
+.courses-head p{color:#d7f0e6}
+.course-card{background:linear-gradient(160deg,#052e28,#075e4f 60%,#0e7c66)!important;
+ border:.5px solid rgba(232,163,61,.45)!important;display:flex;flex-direction:column}
+.course-card p{color:#d7f0e6}
+.course-card .btn{margin-top:auto;width:100%}
+.course-meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.course-meta span{background:rgba(255,255,255,.14);border:.5px solid rgba(255,255,255,.28);
+ border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800}
+.v26-course{position:relative;display:flex;flex-direction:column}
+.v26-cover{position:relative;background:
+ radial-gradient(220px 120px at 85% -20%,rgba(244,188,99,.55),transparent 60%),
+ linear-gradient(135deg,#052e28,#0e7c66 60%,#159a7c)}
+.v26-course .in{display:flex;flex-direction:column;flex:1}
+.v26-course .in .btn{margin-top:auto;width:100%}
+.v64-coverpct{position:absolute;inset-inline-end:10px;bottom:10px;
+ background:rgba(5,46,40,.82);color:#fff;border:.5px solid rgba(255,255,255,.35);
+ border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900}
+/* --- course page lecture accordions (drop leftover blue) --- */
+.v26-acc{border-radius:20px;transition:box-shadow .2s}
+.v26-acc[open]{box-shadow:0 14px 34px rgba(5,46,40,.16)}
+.v26-acc>summary{background:linear-gradient(120deg,#052e28,#075e4f 60%,#0e7c66);
+ padding:16px 18px;line-height:1.5}
+.v26-acc>summary:focus-visible,.lecture-card:focus-visible{outline:3px solid rgba(232,163,61,.85);outline-offset:2px}
+.v44-ring b{background:#052e28!important}
+.v26-sec>summary{padding:14px 16px}
+.v26-row{padding:13px 16px;gap:12px}
+@media(hover:hover){.v26-row:hover{background:rgba(14,124,102,.06)}}
+.v26-watch{border-radius:999px;min-height:44px;padding:10px 20px;
+ background:linear-gradient(120deg,#0e7c66,#159a7c);box-shadow:0 6px 16px rgba(14,124,102,.32);
+ transition:transform .15s cubic-bezier(.32,.72,0,1)}
+.v26-watch:active{transform:scale(.96)}
+.v26-result{border-radius:16px;line-height:1.7}
+@media(max-width:640px){
+ .v64-play i{width:46px;height:46px;font-size:17px}
+ .v26-acc>summary{font-size:16px;padding:14px}
+ .v26-row{flex-wrap:wrap}
+ .v26-watch{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .lecture-card,.v64-play i,.v26-watch,.v26-acc{transition:none}
+ .lecture-card:hover,.lecture-card:active,.v26-watch:active{transform:none}
+}
+</style>
+<script>
+(function(){
+function pctOf(card){
+ var i=card.querySelector('.bar i');
+ var w=i?parseFloat(i.style.width):NaN;
+ return isNaN(w)?0:Math.max(0,Math.min(100,Math.round(w)));
+}
+function badgeText(card,word){
+ var out='';
+ card.querySelectorAll('.badge').forEach(function(b){
+  if((b.textContent||'').indexOf(word)>-1)out=b.textContent;
+ });
+ return out;
+}
+function decorateCard64(card){
+ if(card.dataset.v64)return;
+ card.dataset.v64='1';
+ var pct=pctOf(card);
+ var watched=badgeText(card,'شاهدت');
+ var m=watched.match(/(\d+)\s*\/\s*(\d+)/);
+ var doneParts=m?+m[1]:0,totalParts=m?+m[2]:0;
+ var hw=badgeText(card,'الواجب'),ex=badgeText(card,'الامتحان');
+ var hwDone=hw.indexOf('✓')>-1||hw.indexOf('اتسلّم')>-1;
+ var exDone=ex.indexOf('✓')>-1||ex.indexOf('اتحل')>-1;
+ var complete=pct>=100&&hwDone&&exDone;
+ var started=pct>0||hwDone||exDone;
+ card.classList.add(complete?'v64-done':started?'v64-progress':'v64-new');
+ /* media overlay: wrap thumbnail, add play + status + % */
+ var media=card.querySelector(':scope > img, :scope > .thumb');
+ if(media){
+  var wrap=document.createElement('div');wrap.className='v64-media';
+  media.before(wrap);wrap.appendChild(media);
+  var play=document.createElement('span');play.className='v64-play';
+  play.setAttribute('aria-hidden','true');play.innerHTML='<i>▶</i>';
+  var st=document.createElement('span');st.className='v64-status';
+  st.textContent=complete?'✅ مكتملة':started?'▶️ جارية':'🆕 لسه ما بدأتش';
+  var pc=document.createElement('span');pc.className='v64-pct';
+  pc.textContent=pct+'%';
+  wrap.appendChild(play);wrap.appendChild(st);wrap.appendChild(pc);
+ }
+ /* parts as pills */
+ var parts=card.querySelector('.lec-parts');
+ if(parts&&parts.textContent.trim()){
+  var labels=parts.textContent.split('+').map(function(s){return s.trim()}).filter(Boolean);
+  if(labels.length){
+   parts.textContent='';
+   labels.forEach(function(t){
+    var s=document.createElement('span');s.className='v64-part';s.textContent=t;
+    parts.appendChild(s);
+   });
+  }
+ }
+ /* badge states */
+ card.querySelectorAll('.badge').forEach(function(b){
+  var t=b.textContent||'';
+  if(t.indexOf('✓')>-1)b.classList.add('v64-ok');
+  else if(t.indexOf('لسه')>-1)b.classList.add('v64-todo');
+ });
+ /* next-step line from real state */
+ var next=document.createElement('p');next.className='v64-next';
+ if(complete)next.textContent='🏆 المحاضرة دي خلصت كلها — راجعها أي وقت أو روح للي بعدها.';
+ else if(pct<100)next.textContent='👉 خطوتك الجاية: كمّل أجزاء الشرح ('+doneParts+' من '+totalParts+' اتشافوا)، وبعدها الواجب.';
+ else if(!hwDone)next.textContent='👉 خطوتك الجاية: الشرح خلص ✅ — سلّم الواجب عشان يفتحلك الحل.';
+ else if(!exDone)next.textContent='👉 خطوتك الجاية: الواجب اتسلّم ✅ — حل امتحان المحاضرة.';
+ else next.textContent='👉 خطوتك الجاية: افتح المحاضرة وكمل من مكان ما وقفت.';
+ var btn=card.querySelector(':scope > .btn');
+ if(btn){
+  btn.before(next);
+  btn.textContent=complete?'راجع المحاضرة ←':started?'كمّل المحاضرة ←':'ابدأ المحاضرة ←';
+ }else card.appendChild(next);
+}
+function decorateCourse64(card){
+ if(card.dataset.v64)return;
+ card.dataset.v64='1';
+ var cover=card.querySelector('.v26-cover');
+ if(!cover)return;
+ var chip=document.createElement('span');chip.className='v64-coverpct';
+ chip.textContent=pctOf(card)+'%';
+ cover.appendChild(chip);
+}
+function apply64(){
+ document.querySelectorAll('.lecture-card').forEach(function(c){
+  try{decorateCard64(c)}catch(e){console.warn('v64 card',e)}
+ });
+ document.querySelectorAll('.v26-course').forEach(function(c){
+  try{decorateCourse64(c)}catch(e){console.warn('v64 course',e)}
+ });
+}
+var _render64=render;
+render=function(v){_render64(v);try{apply64()}catch(e){console.warn('v64',e)}};
+setInterval(function(){try{apply64()}catch(e){}},900);
+apply64();
+window.__v64={apply64:apply64};
 })();
 </script>
 
