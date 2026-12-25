@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v53';
+const APP_VERSION='v54';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -7095,6 +7095,413 @@ window.__v53={activity53:activity53,pace53:pace53,week53:week53,
  todayLessons53:todayLessons53,lessonsDoneBetween53:lessonsDoneBetween53,
  dayKey53:dayKey53,apply53:apply53,plan53:plan53,weekly53:weekly53,
  calendar53:calendar53};
+})();
+</script>
+<!-- ===== v54: mock exam polish + question bank stats + badges (scoped, original) ===== -->
+<style id="v54-style">
+.v54-card{border:.5px solid rgba(7,94,79,.18);border-radius:26px;padding:18px;margin:14px 0;background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .v54-card{background:rgba(255,255,255,.05)}
+.v54-card h3{margin:0 0 4px;color:#075e4f}
+:root[data-theme=dark] .v54-card h3{color:#5eead4}
+.v54-sub{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:13px;line-height:1.8}
+.v54-stats{display:flex;gap:9px;flex-wrap:wrap}
+.v54-stats div{flex:1;min-width:96px;text-align:center;border:.5px solid var(--border);background:var(--card);border-radius:17px;padding:10px 6px}
+.v54-stats b{display:block;font-size:20px;color:#075e4f;line-height:1.3}
+:root[data-theme=dark] .v54-stats b{color:#5eead4}
+.v54-stats span{font-size:12px;font-weight:800;color:var(--muted)}
+.v54-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:.5px solid rgba(7,94,79,.14);font-weight:800;font-size:14px}
+.v54-row:first-of-type{border-top:0}
+.v54-row .nm{flex:none;min-width:104px}
+.v54-row .track{flex:1;height:10px;border-radius:999px;background:rgba(7,94,79,.14);overflow:hidden}
+.v54-row .track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0e7c66,#159a7c 55%,#e8a33d);transition:width .45s cubic-bezier(.32,.72,0,1)}
+.v54-row .val{flex:none;color:var(--muted);font-size:13px;min-width:74px;text-align:left}
+.v54-chip{display:inline-block;border:.5px solid rgba(7,94,79,.35);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;color:#075e4f;margin:2px}
+:root[data-theme=dark] .v54-chip{color:#5eead4}
+.v54-chip.gold{border-color:rgba(232,163,61,.7);background:rgba(232,163,61,.15);color:#92400e}
+:root[data-theme=dark] .v54-chip.gold{color:#fcd34d}
+.v54-chip.bad{border-color:rgba(190,18,60,.5);color:#be123c}
+:root[data-theme=dark] .v54-chip.bad{color:#fda4af}
+.v54-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.v54-tools button{border:1.5px solid rgba(7,94,79,.4);background:transparent;color:inherit;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.v54-tools button:active{transform:scale(.96)}
+.v54-tools button.on{background:linear-gradient(135deg,#b45309,#e8a33d);color:#fff;border-color:transparent}
+.v54-tools .grow{flex:1}
+.v54-flagged{box-shadow:0 0 0 3px rgba(232,163,61,.85)!important;position:relative}
+.v54-bar{height:12px;border-radius:999px;background:rgba(7,94,79,.14);overflow:hidden;margin:12px 0 6px}
+.v54-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0e7c66,#159a7c 55%,#e8a33d);transition:width .45s cubic-bezier(.32,.72,0,1)}
+.v54-next{margin-top:12px;border:.5px dashed rgba(232,163,61,.7);background:rgba(232,163,61,.1);border-radius:18px;padding:13px 15px;font-weight:800;line-height:1.8}
+.v54-ach-prog{margin-top:9px;text-align:right}
+.v54-ach-prog .track{height:8px;border-radius:999px;background:rgba(7,94,79,.14);overflow:hidden}
+.v54-ach-prog .track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0e7c66,#e8a33d)}
+.v54-ach-prog small{display:block;margin-top:4px;font-weight:900;color:var(--muted);font-size:12px}
+@media(max-width:430px){.v54-row .nm{min-width:82px;font-size:13px}.v54-row .val{min-width:60px}}
+@media(prefers-reduced-motion:reduce){.v54-row .track i,.v54-bar i,.v54-tools button{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+function esc54(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function me54(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function view54(){try{return typeof view!=='undefined'?view:''}catch(e){return ''}}
+function mock54(){try{return typeof mock!=='undefined'?mock:null}catch(e){return null}}
+function subjects54(){try{return typeof SUBJECTS!=='undefined'?SUBJECTS:[]}catch(e){return[]}}
+function bank54(){try{return typeof QUIZZES!=='undefined'?QUIZZES:{}}catch(e){return{}}}
+
+/* ---------- question bank stats: real counts from QUIZZES ---------- */
+function bankStats54(){
+ var bank=bank54(),rows=[],total=0,withWhy=0,whyLen=0;
+ subjects54().forEach(function(s){
+  var qs=Array.isArray(bank[s])?bank[s]:[];
+  var w=0,len=0;
+  qs.forEach(function(q){
+   if(q&&q[3]){w++;len+=String(q[3]).length}});
+  rows.push({s:s,n:qs.length,withWhy:w,
+   avgWhy:w?Math.round(len/w):0});
+  total+=qs.length;withWhy+=w;whyLen+=len;
+ });
+ return {rows:rows,total:total,withWhy:withWhy,
+  whyPct:total?Math.round(withWhy/total*100):0,
+  avgWhy:withWhy?Math.round(whyLen/withWhy):0,
+  max:rows.reduce(function(a,r){return Math.max(a,r.n)},0)};
+}
+function bankCard54(u){
+ var st=bankStats54();
+ if(!st.total)return '';
+ var mistakes=(u&&u.mistakes)||[];
+ var html='<section class="v54-card" id="v54bank">'
+  +'<h3>🗂️ بنك الأسئلة بالأرقام</h3>'
+  +'<p class="v54-sub">دي أرقام حقيقية من بنك المنصة نفسه — الامتحان الشامل '
+  +'بيسحب 15 سؤال عشوائي من مادة واحدة، وكل سؤال ليه شرح بعد التسليم.</p>'
+  +'<div class="v54-stats">'
+  +'<div><b>'+st.total+'</b><span>سؤال في البنك</span></div>'
+  +'<div><b>'+st.rows.length+'</b><span>مواد</span></div>'
+  +'<div><b>'+st.whyPct+'%</b><span>أسئلة بشرح</span></div>'
+  +'<div><b>'+mistakes.length+'</b><span>غلطة بتراجعها</span></div>'
+  +'</div><div style="margin-top:10px">';
+ st.rows.forEach(function(r){
+  var pct=st.max?Math.round(r.n/st.max*100):0;
+  var draw=r.n?Math.round(15/r.n*100):0;
+  html+='<div class="v54-row"><span class="nm">'+esc54(r.s)+'</span>'
+   +'<span class="track"><i style="width:'+pct+'%"></i></span>'
+   +'<span class="val">'+r.n+' سؤال • سحب '+draw+'%</span></div>';
+ });
+ html+='</div><p class="v54-sub" style="margin:10px 0 0">'
+  +'«سحب %» يعني الامتحان الواحد بيغطي قد إيه من أسئلة المادة — '
+  +'كل ما تحل امتحانات أكتر، كل ما تغطي البنك كله.</p></section>';
+ return html;
+}
+
+/* ---------- mock readiness from real best scores ---------- */
+function readiness54(u){
+ var rows=subjects54().map(function(s){
+  var best=(u&&u.mock&&u.mock[s]!=null)?u.mock[s]:null;
+  return {s:s,best:best,pct:best==null?null:Math.round(best/15*100),
+   passed:best!=null&&best>=9};
+ });
+ var tried=rows.filter(function(r){return r.best!=null});
+ var passed=rows.filter(function(r){return r.passed});
+ var avg=tried.length?Math.round(tried.reduce(function(a,r){
+  return a+r.pct},0)/tried.length):null;
+ var weakest=tried.slice().sort(function(a,b){return a.best-b.best})[0]||null;
+ var untried=rows.filter(function(r){return r.best==null});
+ return {rows:rows,tried:tried.length,passed:passed.length,
+  avg:avg,weakest:weakest,untried:untried};
+}
+function mockStart54(){
+ if(view54()!=='mock')return;
+ var m=mock54();if(m)return; /* start screen only */
+ var u=me54();if(!u)return;
+ var app=document.getElementById('app');if(!app)return;
+ var r=readiness54(u);
+ var sig=JSON.stringify(u.mock||{})+'|'+(u.mistakes||[]).length;
+ var old=document.getElementById('v54mock');
+ if(old&&old.dataset.sig===sig&&document.getElementById('v54bank'))return;
+ if(old)old.remove();
+ var bankOld=document.getElementById('v54bank');if(bankOld)bankOld.remove();
+ var sec=document.createElement('section');
+ sec.id='v54mock';sec.className='v54-card';sec.dataset.sig=sig;
+ var msg;
+ if(r.tried===0)msg='لسه ما جربتش الامتحان الشامل — اختار أضعف مادة عندك وابدأ بيها، النجاح من 9 من 15.';
+ else if(r.passed===r.rows.length)msg='🏆 ناجح في الامتحان الشامل في كل المواد! كرر على الأضعف عشان تثبّت مستواك.';
+ else if(r.weakest&&!r.weakest.passed)msg='أضعف مادة في الشامل دلوقتي: '+r.weakest.s+' ('+r.weakest.best+'/15) — دي أولويتك الجاية 💪';
+ else if(r.untried.length)msg='لسه ما امتحنتش شامل في: '+r.untried.map(function(x){return x.s}).join('، ')+' — جرّب واحدة منهم.';
+ else msg='مستواك ثابت، كرر الامتحان وارفع سقفك فوق 12 🎯';
+ sec.innerHTML='<h3>🧪 جاهزيتك للامتحان الحقيقي</h3>'
+  +'<p class="v54-sub">'+esc54(msg)+'</p>'
+  +'<div class="v54-stats">'
+  +'<div><b>'+r.tried+' / '+r.rows.length+'</b><span>مواد جربتها</span></div>'
+  +'<div><b>'+r.passed+'</b><span>مواد ناجح فيها</span></div>'
+  +'<div><b>'+(r.avg==null?'—':r.avg+'%')+'</b><span>متوسط أفضل نتائجك</span></div>'
+  +'</div><div style="margin-top:10px">'
+  +r.rows.map(function(x){
+    if(x.best==null)return '<span class="v54-chip">'+esc54(x.s)+': لسه</span>';
+    return '<span class="v54-chip '+(x.passed?'gold':'bad')+'">'
+     +esc54(x.s)+': '+x.best+'/15 '+(x.passed?'✅':'❌')+'</span>';
+   }).join('')
+  +'</div>';
+ var first=app.querySelector('.card');
+ if(first&&first.parentNode)first.parentNode.insertBefore(sec,first.nextSibling);
+ else app.appendChild(sec);
+ var bankHtml=bankCard54(u);
+ if(bankHtml){
+  var wrap=document.createElement('div');wrap.innerHTML=bankHtml;
+  var bankEl=wrap.firstChild;
+  if(sec.parentNode)sec.parentNode.insertBefore(bankEl,sec.nextSibling);
+ }
+}
+
+/* ---------- during the mock: flag questions + jump to first blank ---------- */
+var flags54={key:'',set:{}};
+function mockPlay54(){
+ if(view54()!=='mock')return;
+ var m=mock54();if(!m||m.done)return;
+ var app=document.getElementById('app');if(!app)return;
+ var card=app.querySelector('.card');if(!card)return;
+ var key=m.s+'|'+m.startedAt;
+ if(flags54.key!==key)flags54={key:key,set:{}};
+ var answered=m.answers.filter(function(a){return a>=0}).length;
+ var flagged=Object.keys(flags54.set).length;
+ var sig=key+'|'+m.i+'|'+answered+'|'+flagged;
+ var tools=card.querySelector('#v54tools');
+ if(tools&&tools.dataset.sig===sig)return;
+ if(!tools){tools=document.createElement('div');tools.id='v54tools';
+  tools.className='v54-tools';
+  var dots=card.querySelector('.qdots');
+  if(dots&&dots.parentNode)dots.parentNode.insertBefore(tools,dots);
+  else card.appendChild(tools);}
+ tools.dataset.sig=sig;
+ var curFlagged=!!flags54.set[m.i];
+ var blank=m.answers.indexOf(-1);
+ tools.innerHTML='<button type="button" id="v54flag" class="'+(curFlagged?'on':'')+'">'
+  +(curFlagged?'🚩 متعلّم للمراجعة':'🏳️ علّم السؤال ده')+'</button>'
+  +(blank>-1&&blank!==m.i
+    ?'<button type="button" id="v54blank">⏭️ أول سؤال فاضي ('+(blank+1)+')</button>'
+    :'')
+  +'<span class="grow"></span>'
+  +'<span class="v54-chip '+(answered===m.qs.length?'gold':'')+'">'
+  +'جاوبت '+answered+'/'+m.qs.length
+  +(flagged?' • 🚩 '+flagged:'')+'</span>';
+ var fb=tools.querySelector('#v54flag');
+ if(fb)fb.onclick=function(){
+  if(flags54.set[m.i])delete flags54.set[m.i];
+  else flags54.set[m.i]=1;
+  tools.dataset.sig='';mockPlay54();
+ };
+ var bb=tools.querySelector('#v54blank');
+ if(bb)bb.onclick=function(){
+  if(typeof window.mockGo==='function')window.mockGo(blank)};
+ /* mark flagged dots */
+ card.querySelectorAll('.qdot').forEach(function(d,i){
+  d.classList.toggle('v54-flagged',!!flags54.set[i]);
+  if(flags54.set[i])d.title='سؤال '+(i+1)+' — متعلّم للمراجعة 🚩';
+ });
+}
+
+/* ---------- mock result: analysis + wrong-only review filter ---------- */
+var wrongOnly54=false;
+function mockResult54(){
+ if(view54()!=='mock')return;
+ var m=mock54();if(!m||!m.done)return;
+ var app=document.getElementById('app');if(!app)return;
+ var wrong=m.qs.filter(function(q,i){return m.answers[i]!==q[2]}).length;
+ var blank=m.answers.filter(function(a){return a<0}).length;
+ var perQ=m.usedSec?Math.round(m.usedSec/m.qs.length):0;
+ var sig=m.s+'|'+m.startedAt+'|'+m.score+'|'+(wrongOnly54?'w':'a');
+ var old=document.getElementById('v54result');
+ if(old&&old.dataset.sig===sig)return;
+ if(old)old.remove();
+ var grade=m.score>=13?'ممتاز 🏆':m.score>=11?'جيد جدًا ⭐'
+  :m.score>=9?'ناجح ✅':m.score>=6?'قريب، محتاج دفعة 💪':'لسه بدري، راجع وحاول تاني 📚';
+ var next=m.score>=13?'ارفع السقف: جرّب مادة تانية أو كرر وهدفك 15/15.'
+  :m.score>=9?'راجع الغلطات تحت، وبعدها امتحان تاني في نفس المادة عشان تثبّت.'
+  :'افتح «أخطائي» وصلّح الغلطات دي الأول، وبعدين ارجع للامتحان الشامل.';
+ var sec=document.createElement('section');
+ sec.id='v54result';sec.className='v54-card';sec.dataset.sig=sig;
+ sec.innerHTML='<h3>📊 تحليل نتيجتك — '+esc54(m.s)+'</h3>'
+  +'<div class="v54-stats">'
+  +'<div><b>'+grade+'</b><span>تقديرك</span></div>'
+  +'<div><b>'+m.score+'</b><span>إجابة صح</span></div>'
+  +'<div><b>'+wrong+'</b><span>غلط (منهم '+blank+' فاضي)</span></div>'
+  +'<div><b>'+perQ+' ث</b><span>متوسط وقت السؤال</span></div>'
+  +'</div>'
+  +'<div class="v54-next">🎯 خطوتك الجاية: '+esc54(next)+'</div>'
+  +(wrong?'<div class="v54-tools">'
+    +'<button type="button" id="v54all" class="'+(!wrongOnly54?'on':'')+'">كل الأسئلة</button>'
+    +'<button type="button" id="v54wrong" class="'+(wrongOnly54?'on':'')+'">الغلطات بس ('+wrong+')</button>'
+    +'</div>':'');
+ var cards=app.querySelectorAll('.card');
+ var anchor=cards.length>1?cards[1]:cards[0];
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);
+ else app.appendChild(sec);
+ function applyFilter(){
+  app.querySelectorAll('.review').forEach(function(rv){
+   rv.style.display=(wrongOnly54&&rv.classList.contains('ok'))?'none':''});
+ }
+ applyFilter();
+ var ba=sec.querySelector('#v54all'),bw=sec.querySelector('#v54wrong');
+ if(ba)ba.onclick=function(){wrongOnly54=false;sec.dataset.sig='';mockResult54()};
+ if(bw)bw.onclick=function(){wrongOnly54=true;sec.dataset.sig='';mockResult54()};
+}
+
+/* ---------- badges: 7 new real badges + progress + filter ---------- */
+function extraBadges54(u){
+ var mockVals=subjects54().map(function(s){
+  return (u.mock&&u.mock[s]!=null)?u.mock[s]:null});
+ var bestMock=mockVals.reduce(function(a,v){
+  return v==null?a:Math.max(a,v)},0);
+ var triedMock=mockVals.filter(function(v){return v!=null}).length;
+ var bestQuiz=subjects54().reduce(function(a,s){
+  return Math.max(a,(u.quiz&&u.quiz[s])||0)},0);
+ return [
+  ['mock1','🧪','أول شامل ناجح','عدي امتحان شامل (9 من 15 على الأقل)',bestMock>=9],
+  ['mock12','🎯','قناص الشامل','هات 12 من 15 أو أكتر في امتحان شامل',bestMock>=12],
+  ['mockall','🌍','جربت كل المواد','امتحن شامل في المواد الستة كلها',triedMock>=subjects54().length&&subjects54().length>0],
+  ['quizperfect','💯','علامة كاملة','هات 8 من 8 في اختبار قصير',bestQuiz>=8],
+  ['streak14','🔥','أسبوعين نار','ستريك 14 يوم ورا بعض',(u.streak||0)>=14],
+  ['fav10','⭐','جامع المفضلة','علّم 10 دروس كمفضلة',(u.favs||[]).length>=10],
+  ['notes10','🗒️','كاتب الملاحظات','اكتب ملاحظات على 10 دروس',Object.keys(u.notes||{}).length>=10]
+ ];
+}
+try{
+ if(typeof achievements==='function'&&!achievements.__v54){
+  var _ach54=achievements;
+  achievements=function(u){return _ach54(u).concat(extraBadges54(u||{}))};
+  achievements.__v54=true;
+ }
+}catch(e){}
+function badgeProgress54(u){
+ var hw=0,ex=0,certs=0;
+ try{
+  hw=Object.keys(u.hw||{}).filter(function(id){return testPassed(u,id,'hw')}).length;
+  ex=Object.keys(u.exam||{}).filter(function(id){return testPassed(u,id,'exam')}).length;
+  certs=subjects54().filter(function(s){
+   var ls=lessons().filter(function(l){return l.subject===s});
+   return ls.length&&ls.every(function(l){
+    return u.done.includes(l.id)&&testPassed(u,l.id,'hw')&&testPassed(u,l.id,'exam')});
+  }).length;
+ }catch(e){}
+ var mockVals=subjects54().map(function(s){
+  return (u.mock&&u.mock[s]!=null)?u.mock[s]:null});
+ var bestMock=mockVals.reduce(function(a,v){return v==null?a:Math.max(a,v)},0);
+ var triedMock=mockVals.filter(function(v){return v!=null}).length;
+ var bestQuiz=subjects54().reduce(function(a,s){
+  return Math.max(a,(u.quiz&&u.quiz[s])||0)},0);
+ var daily=(u.daily&&Object.values(u.daily).some(function(d){return d&&d.ok}))?1:0;
+ return {
+  first:[(u.done||[]).length,1],ten:[(u.done||[]).length,10],
+  fifty:[(u.done||[]).length,50],hw5:[hw,5],ex5:[ex,5],
+  streak3:[u.streak||0,3],streak7:[u.streak||0,7],
+  streak14:[u.streak||0,14],points500:[u.points||0,500],
+  points1500:[u.points||0,1500],cert:[certs,1],
+  fixer:[u.fixedMistakes||0,5],daily:[daily,1],
+  mock1:[bestMock,9],mock12:[bestMock,12],
+  mockall:[triedMock,subjects54().length||6],
+  quizperfect:[bestQuiz,8],fav10:[(u.favs||[]).length,10],
+  notes10:[Object.keys(u.notes||{}).length,10]
+ };
+}
+var badgeFilter54='all';
+function badges54(){
+ if(view54()!=='profile')return;
+ var u=me54();if(!u)return;
+ var app=document.getElementById('app');if(!app)return;
+ var grid=null;
+ app.querySelectorAll('.badgegrid').forEach(function(g){
+  var card=g.closest('.card');
+  if(card&&card.querySelector('h3')
+   &&card.querySelector('h3').textContent.indexOf('أوسمتي')>-1)grid=g;
+ });
+ if(!grid)return;
+ var list=[];
+ try{list=achievements(u)}catch(e){return}
+ var prog=badgeProgress54(u);
+ var sig=list.map(function(a){return a[0]+(a[4]?'1':'0')}).join(',')
+  +'|'+badgeFilter54+'|'+JSON.stringify(prog);
+ var card=grid.closest('.card');
+ var head=card.querySelector('#v54badges');
+ if(head&&head.dataset.sig===sig)return;
+ if(!head){head=document.createElement('div');head.id='v54badges';
+  grid.parentNode.insertBefore(head,grid);}
+ head.dataset.sig=sig;
+ var on=list.filter(function(a){return a[4]}).length;
+ var pct=list.length?Math.round(on/list.length*100):0;
+ /* closest locked badge by progress ratio */
+ var closest=null;
+ list.forEach(function(a){
+  if(a[4])return;var p=prog[a[0]];if(!p||!p[1])return;
+  var ratio=Math.min(1,p[0]/p[1]);
+  if(!closest||ratio>closest.ratio)
+   closest={title:a[2],icon:a[1],cur:p[0],target:p[1],ratio:ratio};
+ });
+ head.innerHTML='<div class="v54-stats">'
+  +'<div><b>'+on+' / '+list.length+'</b><span>وسام مفتوح</span></div>'
+  +'<div><b>'+pct+'%</b><span>من كل الأوسمة</span></div>'
+  +'<div><b>'+(list.length-on)+'</b><span>لسه مقفول</span></div>'
+  +'</div>'
+  +'<div class="v54-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" '
+  +'aria-valuenow="'+pct+'" aria-label="تقدم الأوسمة"><i style="width:'+pct+'%"></i></div>'
+  +(closest?'<div class="v54-next">🏅 أقرب وسام ليك: '+esc54(closest.icon)+' '
+    +esc54(closest.title)+' — وصلت '+closest.cur+' من '+closest.target
+    +'، فاضل حتة صغيرة 💪</div>'
+    :'<div class="v54-next">🏆 فتحت كل الأوسمة! أسطورة المنصة 👑</div>')
+  +'<div class="v54-tools">'
+  +'<button type="button" data-v54bf="all" class="'+(badgeFilter54==='all'?'on':'')+'">الكل</button>'
+  +'<button type="button" data-v54bf="on" class="'+(badgeFilter54==='on'?'on':'')+'">المفتوح ✅</button>'
+  +'<button type="button" data-v54bf="off" class="'+(badgeFilter54==='off'?'on':'')+'">المقفول 🔒</button>'
+  +'</div>';
+ head.querySelectorAll('[data-v54bf]').forEach(function(b){
+  b.onclick=function(){badgeFilter54=b.getAttribute('data-v54bf');
+   head.dataset.sig='';badges54()};
+ });
+ /* per-badge progress bars, matched by achievements order */
+ var cells=grid.querySelectorAll('.ach');
+ cells.forEach(function(cell,i){
+  var a=list[i];if(!a)return;
+  var p=prog[a[0]];
+  cell.style.display=(badgeFilter54==='all'
+   ||(badgeFilter54==='on'&&a[4])
+   ||(badgeFilter54==='off'&&!a[4]))?'':'none';
+  var old=cell.querySelector('.v54-ach-prog');
+  if(old)old.remove();
+  if(!p||!p[1])return;
+  var cur=Math.min(p[0],p[1]);
+  var ratio=Math.round(cur/p[1]*100);
+  var div=document.createElement('div');
+  div.className='v54-ach-prog';
+  div.innerHTML='<div class="track"><i style="width:'+ratio+'%"></i></div>'
+   +'<small>'+(a[4]?'✅ خلصته':'تقدمك: '+cur+' / '+p[1])+'</small>';
+  cell.appendChild(div);
+ });
+}
+
+function apply54(){
+ try{mockStart54()}catch(e){console.warn('v54 mockStart',e)}
+ try{mockPlay54()}catch(e){console.warn('v54 mockPlay',e)}
+ try{mockResult54()}catch(e){console.warn('v54 mockResult',e)}
+ try{badges54()}catch(e){console.warn('v54 badges',e)}
+}
+var queued54=false;
+function queue54(){if(queued54)return;queued54=true;
+ var run=function(){queued54=false;apply54()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120)}
+try{
+ var _render54=render;
+ render=function(v){_render54(v);queue54()};
+}catch(e){}
+try{new MutationObserver(queue54).observe(document.getElementById('app'),
+ {childList:true,subtree:true})}catch(e){}
+/* unlock any newly-earned badges once (awards through existing checkBadges) */
+setTimeout(function(){
+ try{if(me54()&&typeof checkBadges==='function')checkBadges()}catch(e){}
+ queue54();
+},900);
+queue54();
+window.__v54={bankStats54:bankStats54,readiness54:readiness54,
+ extraBadges54:extraBadges54,badgeProgress54:badgeProgress54,
+ apply54:apply54,mockStart54:mockStart54,mockPlay54:mockPlay54,
+ mockResult54:mockResult54,badges54:badges54};
 })();
 </script>
 </body>
