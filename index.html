@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v68';
+const APP_VERSION='v69';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -10023,6 +10023,540 @@ render=function(v){_render68(v);try{apply68()}catch(e){console.warn('v68',e)}};
 setInterval(function(){try{apply68()}catch(e){}},1000);
 apply68();
 window.__v68={apply68:apply68,counts68:counts68};
+})();
+</script>
+
+
+
+<!-- ===== v69: footer + about + contact polish (scoped, original) ===== -->
+<style id="v69-style">
+footer.v69-footer,.lp-foot.v69-landing{
+ width:min(1180px,calc(100% - 24px));margin:34px auto 22px;padding:0;
+ text-align:right;color:#eafaf2;font-size:14.5px}
+.lp-foot.v69-landing{width:100%;margin:34px 0 8px}
+.v69-footbox{position:relative;overflow:hidden;border-radius:30px;
+ background:radial-gradient(520px 240px at 92% -30%,rgba(244,188,99,.42),transparent 62%),
+ radial-gradient(460px 260px at 4% 125%,rgba(21,154,124,.55),transparent 62%),
+ linear-gradient(135deg,#052e28,#075e4f 58%,#0e7c66);
+ border:1px solid rgba(244,188,99,.38);
+ box-shadow:0 24px 60px rgba(5,46,40,.30),inset 0 1px 0 rgba(255,255,255,.18);
+ padding:clamp(22px,4vw,36px)}
+.v69-footgrid{display:grid;grid-template-columns:1.45fr .82fr .95fr 1.05fr;gap:26px;position:relative;z-index:1}
+.v69-brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;color:#fff}
+.v69-brand .mark{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:16px;
+ background:linear-gradient(135deg,#f4bc63,#e8a33d);box-shadow:0 10px 24px rgba(232,163,61,.42);font-size:25px}
+.v69-footbox p{margin:12px 0 0;color:#d9f2e7;line-height:1.9;font-weight:650}
+.v69-footbox h3{margin:2px 0 12px;color:#f4bc63;font-size:16px}
+.v69-footlinks{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.v69-footlinks button,.v69-footlinks a{appearance:none;border:0;background:transparent;color:#eafaf2;
+ font:inherit;font-weight:800;text-decoration:none;cursor:pointer;min-height:40px;padding:7px 8px;
+ border-radius:11px;display:inline-flex;align-items:center;gap:7px;text-align:right}
+.v69-footlinks button:hover,.v69-footlinks a:hover{background:rgba(255,255,255,.12);color:#fff}
+.v69-footlinks button[aria-current="page"]{background:rgba(244,188,99,.20);color:#ffe1a1}
+.v69-trust{display:grid;gap:9px}
+.v69-trust span{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.10);
+ border:.5px solid rgba(255,255,255,.22);border-radius:15px;padding:10px 12px;line-height:1.65;font-weight:750}
+.v69-footbottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+ gap:14px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22);
+ color:#cce9dc;font-weight:750;line-height:1.7}
+.v69-footbottom b{color:#fff}.v69-version{white-space:nowrap}
+.v69-topbtn{appearance:none;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.13);
+ color:#fff;font:inherit;font-weight:900;border-radius:999px;min-height:44px;padding:9px 16px;cursor:pointer}
+.v69-topbtn:hover{background:rgba(255,255,255,.22)}
+.v69-page{max-width:980px;margin:0 auto;padding-bottom:28px}
+.v69-publicbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.v69-publicbar .spacer{flex:1}
+.v69-hero{position:relative;overflow:hidden;border-radius:30px;color:#fff;
+ background:radial-gradient(520px 260px at 92% -25%,rgba(244,188,99,.48),transparent 62%),
+ radial-gradient(440px 260px at 2% 125%,rgba(21,154,124,.62),transparent 62%),
+ linear-gradient(135deg,#052e28,#075e4f 58%,#0e7c66);
+ border:1px solid rgba(244,188,99,.38);box-shadow:0 24px 60px rgba(5,46,40,.28);
+ padding:clamp(26px,5vw,46px);margin-bottom:16px}
+.v69-hero .tag{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);
+ border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:6px 14px;font-weight:900;font-size:13.5px}
+.v69-hero h2{margin:15px 0 9px;font-size:clamp(29px,5.4vw,46px);line-height:1.3;text-wrap:balance}
+.v69-hero h2 .hl{color:#f4bc63}
+.v69-hero p{margin:0;max-width:720px;color:#d9f2e7;font-size:clamp(16px,2.4vw,19px);line-height:1.95;font-weight:700}
+.v69-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+.v69-actions .btn{min-height:52px;padding:13px 24px;border-radius:16px;font-size:16px}
+.v69-actions .btn.white{background:#fff;color:#075e4f;box-shadow:0 10px 24px rgba(0,0,0,.20)}
+.v69-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.v69-stat{background:linear-gradient(150deg,var(--card),rgba(21,154,124,.09));
+ border:1px solid var(--border);border-radius:23px;padding:20px 12px;text-align:center;box-shadow:var(--shadow)}
+.v69-stat b{display:block;font-size:clamp(27px,5vw,39px);line-height:1.1;color:#0e7c66;font-variant-numeric:tabular-nums}
+.v69-stat span{display:block;margin-top:6px;font-weight:900;color:var(--deep)}
+.v69-stat small{display:block;margin-top:4px;color:var(--muted);font-weight:700;line-height:1.6}
+.v69-sec{margin:26px 0 14px;text-align:center}
+.v69-sec h3{margin:0 0 6px;font-size:clamp(23px,4vw,31px);color:var(--deep)}
+.v69-sec p{margin:0 auto;max-width:640px;color:var(--muted);font-weight:750;line-height:1.85}
+.v69-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.v69-card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border);
+ border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.v69-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;
+ background:linear-gradient(90deg,#0e7c66,#e8a33d)}
+.v69-card .ic{font-size:34px;line-height:1}
+.v69-card h3{margin:11px 0 7px;color:var(--deep);font-size:19px}
+.v69-card p{margin:0;color:var(--muted);font-weight:700;line-height:1.9}
+.v69-card .btn{width:100%;min-height:50px;margin-top:16px;border-radius:15px}
+.v69-card.primary{background:linear-gradient(145deg,#052e28,#075e4f 62%,#0e7c66);color:#fff;
+ border-color:rgba(244,188,99,.45)}
+.v69-card.primary h3{color:#fff}.v69-card.primary p{color:#d9f2e7}
+.v69-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.v69-step{background:var(--card);border:1px solid var(--border);border-radius:23px;
+ padding:20px 16px;text-align:center;box-shadow:var(--shadow)}
+.v69-step .n{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+ background:linear-gradient(135deg,#075e4f,#159a7c);color:#fff;font-weight:900;font-size:20px;
+ box-shadow:0 9px 20px rgba(14,124,102,.34)}
+.v69-step h3{margin:0 0 6px;font-size:17px;color:var(--deep)}
+.v69-step p{margin:0;color:var(--muted);font-weight:700;line-height:1.8;font-size:14.5px}
+.v69-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.v69-subject{appearance:none;width:100%;text-align:right;font:inherit;color:var(--text);cursor:pointer;
+ background:var(--card);border:1.5px solid var(--border);border-radius:23px;padding:19px;
+ box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease}
+.v69-subject:hover{transform:translateY(-3px);border-color:#159a7c}
+.v69-subject:active{transform:scale(.98)}
+.v69-subject .ic{font-size:34px}.v69-subject b{display:block;margin:8px 0 4px;font-size:19px;color:var(--deep)}
+.v69-subject span{display:block;color:var(--muted);font-weight:750;line-height:1.7}
+.v69-subject .go{display:block;margin-top:10px;color:#0e7c66;font-weight:900}
+.v69-note{margin-top:14px;background:rgba(232,163,61,.13);border:1.5px dashed rgba(217,138,31,.65);
+ border-radius:22px;padding:18px;text-align:center;color:var(--deep);font-weight:800;line-height:1.95}
+.v69-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}
+.v69-check{display:flex;gap:10px;align-items:flex-start;background:var(--card);
+ border:1px solid var(--border);border-radius:19px;padding:16px;box-shadow:var(--shadow);
+ color:var(--muted);font-weight:750;line-height:1.8}
+.v69-check b{color:var(--deep)}
+.v69-topics{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.v69-topic{appearance:none;border:1.5px solid rgba(14,124,102,.48);background:rgba(14,124,102,.09);
+ color:#075e4f;font:inherit;font-weight:900;border-radius:999px;min-height:46px;padding:10px 17px;cursor:pointer}
+.v69-topic:active{transform:scale(.96)}
+.v69-cta{margin-top:26px;border-radius:28px;padding:clamp(24px,5vw,40px);text-align:center;color:#fff;
+ background:radial-gradient(500px 240px at 90% -25%,rgba(244,188,99,.48),transparent 62%),
+ linear-gradient(135deg,#052e28,#075e4f 58%,#0e7c66);box-shadow:var(--shadow-lg)}
+.v69-cta h3{margin:0 0 8px;font-size:clamp(24px,4.5vw,35px)}
+.v69-cta p{margin:0 auto 19px;max-width:620px;color:#d9f2e7;font-weight:750;line-height:1.9}
+.v69-cta .v69-actions{justify-content:center;margin-top:0}
+.v69-mini{margin-top:18px;text-align:center;color:var(--muted);font-weight:800;line-height:1.9}
+.v69-mini a{color:#0e7c66;font-weight:900}
+footer.v69-footer button:focus-visible,.lp-foot.v69-landing button:focus-visible,
+.lp-foot.v69-landing a:focus-visible,.v69-page button:focus-visible,.v69-page a:focus-visible{
+ outline:3px solid rgba(232,163,61,.85);outline-offset:3px}
+:root[data-theme=dark] .v69-stat span,:root[data-theme=dark] .v69-sec h3,
+:root[data-theme=dark] .v69-card h3,:root[data-theme=dark] .v69-step h3,
+:root[data-theme=dark] .v69-subject b,:root[data-theme=dark] .v69-note,
+:root[data-theme=dark] .v69-check b{color:#eafaf2}
+:root[data-theme=dark] .v69-stat b{color:#2dd4a8}
+:root[data-theme=dark] .v69-topic{color:#5eead4;background:rgba(45,212,168,.10)}
+:root[data-theme=dark] .v69-mini a{color:#2dd4a8}
+@media(max-width:900px){.v69-footgrid{grid-template-columns:1.25fr .85fr}.v69-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){footer.v69-footer{margin-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:560px){
+ .v69-footgrid{grid-template-columns:1fr;gap:20px}
+ .v69-footbottom{align-items:flex-start;flex-direction:column}
+ .v69-actions .btn{flex:1 1 100%}
+ .v69-publicbar .btn{flex:1}
+ .v69-card,.v69-subject{padding:19px}
+}
+@media(prefers-reduced-motion:reduce){
+ .v69-subject{transition:none}.v69-subject:hover{transform:none}
+}
+</style>
+<script>
+(function(){
+var BOT69='https://t.me/Islamsamehbot';
+var PLATFORM69='https://i04450169-wq.github.io/first-secondary-platform/';
+var SUBJECT_ICON69={'العربي':'📖','الإنجليزي':'🔤','الرياضيات':'➗',
+ 'العلوم المتكاملة':'🔬','التاريخ':'🏛️','الفلسفة والمنطق':'🧠'};
+function esc69(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function user69(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function signed69(){try{return !!(typeof authUser!=='undefined'&&authUser)}catch(e){return false}}
+function owner69(){try{return typeof isOwner==='function'&&!!isOwner()}catch(e){return false}}
+function locked69(){return document.body.classList.contains('v39-locked')}
+function maint69(){
+ try{return !!(typeof appSettings!=='undefined'&&appSettings&&appSettings.maintenance&&!owner69())}
+ catch(e){return false}
+}
+function version69(){try{return typeof APP_VERSION!=='undefined'?APP_VERSION:''}catch(e){return ''}}
+function stats69(){
+ var all=[];try{all=(typeof lessons==='function')?lessons():[]}catch(e){}
+ var subjects=[];try{subjects=(typeof SUBJECTS!=='undefined'&&Array.isArray(SUBJECTS))?SUBJECTS:[]}catch(e){}
+ var lectures=subjects.reduce(function(sum,s){
+  var n=all.filter(function(l){return l.subject===s}).length;
+  return sum+(n?Math.ceil(n/3):0)},0);
+ var questions=0;
+ try{if(typeof QUIZZES!=='undefined')questions=Object.keys(QUIZZES).reduce(function(sum,k){
+  return sum+((QUIZZES[k]||[]).length)},0)}catch(e){}
+ return {lessons:all.length,subjects:subjects.length,lectures:lectures,
+  questions:questions,all:all,subjectNames:subjects};
+}
+function closeChrome69(){
+ var d=document.getElementById('v28drawer'),ov=document.getElementById('v28overlay');
+ if(d)d.classList.remove('open');if(ov)ov.classList.remove('open');
+}
+function go69(v){
+ if(locked69()){if(window.toast)toast('🔒 خلّص الواجب أو الامتحان وسلّمه الأول',true);return}
+ closeChrome69();
+ if(typeof render==='function')render(v);
+}
+function publicGo69(action){
+ if(locked69())return;
+ closeChrome69();
+ if(action==='about'||action==='contact'||action==='help'){go69(action);return}
+ if(typeof auth!=='function')return;
+ if(action==='signup')auth('up');
+ else if(action==='login')auth('login');
+ else if(action==='guest'){
+  auth('login');
+  var g=document.getElementById('guest');if(g)g.click();
+ }else auth('home');
+}
+function footLink69(v,icon,label,current){
+ return '<button type="button" data-v69go="'+v+'"'
+  +(current===v?' aria-current="page"':'')+'>'+icon+' '+label+'</button>';
+}
+function footerHTML69(publicLanding){
+ var current='';try{current=typeof view!=='undefined'?view:''}catch(e){}
+ var explore=publicLanding
+  ?'<a href="#lpCourses">🎓 الكورسات</a><a href="#lpHow">🧭 إزاي بتشتغل؟</a>'
+   +'<button type="button" data-v69public="about">ℹ️ عن المنصة</button>'
+   +'<button type="button" data-v69public="contact">💬 تواصل معنا</button>'
+  :footLink69('home','🏠','الرئيسية',current)
+   +footLink69('lessons','🎓','الكورسات',current)
+   +footLink69('about','ℹ️','عن المنصة',current)
+   +footLink69('contact','💬','تواصل معنا',current);
+ var help=publicLanding
+  ?'<button type="button" data-v69public="help">❓ مركز المساعدة</button>'
+   +'<button type="button" data-v69public="login">🔑 تسجيل الدخول</button>'
+   +'<button type="button" data-v69public="signup">🚀 حساب جديد</button>'
+   +'<a href="'+BOT69+'" target="_blank" rel="noopener">🤖 بوت تيليجرام</a>'
+  :footLink69('help','❓','مركز المساعدة',current)
+   +footLink69('support','🛟',owner69()?'محادثات الدعم':'تواصل مع الدعم',current)
+   +footLink69('profile','👤','حسابي وتقاريري',current)
+   +footLink69('settings','⚙️','الإعدادات',current)
+   +'<a href="'+BOT69+'" target="_blank" rel="noopener">🤖 بوت تيليجرام</a>';
+ var version=publicLanding
+  ?'<span class="v69-version">نسخة المنصة <b dir="ltr">'+esc69(version69())+'</b></span>'
+  :'<span class="v69-version" id="appVersion">نسخة المنصة '+esc69(version69())+'</span>';
+ return '<div class="v69-footbox"><div class="v69-footgrid">'
+  +'<div id="'+(publicLanding?'v69LandingAbout':'v69FooterAbout')+'">'
+  +'<div class="v69-brand"><span class="mark">🎓</span><span>منصة أولى ثانوي</span></div>'
+  +'<p>مذاكرة الصف الأول الثانوي مرتبة محاضرة محاضرة: شاهد أجزاء المحاضرة، '
+  +'سلّم الواجب في وقته وافتح الحل، وامتحن في أول المحاضرة اللي بعدها.</p>'
+  +'<p>كل المحاضرات مفتوحة، وتقدمك بيتحفظ على حسابك وتقدر ترجع له من أي جهاز.</p></div>'
+  +'<nav aria-label="روابط المنصة"><h3>استكشف المنصة</h3>'
+  +'<div class="v69-footlinks">'+explore+'</div></nav>'
+  +'<nav id="'+(publicLanding?'v69LandingContact':'v69FooterContact')+'" aria-label="المساعدة والتواصل">'
+  +'<h3>المساعدة والتواصل</h3><div class="v69-footlinks">'+help+'</div></nav>'
+  +'<div><h3>خصوصيتك وحسابك</h3><div class="v69-trust">'
+  +'<span>🔒 <span>رسايل الدعم خاصة: انت والدعم بس اللي تشوفوها.</span></span>'
+  +'<span>🛡️ <span>ما تبعتش كلمة السر أو أي كود لأي حد، حتى لو قال إنه من الدعم.</span></span>'
+  +'<span>👤 <span>وضع الضيف للتجربة على الجهاز ده بس، والحساب بيحفظ تقدمك على السيرفر.</span></span>'
+  +'</div></div></div>'
+  +'<div class="v69-footbottom"><span>© '+new Date().getFullYear()
+  +' <b>منصة أولى ثانوي</b> · معمولة عشان مذاكرتك تبقى أوضح وأسهل 💪</span>'
+  +version
+  +'<button type="button" class="v69-topbtn" data-v69top="1">⬆️ ارجع لفوق</button>'
+  +'</div></div>';
+}
+function applyFooter69(){
+ var f=document.querySelector('footer');if(!f)return;
+ var sig=['global',version69(),signed69()?'signed':'guest',owner69()?'owner':'student',
+  (typeof view!=='undefined'?view:'')].join('|');
+ if(f.dataset.v69sig!==sig){
+  f.dataset.v69sig=sig;f.classList.add('v69-footer');
+  f.innerHTML=footerHTML69(false);
+ }
+ var lpFoot=document.querySelector('.lp .lp-foot');
+ if(lpFoot){
+  var lsig='landing|'+version69();
+  if(lpFoot.dataset.v69sig!==lsig){
+   lpFoot.dataset.v69sig=lsig;lpFoot.classList.add('v69-landing');
+   lpFoot.innerHTML=footerHTML69(true);
+  }
+ }
+ var links=document.querySelector('.lp .lp-links');
+ if(links&&!links.querySelector('[data-v69link]')){
+  var a=document.createElement('a');a.href='#v69LandingAbout';a.textContent='عن المنصة';
+  a.setAttribute('data-v69link','about');links.appendChild(a);
+  var b=document.createElement('a');b.href='#v69LandingContact';b.textContent='تواصل معنا';
+  b.setAttribute('data-v69link','contact');links.appendChild(b);
+ }
+}
+function entries69(){
+ if(locked69())return;
+ var group=document.querySelector('#v48settings .v48-group');
+ if(group&&!group.querySelector('[data-v69entry]')){
+  var about=document.createElement('button');
+  about.type='button';about.className='v48-item';about.setAttribute('data-v69entry','about');
+  about.innerHTML='<span class="ic">ℹ️</span><span>عن المنصة<small>إحنا بنعمل إيه وإزاي المحاضرات ماشية</small></span><span class="val">‹</span>';
+  about.onclick=function(){go69('about')};
+  var contact=document.createElement('button');
+  contact.type='button';contact.className='v48-item';contact.setAttribute('data-v69entry','contact');
+  contact.innerHTML='<span class="ic">💬</span><span>تواصل معنا<small>الدعم والمساعدة وبوت تيليجرام</small></span><span class="val">‹</span>';
+  contact.onclick=function(){go69('contact')};
+  var support=group.querySelector('[data-v48go="support"]');
+  if(support){support.before(about);support.before(contact)}
+  else{group.appendChild(about);group.appendChild(contact)}
+ }
+ var drawer=document.getElementById('v28drawer');
+ if(drawer&&!drawer.querySelector('[data-v69drawer]')){
+  var current='';try{current=typeof view!=='undefined'?view:''}catch(e){}
+  var mk=function(v,ic,label){
+   var item=document.createElement('button');
+   item.type='button';item.className='v28-item'+(current===v?' on':'');
+   item.setAttribute('data-v69drawer',v);
+   item.innerHTML='<span class="ic">'+ic+'</span>'+label;
+   item.onclick=function(){go69(v)};
+   return item;
+  };
+  var anchor=drawer.querySelector('a.v28-support');
+  var aboutItem=mk('about','ℹ️','عن المنصة');
+  var contactItem=mk('contact','💬','تواصل معنا');
+  if(anchor&&anchor.parentNode){
+   anchor.parentNode.insertBefore(aboutItem,anchor);
+   anchor.parentNode.insertBefore(contactItem,anchor);
+  }else{drawer.appendChild(aboutItem);drawer.appendChild(contactItem)}
+ }
+}
+function publicBar69(){
+ if(user69())return '';
+ return '<div class="v69-publicbar">'
+  +'<button type="button" class="btn ghost" data-v69public="home">← الرئيسية</button>'
+  +'<span class="spacer"></span>'
+  +'<button type="button" class="btn ghost" data-v69public="login">تسجيل الدخول</button>'
+  +'<button type="button" class="btn gold" data-v69public="signup">حساب جديد</button></div>';
+}
+function prepare69(v){
+ try{if(typeof stopMockTimer==='function')stopMockTimer()}catch(e){}
+ try{view=v}catch(e){}
+ var u=user69();
+ if(u&&typeof shell==='function')shell(v);
+ else{
+  ['nav','bottomNav','guestBanner'].forEach(function(id){
+   var el=document.getElementById(id);if(el)el.style.display='none'});
+  var h=document.querySelector('header'),f=document.querySelector('footer');
+  if(h)h.style.display='none';if(f)f.style.display='none';
+ }
+ window.scrollTo({top:0});
+}
+function subjectCards69(st){
+ return st.subjectNames.map(function(s){
+  var n=st.all.filter(function(l){return l.subject===s}).length;
+  var lec=n?Math.ceil(n/3):0;
+  return '<button type="button" class="v69-subject" data-v69subject="'+esc69(s)+'">'
+   +'<span class="ic">'+(SUBJECT_ICON69[s]||'📚')+'</span><b>كورس '+esc69(s)+'</b>'
+   +'<span>'+lec+' محاضرة · '+n+' درس<br>واجب وامتحان لكل محاضرة</span>'
+   +'<span class="go">'+(user69()?'افتح المادة ←':'ابدأ المادة ←')+'</span></button>';
+ }).join('');
+}
+function aboutView69(){
+ prepare69('about');
+ var st=stats69(),u=user69();
+ var app=document.getElementById('app');if(!app)return;
+ app.innerHTML='<div class="v69-page">'+publicBar69()
+  +'<section class="v69-hero"><span class="tag">ℹ️ عن المنصة · الصف الأول الثانوي</span>'
+  +'<h2>مذاكرتك كلها…<br><span class="hl">من غير ما تتوه</span></h2>'
+  +'<p>إحنا بنرتب دروس المواد الستة في محاضرات واضحة، وكل محاضرة ليها خطوات '
+  +'معروفة: أجزاء للشرح، واجب بوقت محدد، حل ما يفتحش غير بعد التسليم، '
+  +'وامتحان في أول المحاضرة اللي بعدها.</p>'
+  +'<div class="v69-actions">'
+  +(u?'<button type="button" class="btn gold" data-v69go="lessons">🎓 شوف الكورسات</button>'
+      +'<button type="button" class="btn white" data-v69go="contact">💬 تواصل معنا</button>'
+     :'<button type="button" class="btn gold" data-v69public="signup">🚀 اعمل حسابك</button>'
+      +'<button type="button" class="btn white" data-v69public="guest">👤 جرّب كضيف</button>')
+  +'</div></section>'
+  +'<section class="v69-stats" aria-label="أرقام المنصة الحقيقية">'
+  +'<div class="v69-stat"><b>'+st.lessons+'</b><span>درس جاهز</span><small>من بيانات المنصة الحالية</small></div>'
+  +'<div class="v69-stat"><b>'+st.lectures+'</b><span>محاضرة منظمة</span><small>أجزاء وواجب وامتحان</small></div>'
+  +'<div class="v69-stat"><b>'+st.questions+'</b><span>سؤال تدريبي</span><small>بإجابات وشرح</small></div>'
+  +'<div class="v69-stat"><b>'+st.subjects+'</b><span>مواد كاملة</span><small>من غير جغرافيا</small></div>'
+  +'</section>'
+  +'<div class="v69-sec"><h3>المحاضرة ماشية إزاي؟ 🧭</h3>'
+  +'<p>نفس الترتيب كل مرة، عشان تعرف انت واقف فين والخطوة اللي بعدها إيه.</p></div>'
+  +'<section class="v69-steps">'
+  +'<article class="v69-step"><span class="n">1</span><h3>شاهد الأجزاء</h3><p>المحاضرة متقسمة أجزاء صغيرة، وفي العربي: أدب وبلاغة ونحو.</p></article>'
+  +'<article class="v69-step"><span class="n">2</span><h3>سلّم الواجب</h3><p>الواجب بوقت محدد، وانت مقفول عليك لحد ما تسلّم.</p></article>'
+  +'<article class="v69-step"><span class="n">3</span><h3>افتح الحل</h3><p>حل الواجب ما بيظهرش غير بعد التسليم، عشان تحاول بجد الأول.</p></article>'
+  +'<article class="v69-step"><span class="n">4</span><h3>امتحن واكسب</h3><p>امتحان المحاضرة في أول اللي بعدها، مع نقط وشهادات على تقدمك.</p></article>'
+  +'</section>'
+  +'<div class="v69-sec"><h3>المواد الستة 📚</h3>'
+  +'<p>كل مادة كورس لوحده، وكل المحاضرات مفتوحة من غير قفل على الدروس.</p></div>'
+  +'<section class="v69-subjects">'+subjectCards69(st)+'</section>'
+  +'<div class="v69-sec"><h3>إحنا مهتمين بإيه؟ 💚</h3>'
+  +'<p>ثلاث حاجات بسيطة: وضوح، محاولة حقيقية، وتقدم يتحفظ.</p></div>'
+  +'<section class="v69-grid">'
+  +'<article class="v69-card"><span class="ic">🧭</span><h3>وضوح قبل الزحمة</h3><p>خطوات مرقمة وكروت واضحة، بدل ما تدخل المحاضرة وتلاقي نفسك تايه.</p></article>'
+  +'<article class="v69-card"><span class="ic">🔒</span><h3>الحل بعد المحاولة</h3><p>الواجب والامتحان بوقت، ومفيش خروج قبل التسليم، عشان نتيجتك تبقى حقيقية.</p></article>'
+  +'<article class="v69-card"><span class="ic">📈</span><h3>تقدمك محفوظ</h3><p>نقط وشهادات ومتابعة للمواد، وترجع لحسابك من أي جهاز بدل ما تبدأ من الأول.</p></article>'
+  +'</section>'
+  +'<div class="v69-note">⭐ مش بنخترع آراء طلاب ولا أرقام دعاية. الأعداد اللي فوق محسوبة من الدروس والأسئلة الموجودة فعلًا، '
+  +'ولو عندك رأي أو مشكلة ابعته من <b>تواصل معنا</b> وهنقراه.</div>'
+  +'<section class="v69-cta"><h3>جاهز تبدأ؟ 🚀</h3>'
+  +'<p>اختار مادة وابدأ أول محاضرة، أو اسألنا لو في حاجة واقفة معاك.</p>'
+  +'<div class="v69-actions">'
+  +(u?'<button type="button" class="btn gold" data-v69go="lessons">🎓 ابدأ من الكورسات</button>'
+      +'<button type="button" class="btn white" data-v69go="help">❓ مركز المساعدة</button>'
+     :'<button type="button" class="btn gold" data-v69public="signup">🚀 حساب جديد</button>'
+      +'<button type="button" class="btn white" data-v69public="login">🔑 عندي حساب</button>')
+  +'</div></section>'
+  +'<p class="v69-mini">كمان عندنا <a href="'+BOT69+'" target="_blank" rel="noopener">'
+  +'بوت مواد أولى ثانوي على تيليجرام @Islamsamehbot</a><br>نسخة المنصة '
+  +'<b dir="ltr">'+esc69(version69())+'</b></p></div>';
+}
+function contactView69(){
+ prepare69('contact');
+ var u=user69(),signed=signed69(),owner=owner69();
+ var app=document.getElementById('app');if(!app)return;
+ var primaryTitle=owner?'محادثات دعم الطلاب':'تواصل مع الدعم الحقيقي';
+ var primaryText=owner
+  ?'كل طالب بعت للدعم هيظهر لك هنا، دوس على المحادثة ورد عليه من جوه المنصة.'
+  :(signed?'اكتب مشكلتك وهنرد عليك هنا جوه المنصة. رسايلك خاصة: انت والدعم بس اللي تشوفوها.'
+    :(u?'انت داخل كضيف دلوقتي. سجّل دخول بحسابك عشان تبعت للدعم ويوصلك الرد على حسابك.'
+       :'اعمل حساب أو سجّل دخول عشان تبعت للدعم ويوصلك الرد جوه حسابك.'));
+ var primaryBtn=owner?'🛟 افتح محادثات الدعم'
+  :(signed?'💬 ابعت للدعم دلوقتي':(u?'🔑 سجّل دخول للدعم':'🚀 اعمل حساب وكلّم الدعم'));
+ var topics='';
+ if(signed&&!owner){
+  var list=[
+   ['🔑 مشكلة في الحساب','أهلاً، عندي مشكلة في الحساب: '],
+   ['🎬 الفيديو مش شغال','أهلاً، الفيديو مش شغال معايا: '],
+   ['📝 الواجب أو الامتحان','أهلاً، عندي مشكلة في الواجب أو الامتحان: '],
+   ['💾 التقدم مش بيتحفظ','أهلاً، تقدمي مش بيتحفظ: '],
+   ['💡 اقتراح للمنصة','أهلاً، عندي اقتراح للمنصة: ']
+  ];
+  topics='<div class="v69-sec"><h3>ابدأ برسالة جاهزة ✍️</h3>'
+   +'<p>اختار نوع المشكلة وهنجهز لك أول سطر في رسالة الدعم، وانت كمّل التفاصيل.</p></div>'
+   +'<div class="v69-topics">'+list.map(function(t){
+     return '<button type="button" class="v69-topic" data-v69topic="'+esc69(t[1])+'">'
+      +esc69(t[0])+'</button>'}).join('')+'</div>';
+ }
+ app.innerHTML='<div class="v69-page">'+publicBar69()
+  +'<section class="v69-hero"><span class="tag">💬 تواصل معنا · إحنا هنا نساعدك</span>'
+  +'<h2>عندك مشكلة؟<br><span class="hl">كلّمنا على طول</span></h2>'
+  +'<p>أسرع طريق هو الدعم جوه المنصة، وقبل ما تبعت جرّب مركز المساعدة '
+  +'لأن فيه حلول سريعة لأغلب مشاكل الحساب والفيديو والواجب.</p>'
+  +'<div class="v69-actions">'
+  +'<button type="button" class="btn gold" data-v69support="1">'+primaryBtn+'</button>'
+  +'<button type="button" class="btn white" data-v69go="help">❓ مركز المساعدة</button>'
+  +'</div></section>'
+  +'<section class="v69-grid">'
+  +'<article class="v69-card primary"><span class="ic">🛟</span><h3>'+primaryTitle+'</h3>'
+  +'<p>'+primaryText+'</p>'
+  +'<button type="button" class="btn gold" data-v69support="1">'+primaryBtn+'</button></article>'
+  +'<article class="v69-card"><span class="ic">❓</span><h3>مركز المساعدة</h3>'
+  +'<p>أسئلة شائعة وحلول سريعة لمشاكل كلمة السر وكود الطالب والفيديو والواجب والامتحان.</p>'
+  +'<button type="button" class="btn" data-v69go="help">افتح مركز المساعدة</button></article>'
+  +'<article class="v69-card"><span class="ic">🤖</span><h3>بوت تيليجرام</h3>'
+  +'<p>بوت مواد أولى ثانوي على تيليجرام للمتابعة والدروس، واسمه '
+  +'<b dir="ltr">@Islamsamehbot</b>.</p>'
+  +'<a class="btn" href="'+BOT69+'" target="_blank" rel="noopener" '
+  +'style="display:grid;place-items:center;text-decoration:none">افتح البوت على تيليجرام</a>'
+  +'<button type="button" class="btn ghost" data-v69copy="@Islamsamehbot">📋 انسخ اسم البوت</button></article>'
+  +'</section>'
+  +topics
+  +'<div class="v69-sec"><h3>قبل ما تبعت، اكتب دول 📌</h3>'
+  +'<p>كل ما رسالتك تبقى أوضح، كل ما الحل يوصل أسرع.</p></div>'
+  +'<section class="v69-checklist">'
+  +'<div class="v69-check"><span>1️⃣</span><span><b>حصل إيه بالظبط؟</b><br>اكتب المشكلة بجملة واضحة.</span></div>'
+  +'<div class="v69-check"><span>2️⃣</span><span><b>كنت فين؟</b><br>اسم المادة والمحاضرة أو الصفحة اللي ظهرت فيها المشكلة.</span></div>'
+  +'<div class="v69-check"><span>3️⃣</span><span><b>جربت إيه؟</b><br>قولنا الخطوات اللي جربتها عشان ما نكررهاش عليك.</span></div>'
+  +'<div class="v69-check"><span>🛡️</span><span><b>ما تبعتش أسرارك</b><br>ممنوع تبعت كلمة السر أو أي كود، الدعم مش هيطلبهم منك.</span></div>'
+  +'</section>'
+  +'<div class="v69-note">🔒 الدعم الحقيقي جوه المنصة بس، ورسايلك خاصة بينك وبين الدعم. '
+  +'لو حد طلب كلمة سرك أو كودك بره المنصة، ما تبعتهوش.</div>'
+  +'<section class="v69-cta"><h3>شارك المنصة مع صحابك 🎓</h3>'
+  +'<p>ابعت رابط المنصة لزمايلك في أولى ثانوي عشان يذاكروا معاك محاضرة محاضرة.</p>'
+  +'<div class="v69-actions">'
+  +'<button type="button" class="btn gold" data-v69share="1">📤 شارك المنصة</button>'
+  +'<button type="button" class="btn white" data-v69go="about">ℹ️ اعرف أكتر عن المنصة</button>'
+  +'</div></section>'
+  +'<p class="v69-mini">نسخة المنصة <b dir="ltr">'+esc69(version69())+'</b>'
+  +' · <a href="'+BOT69+'" target="_blank" rel="noopener">@Islamsamehbot</a></p></div>';
+}
+function apply69(){
+ try{applyFooter69()}catch(e){console.warn('v69 footer',e)}
+ try{entries69()}catch(e){console.warn('v69 entries',e)}
+}
+var queued69=false;
+function queue69(){
+ if(queued69)return;queued69=true;
+ var run=function(){queued69=false;apply69()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120);
+}
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var go=t.closest&&t.closest('[data-v69go]');
+ if(go){e.preventDefault();go69(go.getAttribute('data-v69go'));return}
+ var pub=t.closest&&t.closest('[data-v69public]');
+ if(pub){e.preventDefault();publicGo69(pub.getAttribute('data-v69public'));return}
+ var top=t.closest&&t.closest('[data-v69top]');
+ if(top){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return}
+ var subject=t.closest&&t.closest('[data-v69subject]');
+ if(subject){
+  e.preventDefault();
+  if(!user69()){publicGo69('signup');return}
+  try{filter=subject.getAttribute('data-v69subject')}catch(err){}
+  go69('lessons');return;
+ }
+ var topic=t.closest&&t.closest('[data-v69topic]');
+ if(topic){
+  e.preventDefault();
+  try{sessionStorage.setItem('v58draft',topic.getAttribute('data-v69topic')||'')}catch(err){}
+  go69('support');return;
+ }
+ var support=t.closest&&t.closest('[data-v69support]');
+ if(support){
+  e.preventDefault();
+  if(signed69())go69('support');
+  else if(user69())publicGo69('login');
+  else publicGo69('signup');
+  return;
+ }
+ var copy=t.closest&&t.closest('[data-v69copy]');
+ if(copy){
+  e.preventDefault();
+  var text=copy.getAttribute('data-v69copy')||'';
+  var done=function(){if(window.toast)toast('✅ اتنسخ '+text)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(text).then(done,function(){
+    if(window.toast)toast(text,true)});
+  else if(window.toast)toast(text,true);
+  return;
+ }
+ var share=t.closest&&t.closest('[data-v69share]');
+ if(share){
+  e.preventDefault();
+  var data={title:'منصة أولى ثانوي',
+   text:'🎓 منصة أولى ثانوي: مذاكرتك مرتبة محاضرة محاضرة، واجب وامتحان لكل محاضرة.',
+   url:PLATFORM69};
+  if(navigator.share)navigator.share(data).catch(function(){});
+  else if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(PLATFORM69).then(function(){
+    if(window.toast)toast('✅ اتنسخ رابط المنصة')},function(){
+    if(window.toast)toast(PLATFORM69,true)});
+  else if(window.toast)toast(PLATFORM69,true);
+ }
+});
+var _render69=render;
+render=function(v){
+ var req=v||((typeof view!=='undefined'&&view)?view:'home');
+ if(req==='about'||req==='contact'){
+  if(locked69()){
+   if(window.toast)toast('🔒 خلّص الواجب أو الامتحان وسلّمه الأول',true);
+   return;
+  }
+  if(maint69()){_render69(v);queue69();return}
+  if(req==='about')aboutView69();else contactView69();
+  queue69();return;
+ }
+ _render69(v);queue69();
+};
+try{new MutationObserver(queue69).observe(document.body,
+ {childList:true,subtree:true})}catch(e){}
+apply69();
+window.__v69={apply69:apply69,aboutView69:aboutView69,contactView69:contactView69,
+ stats69:stats69,footerHTML69:footerHTML69};
 })();
 </script>
 
