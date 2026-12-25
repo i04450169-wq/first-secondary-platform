@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v30';
+const APP_VERSION='v31';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3317,6 +3317,22 @@ renderTest21=function(scroll){
 };
 window.__v30=true;
 })();
+</script>
+<style id="v31clean">
+:root{--v31:#047857;--v31bg:#f4f7f5}
+body{background:var(--v31bg)!important}
+main,.wrap,.container{max-width:980px!important;margin-inline:auto!important;padding:14px!important}
+header{position:sticky!important;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.card{border-radius:16px!important;box-shadow:0 3px 14px rgba(15,23,42,.06)!important;margin:12px 0!important}
+.btn{min-height:46px;border-radius:12px!important}
+.grid{gap:12px!important}
+.bottomnav,.mobile-nav,#bottomNav{display:none!important}
+h1{font-size:28px!important}h2{font-size:22px!important}
+.v31-hidden{display:none!important}
+</style>
+<script>
+(function(){function clean(){let seen=new Set();document.querySelectorAll('main .card,main section').forEach(el=>{let t=(el.innerText||'').trim().replace(/\s+/g,' ').slice(0,180);if(t.length>40&&seen.has(t))el.classList.add('v31-hidden');else seen.add(t)});document.querySelectorAll('button,a').forEach(el=>{if(/^(الرئيسية|الكورسات|حسابي)$/.test(el.innerText.trim())&&el.closest('.bottomnav,.mobile-nav'))el.classList.add('v31-hidden')})}
+new MutationObserver(()=>setTimeout(clean,50)).observe(document.body,{childList:true,subtree:true});clean();window.__v31=true})();
 </script>
 </body>
 </html>
