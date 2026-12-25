@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v48';
+const APP_VERSION='v49';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -5770,5 +5770,329 @@ window.__v48={owner48:owner48,annHome48:annHome48,annOwner48:annOwner48,
 })();
 </script>
 
+<!-- ===== v49: flashcards polish + mistakes lab actions + daily challenge stats (scoped, original) ===== -->
+<style id="v49-style">
+.v49-bar{margin:0 0 12px}
+.v49-bar .tr{height:10px;border-radius:999px;background:rgba(7,94,79,.14);overflow:hidden}
+.v49-bar .tr i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#075e4f,#0e7c66 55%,#e8a33d);transition:width .45s cubic-bezier(.32,.72,0,1)}
+.v49-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;color:var(--muted);font-size:13px;font-weight:800}
+.v49-meta .pill{border:.5px solid var(--border);background:var(--card);border-radius:999px;padding:4px 12px}
+.v49-meta .pill.good{color:#067647;border-color:rgba(6,118,71,.4)}
+.v49-meta .pill.again{color:#b45309;border-color:rgba(180,83,9,.45)}
+#flipCard.v49flip{min-height:340px;outline:none}
+#flipCard.v49flip .flipin{min-height:340px}
+#flipCard.v49flip .face{background:linear-gradient(150deg,#052e24,#075e4f 55%,#0e7c66);border-radius:30px;border:1px solid rgba(232,163,61,.55);box-shadow:0 20px 44px rgba(5,46,40,.30)}
+#flipCard.v49flip .face.back{background:linear-gradient(150deg,#7c4a03,#b45309 55%,#e8a33d)}
+#flipCard.v49flip:focus-visible{box-shadow:0 0 0 4px rgba(232,163,61,.55);border-radius:30px}
+.v49-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.v49-actions button{border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer;min-height:50px;transition:transform .15s}
+.v49-actions button:active{transform:scale(.96)}
+.v49-know{background:linear-gradient(135deg,#067647,#0e7c66);color:#fff;box-shadow:0 10px 24px rgba(6,118,71,.30)}
+.v49-again{background:var(--card);color:#b45309;border:1.5px solid rgba(180,83,9,.55)!important}
+.v49-nextunknown{background:transparent;color:#075e4f;border:1.5px solid rgba(7,94,79,.4)!important}
+:root[data-theme=dark] .v49-nextunknown{color:#5eead4}
+.v49-hint{text-align:center;color:var(--muted);font-size:12px;font-weight:700;margin-top:8px}
+.v49-strip{border-radius:26px;padding:16px 18px;margin:0 0 14px;color:#fff;background:linear-gradient(140deg,#052e24,#075e4f 55%,#0e7c66);box-shadow:0 16px 36px rgba(5,46,40,.26)}
+.v49-strip h3{margin:0 0 10px}
+.v49-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px;text-align:center}
+.v49-stats div{background:rgba(255,255,255,.13);border:.5px solid rgba(255,255,255,.3);border-radius:17px;padding:10px 6px}
+.v49-stats b{display:block;font-size:22px;line-height:1.25}
+.v49-stats span{font-size:12px;font-weight:800;opacity:.94}
+.v49-sort{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.v49-sort button{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:8px 15px;font:inherit;font-weight:900;cursor:pointer;min-height:42px}
+.v49-sort button.on{background:#e8a33d;border-color:#e8a33d;color:#052e24}
+.v49-sort button:active{transform:scale(.97)}
+.v49-mkact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.v49-mkact button{border-radius:999px;padding:9px 16px;font:inherit;font-weight:900;cursor:pointer;min-height:44px}
+.v49-mkact .one{background:linear-gradient(135deg,#075e4f,#0e7c66);color:#fff;border:0}
+.v49-mkact .del{background:transparent;color:#dc2626;border:1.5px solid rgba(220,38,38,.5)}
+.v49-daily{border:1.5px solid rgba(232,163,61,.75)!important;border-radius:26px}
+.v49-dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.v49-dots span{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;border:.5px solid var(--border);background:var(--card);color:var(--muted)}
+.v49-dots span.ok{background:#dcfce7;color:#067647;border-color:rgba(6,118,71,.45)}
+.v49-dots span.no{background:#fee2e2;color:#b91c1c;border-color:rgba(185,28,28,.4)}
+.v49-dots span.today{box-shadow:0 0 0 3px rgba(232,163,61,.6)}
+.v49-answer{margin-top:12px;border:1.5px dashed rgba(6,118,71,.5);border-radius:18px;padding:12px 15px;line-height:1.9}
+@media(prefers-reduced-motion:reduce){.v49-bar .tr i,.v49-actions button{transition:none}}
+</style>
+<script>
+(function(){
+'use strict';
+function esc49(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function me49(){try{return typeof me==='function'?me():null}catch(e){return null}}
+function view49(){try{return typeof view!=='undefined'?view:''}catch(e){return ''}}
+
+/* ---------- flashcards: known/again tracking (local only), progress, swipe, keys ---------- */
+var FC_KEY='v49fc';
+function fcLoad(){try{return JSON.parse(localStorage.getItem(FC_KEY)||'{}')||{}}catch(e){return{}}}
+function fcSave(o){try{localStorage.setItem(FC_KEY,JSON.stringify(o))}catch(e){}}
+function fcState(){
+ try{
+  if(typeof fc==='undefined'||typeof QUIZZES==='undefined')return null;
+  var bank=QUIZZES[fc.s]||[];if(!bank.length)return null;
+  var order=(fc.order&&fc.order.length===bank.length)?fc.order:bank.map(function(_,i){return i});
+  var pos=((fc.i%bank.length)+bank.length)%bank.length;
+  return {subject:fc.s,bank:bank,order:order,pos:pos,idx:order[pos]};
+ }catch(e){return null}
+}
+function fcCounts(subject){
+ var store=fcLoad(),know=0,again=0,prefix=subject+'|';
+ Object.keys(store).forEach(function(k){
+  if(k.indexOf(prefix)!==0)return;
+  if(store[k]===1)know++;else if(store[k]===0)again++;
+ });
+ return {know:know,again:again};
+}
+window.v49FcMark=function(val){
+ var st=fcState();if(!st)return;
+ var store=fcLoad();store[st.subject+'|'+st.idx]=val;fcSave(store);
+ if(typeof toast==='function')toast(val?'✅ عارفها، جامد!':'🔁 تمام، هترجع لها تاني');
+ if(typeof fcMove==='function')fcMove(1);
+};
+window.v49FcNextUnknown=function(){
+ var st=fcState();if(!st)return;
+ var store=fcLoad();
+ for(var step=1;step<=st.bank.length;step++){
+  var pos=(st.pos+step)%st.bank.length;
+  if(store[st.subject+'|'+st.order[pos]]!==1){
+   fc.i=pos;fc.flipped=false;render('cards');return;
+  }
+ }
+ if(typeof toast==='function')toast('🏆 عارف كل بطاقات '+st.subject+'، ما شاء الله!',true);
+};
+function cards49(){
+ if(view49()!=='cards')return;
+ var flip=document.getElementById('flipCard');if(!flip)return;
+ var st=fcState();if(!st)return;
+ flip.classList.add('v49flip');
+ if(document.getElementById('v49fcbar'))return;
+ var c=fcCounts(st.subject);
+ var pct=Math.round((st.pos+1)/st.bank.length*100);
+ var bar=document.createElement('div');bar.className='v49-bar';bar.id='v49fcbar';
+ bar.innerHTML='<div class="tr"><i style="width:'+pct+'%"></i></div>'
+  +'<div class="v49-meta"><span class="pill">🃏 بطاقة '+(st.pos+1)+' من '+st.bank.length+'</span>'
+  +'<span class="pill good">✅ عارف '+c.know+'</span>'
+  +'<span class="pill again">🔁 لسه بحاول '+c.again+'</span>'
+  +'<span class="pill">'+esc49(st.subject)+'</span></div>';
+ flip.parentNode.insertBefore(bar,flip);
+ var act=document.createElement('div');act.className='v49-actions';act.id='v49fcactions';
+ act.innerHTML='<button type="button" class="v49-know" onclick="v49FcMark(1)">✅ عارفها</button>'
+  +'<button type="button" class="v49-again" onclick="v49FcMark(0)">🔁 لسه بحاول</button>'
+  +'<button type="button" class="v49-nextunknown" onclick="v49FcNextUnknown()">⏭️ اللي لسه بس</button>';
+ flip.parentNode.insertBefore(act,flip.nextSibling);
+ var hint=document.createElement('p');hint.className='v49-hint';
+ hint.textContent='اسحب البطاقة يمين وشمال للتنقل، أو دوس 1 = عارفها و2 = لسه بحاول';
+ act.parentNode.insertBefore(hint,act.nextSibling);
+ /* swipe (suppress the flip click that follows a swipe) */
+ var startX=null,swipedAt=0;
+ flip.addEventListener('touchstart',function(e){
+  startX=e.changedTouches&&e.changedTouches[0]?e.changedTouches[0].clientX:null;
+ },{passive:true});
+ flip.addEventListener('touchend',function(e){
+  if(startX==null||!e.changedTouches||!e.changedTouches[0])return;
+  var dx=e.changedTouches[0].clientX-startX;startX=null;
+  if(Math.abs(dx)<55)return;
+  swipedAt=Date.now();
+  if(typeof fcMove==='function')fcMove(dx<0?1:-1);
+ },{passive:true});
+ flip.addEventListener('click',function(e){
+  if(Date.now()-swipedAt<400){e.stopPropagation();e.preventDefault()}
+ },true);
+}
+document.addEventListener('keydown',function(e){
+ if(view49()!=='cards')return;
+ var t=e.target,tag=t&&t.tagName;
+ if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
+ if(e.key==='ArrowLeft'){e.preventDefault();if(typeof fcMove==='function')fcMove(1)}
+ else if(e.key==='ArrowRight'){e.preventDefault();if(typeof fcMove==='function')fcMove(-1)}
+ else if(e.key==='1')window.v49FcMark(1);
+ else if(e.key==='2')window.v49FcMark(0);
+});
+
+/* ---------- mistakes lab: summary, sort, single retry, delete one ---------- */
+var sort49='new';
+function mistakeByKey49(key){
+ var u=me49();if(!u)return null;
+ return (u.mistakes||[]).find(function(m){return m.key===key})||null;
+}
+window.v49RetryOne=function(key){
+ var m=mistakeByKey49(key);if(!m)return;
+ var opts=(m.opts&&m.opts.length===4)?m.opts:[m.correct,m.chosen,'—','—'];
+ var qs=[[m.q,opts,Math.max(0,opts.indexOf(m.correct)),m.why]];
+ quiz={s:'مراجعة خطأ واحد',i:0,score:0,answered:false,
+  qs:(typeof prepQs==='function'?prepQs(qs,2):qs),mistakes:true};
+ render('quiz');
+};
+window.v49DeleteOne=async function(key){
+ var m=mistakeByKey49(key);if(!m)return;
+ if(typeof askConfirm==='function'&&!await askConfirm('تمسح الخطأ ده من قائمتك؟'))return;
+ var u=me49();u.mistakes=(u.mistakes||[]).filter(function(x){return x.key!==key});
+ if(typeof save==='function')save(true);
+ render('mistakes');
+ if(typeof toast==='function')toast('اتمسح الخطأ ده 🗑️');
+};
+window.v49Sort=function(mode){sort49=mode;render('mistakes')};
+function applySort49(cards){
+ if(sort49==='new')return;
+ var sorted=cards.slice().sort(function(a,b){
+  var ma=mistakeByKey49(a.dataset.v49key),mb=mistakeByKey49(b.dataset.v49key);
+  if(!ma||!mb)return 0;
+  if(sort49==='old')return (ma.at||0)-(mb.at||0);
+  if(sort49==='subject')return String(ma.subject).localeCompare(String(mb.subject),'ar')||(mb.at||0)-(ma.at||0);
+  return 0;
+ });
+ var parent=cards[0]&&cards[0].parentNode;if(!parent)return;
+ sorted.forEach(function(card){parent.appendChild(card)});
+}
+function mistakes49(){
+ if(view49()!=='mistakes')return;
+ var u=me49();if(!u)return;
+ var list=u.mistakes||[];if(!list.length)return;
+ var cards=[].slice.call(document.querySelectorAll('#app .card[data-mk-subject]'));
+ if(!cards.length)return;
+ /* tag each card with its mistake key (by order first time, then by question) */
+ var anyTagged=cards.some(function(c){return c.dataset.v49key});
+ cards.forEach(function(card,i){
+  if(card.dataset.v49key)return;
+  var m=null;
+  if(!anyTagged&&cards.length===list.length)m=list[i];
+  if(!m){
+   var h=card.querySelector('h3'),txt=h?h.textContent.trim():'';
+   m=list.find(function(x){return String(x.q).trim()===txt})||null;
+  }
+  if(m)card.dataset.v49key=m.key;
+ });
+ cards.forEach(function(card){
+  var key=card.dataset.v49key;
+  if(!key||card.querySelector('.v49-mkact'))return;
+  var row=document.createElement('div');row.className='v49-mkact';
+  row.innerHTML='<button type="button" class="one">🎯 حل السؤال ده بس</button>'
+   +'<button type="button" class="del">🗑️ امسح الخطأ ده</button>';
+  row.querySelector('.one').onclick=function(){window.v49RetryOne(key)};
+  row.querySelector('.del').onclick=function(){window.v49DeleteOne(key)};
+  card.appendChild(row);
+ });
+ if(document.getElementById('v49mkstrip'))return;
+ var counts={},kinds={};
+ list.forEach(function(m){
+  counts[m.subject]=(counts[m.subject]||0)+1;
+  kinds[m.kind||'quiz']=(kinds[m.kind||'quiz']||0)+1;
+ });
+ var weakest=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]})[0]||'—';
+ var strip=document.createElement('div');strip.className='v49-strip';strip.id='v49mkstrip';
+ strip.innerHTML='<h3>🔬 معمل الأخطاء بالأرقام</h3>'
+  +'<div class="v49-stats">'
+  +'<div><b>'+list.length+'</b><span>خطأ مستني مراجعة 🎯</span></div>'
+  +'<div><b>'+(u.fixedMistakes||0)+'</b><span>خطأ اتصلح قبل كده ✅</span></div>'
+  +'<div><b>'+esc49(weakest)+'</b><span>أكتر مادة فيها أخطاء ('+(counts[weakest]||0)+')</span></div>'
+  +'<div><b>'+(kinds.hw||0)+' / '+(kinds.exam||0)+'</b><span>من الواجب / من الامتحان</span></div>'
+  +'</div>'
+  +'<div class="v49-sort"><span style="font-weight:900">رتّب:</span>'
+  +[['new','الأحدث'],['old','الأقدم'],['subject','حسب المادة']].map(function(p){
+    return '<button type="button" class="'+(sort49===p[0]?'on':'')+'" onclick="v49Sort(\''+p[0]+'\')">'+p[1]+'</button>';
+   }).join('')
+  +'<button type="button" onclick="startMistakesSubject(\''+esc49(weakest)+'\')">🔁 حل أخطاء '+esc49(weakest)+' بس</button>'
+  +'</div>';
+ var lab=document.getElementById('v20MkLab');
+ var anchor=lab||document.querySelector('#app .card');
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(strip,anchor.nextSibling);
+ else document.getElementById('app').appendChild(strip);
+ applySort49(cards);
+}
+
+/* ---------- daily challenge: streak, accuracy, last 7 days, answer after done ---------- */
+function dayStr49(offset){
+ var d=new Date(Date.now()+offset*864e5);
+ return d.toISOString().slice(0,10);
+}
+function dailyStats49(daily){
+ daily=daily||{};
+ var keys=Object.keys(daily).filter(function(k){return daily[k]});
+ var total=keys.length;
+ var correct=keys.filter(function(k){return daily[k].ok}).length;
+ var start=daily[dayStr49(0)]?0:-1,streak=0;
+ for(var i=start;daily[dayStr49(i)];i--)streak++;
+ var last7=[];
+ for(var j=-6;j<=0;j++){
+  var k=dayStr49(j);
+  last7.push({day:k,state:daily[k]?(daily[k].ok?'ok':'no'):'none',today:j===0});
+ }
+ return {total:total,correct:correct,
+  acc:total?Math.round(correct/total*100):0,streak:streak,last7:last7};
+}
+function nextDailyText49(){
+ var now=new Date();
+ var next=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1);
+ var mins=Math.max(0,Math.round((next-now.getTime())/60000));
+ var h=Math.floor(mins/60),m=mins%60;
+ return 'التحدي اللي جاي بعد '+(h?h+' ساعة و':'')+m+' دقيقة ⏳';
+}
+function daily49(){
+ if(view49()!=='home')return;
+ var u=me49();if(!u)return;
+ var card=null;
+ document.querySelectorAll('#app .card').forEach(function(c){
+  if(card)return;
+  var h=c.querySelector('h3');
+  if(h&&h.textContent.indexOf('تحدي اليوم')>-1)card=c;
+ });
+ if(!card||card.querySelector('#v49daily'))return;
+ card.classList.add('v49-daily');
+ var st=dailyStats49(u.daily);
+ var doneToday=u.daily&&u.daily[dayStr49(0)];
+ var box=document.createElement('div');box.id='v49daily';
+ var dots=st.last7.map(function(d){
+  var label=d.day;
+  try{label=new Date(d.day+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-arab',{weekday:'long',day:'numeric',month:'short'})}catch(e){}
+  return '<span class="'+(d.state==='none'?'':d.state)+(d.today?' today':'')+'" title="'+esc49(label)+'">'
+   +(d.state==='ok'?'✓':d.state==='no'?'✗':'•')+'</span>';
+ }).join('');
+ var html='<div class="v49-meta"><span class="pill">⚡ +15 نقطة لو صح</span>'
+  +'<span class="pill good">🔥 سلسلة '+st.streak+' يوم</span>'
+  +'<span class="pill">🎯 دقتك '+st.acc+'٪ ('+st.correct+' من '+st.total+')</span></div>'
+  +'<div class="v49-dots" aria-label="آخر 7 أيام في تحدي اليوم">'+dots+'</div>';
+ if(doneToday){
+  try{
+   var dq=dailyQuestion();
+   html+='<div class="v49-answer"><b>'+(doneToday.ok?'✅ إجابتك كانت صح':'الإجابة الصح')+': '
+    +esc49(dq.q[1][dq.q[2]])+'</b><br><span style="color:var(--muted)">'+esc49(dq.q[3])+'</span></div>';
+  }catch(e){}
+  html+='<p class="v49-meta"><span class="pill" id="v49next">'+nextDailyText49()+'</span></p>';
+ }else{
+  html+='<p class="v49-meta"><span class="pill">سؤال واحد بس النهاردة، ركّز قبل ما تختار 💪</span></p>';
+ }
+ box.innerHTML=html;
+ card.appendChild(box);
+}
+setInterval(function(){
+ var el=document.getElementById('v49next');
+ if(el)el.textContent=nextDailyText49();
+},60000);
+
+/* ---------- wiring ---------- */
+function apply49(){
+ try{cards49()}catch(e){console.warn('v49 cards',e)}
+ try{mistakes49()}catch(e){console.warn('v49 mistakes',e)}
+ try{daily49()}catch(e){console.warn('v49 daily',e)}
+}
+var queued49=false;
+function queue49(){
+ if(queued49)return;queued49=true;
+ var run=function(){queued49=false;apply49()};
+ if(window.requestIdleCallback)requestIdleCallback(run,{timeout:600});
+ else setTimeout(run,120);
+}
+var _render49=render;
+render=function(v){_render49(v);queue49()};
+try{
+ new MutationObserver(queue49).observe(document.getElementById('app'),
+  {childList:true,subtree:true});
+}catch(e){}
+queue49();
+window.__v49={dailyStats49:dailyStats49,fcCounts:fcCounts,fcState:fcState,
+ cards49:cards49,mistakes49:mistakes49,daily49:daily49,nextDailyText49:nextDailyText49};
+})();
+</script>
 </body>
 </html>
