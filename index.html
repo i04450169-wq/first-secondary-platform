@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v35';
+const APP_VERSION='v36';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3435,5 +3435,59 @@ render=function(v){_r35(v);try{build35();const cur=v||view;if(cur==='player')vid
 setInterval(()=>{try{build35()}catch(e){}},1200);
 })();
 </script>
+
+<!-- ===== v36: Astryx design tokens polish (scoped, no React) ===== -->
+<style>
+:root{
+ --ax-space-2:.5rem;--ax-space-3:.75rem;--ax-space-4:1rem;--ax-space-5:1.25rem;--ax-space-6:1.5rem;
+ --ax-radius-element:8px;--ax-radius-container:12px;--ax-radius-page:28px;--ax-radius-full:9999px;
+ --ax-shadow-low:0 1px 1px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.1);
+ --ax-shadow-med:0 1px 2px rgba(0,0,0,.1),0 2px 12px rgba(0,0,0,.1);
+ --ax-shadow-high:0 2px 2px rgba(0,0,0,.1),0 8px 24px rgba(0,0,0,.1);
+ --ax-duration-fast:125ms;--ax-duration-medium:300ms;
+ --ax-focus:inset 0 0 0 2px rgba(1,113,227,.5);
+}
+.card,.lesson-card,.subject-card{
+ border-radius:16px!important;
+ padding:var(--ax-space-5);
+ margin-bottom:var(--ax-space-4);
+ box-shadow:var(--ax-shadow-low)!important;
+ transition:transform var(--ax-duration-medium) ease,box-shadow var(--ax-duration-medium) ease;
+}
+.card:hover,.lesson-card:hover,.subject-card:hover{
+ transform:translateY(-2px);
+ box-shadow:var(--ax-shadow-med)!important;
+}
+.btn,nav button,.v29-menu button,.v34-sum button{
+ border-radius:var(--ax-radius-container);
+ min-height:44px;
+ padding:var(--ax-space-3) var(--ax-space-5);
+ box-shadow:var(--ax-shadow-low);
+ transition:transform var(--ax-duration-fast) ease,box-shadow var(--ax-duration-fast) ease,filter var(--ax-duration-fast) ease;
+}
+.btn:hover,nav button:hover{box-shadow:var(--ax-shadow-med)}
+.btn:active,nav button:active{transform:scale(.98)}
+.btn:focus-visible,nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:none;box-shadow:var(--ax-focus);
+}
+input,select,textarea{
+ border-radius:var(--ax-radius-element);
+ padding:var(--ax-space-3) var(--ax-space-4);
+}
+.opt{
+ border-radius:var(--ax-radius-container);
+ padding:var(--ax-space-4) var(--ax-space-5);
+ margin-bottom:var(--ax-space-3);
+ box-shadow:var(--ax-shadow-low);
+}
+#bottomNav{box-shadow:var(--ax-shadow-high)}
+@media(max-width:640px){
+ .card,.lesson-card,.subject-card{padding:var(--ax-space-4);border-radius:var(--ax-radius-container)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.lesson-card,.subject-card,.btn,nav button{transition:none}
+ .card:hover,.lesson-card:hover,.subject-card:hover{transform:none}
+}
+</style>
 </body>
 </html>
