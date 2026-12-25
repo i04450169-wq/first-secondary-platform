@@ -363,7 +363,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const SUPABASE_URL='https://grpbcpinqwqgvleetlmz.supabase.co';
 const SUPABASE_KEY='sb_publishable_GWVuedjznLTlXzgCVBH-OA_4vPCLCdg';
 const OWNER_EMAIL='i04450169@gmail.com';
-const APP_VERSION='v33';
+const APP_VERSION='v34';
 const GOVERNORATES=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authUser=null, profile=null, custom=[], guest=false, boardRows=[], saveTimer=null, savePending=false, saveInFlight=false, saveQueued=false, savePromise=null, saveRevision=0, savedRevision=0, lastSaveError=null, authToken=null, announcements=[], ownerStats=null, notes=[], comments=[], noteFilter='الكل', deferredInstall=null;
@@ -3349,6 +3349,37 @@ function next33(){
 }
 const _r33=render;
 render=function(v){_r33(v);try{if((v||view)==='home')next33()}catch(e){console.warn('v33',e)}};
+})();
+</script>
+
+<!-- ===== v34: courses page only - progress summary + weakest subject, scoped ===== -->
+<style>
+.v34-sum{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.v34-sum h2{margin:0 0 4px;font-size:22px}
+.v34-sum p{margin:0 0 10px;opacity:.92;font-weight:700}
+.v34-bar{background:#ffffff33;border-radius:999px;height:12px;overflow:hidden;margin:0 0 12px}
+.v34-bar i{display:block;height:100%;background:#fbbf24;border-radius:999px}
+.v34-sum button{background:#fff;color:#14532d;border:0;border-radius:12px;padding:12px 18px;font-weight:900;font-size:16px;cursor:pointer;width:100%}
+.v34-sum button:active{transform:scale(.99)}
+</style>
+<script>
+(function(){
+function sum34(){
+ const app=document.getElementById('app');if(!app||document.getElementById('v34sum'))return;
+ const u=me();if(!u)return;
+ const all=lessons(),done=(u.done||[]).filter(id=>all.some(l=>l.id===id)).length;
+ const pct=all.length?Math.round(done/all.length*100):0;
+ let weak=null,weakPct=101;
+ SUBJECTS.forEach(sub=>{const q=progress(u,sub);if(q.total&&q.pct<weakPct){weakPct=q.pct;weak=sub}});
+ const sec=document.createElement('section');sec.className='v34-sum';sec.id='v34sum';
+ sec.innerHTML='<h2>🎓 كورساتك</h2><p>خلصت '+done+' من '+all.length+' محاضرة — '+pct+'%</p>'
+  +'<div class="v34-bar"><i style="width:'+pct+'%"></i></div>'
+  +(weak?'<button id="v34go">💪 ابدأ بالأضعف: '+esc(weak)+' ('+weakPct+'%)</button>':'');
+ app.prepend(sec);
+ const b=document.getElementById('v34go');if(b)b.onclick=()=>setFilter(weak);
+}
+const _r34=render;
+render=function(v){_r34(v);try{if((v||view)==='lessons')sum34()}catch(e){console.warn('v34',e)}};
 })();
 </script>
 </body>
