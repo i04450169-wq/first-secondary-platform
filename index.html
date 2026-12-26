@@ -168,7 +168,18 @@ body.dark .attachlink{background:#16283f;color:#bae6fd}
 .attempts{line-height:2}.answersheet{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.answersheet span{min-width:52px;text-align:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);font-weight:800}.answersheet .ok{background:#dcfce7;color:#14532d}.answersheet .bad{background:#fee2e2;color:#7f1d1d}.answersheet .blank{background:#fef3c7;color:#92400e}.attemptrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.attemptrow:last-child{border-bottom:0}
 
 .pathsteps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.pathstep{text-align:center;padding:12px 6px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:800}.pathstep small{display:block;color:var(--muted);font-weight:600;margin-top:4px}.pathstep.done{background:#dcfce7;color:#14532d;border-color:#86efac}.pathstep.now{background:var(--pale);border-color:var(--blue);box-shadow:0 0 0 2px var(--pale)}.masterybar{height:14px}.flagbtn.on{background:#fef3c7;color:#92400e;border-color:#f59e0b}.timer.warn{background:#fef3c7;color:#92400e}.timer.danger{background:#fee2e2;color:#991b1b;animation:pulse83 1s infinite}@keyframes pulse83{50%{transform:scale(1.02)}}.attemptrow button{flex:none}.nextsteps{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}@media(max-width:640px){.pathsteps{grid-template-columns:repeat(2,1fr)}.pathstep:last-child{grid-column:span 2}}
-</style></head><body>
+
+/* v84: sidebar never overlaps auth/landing; [hidden] wins over flex/grid displays */
+[hidden]{display:none!important}
+.bottom[hidden]{display:none!important}
+@media(min-width:900px){
+ body:not(.nosidebar) main{margin-inline-start:248px;width:min(1180px,calc(100% - 248px))}
+ body:not(.nosidebar) footer{margin-inline-start:248px;width:calc(100% - 248px)}
+ body.nosidebar main{margin-inline:auto;width:min(1180px,100%)}
+ body.nosidebar footer{margin-inline-start:0;width:100%}
+ body.nosidebar .bottom{display:none!important}
+}
+</style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
 <span class="badge" id="pointsChip" hidden></span><button class="iconbtn" id="searchBtn" aria-label="بحث">🔍</button><span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="الإشعارات">🔔</button><span class="bellbadge" id="bellBadge" hidden>0</span></span><button class="iconbtn" id="themeBtn" aria-label="الوضع الليلي">🌙</button>
@@ -176,7 +187,7 @@ body.dark .attachlink{background:#16283f;color:#bae6fd}
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v83</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v84</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -250,7 +261,7 @@ function nextLesson(){return(profile.watch||[]).map(w=>lessons().find(l=>l.id===
 function examDays(){return Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00+02:00')-Date.now())/864e5))}
 function shell(next){view=next;clearInterval(supportTimer);const locked=!!test&&!test.submitted;
  $('#topbar').style.display=locked?'none':'';$('#footer').style.display=locked?'none':'';
- const nav=$('#bottomNav');nav.hidden=!profile||locked;document.body.classList.toggle('nosidebar',!profile||locked);$('#pointsChip').hidden=!profile;$('#bellBtn').style.display=locked?'none':'';$('#searchBtn').style.display=locked?'none':'';const bb=$('#bellBadge');bb.hidden=locked||!notifUnread;bb.textContent=notifUnread>9?'9+':notifUnread;$('#notifPanel').hidden=true;
+ const nav=$('#bottomNav');const noSide=!profile||locked||['landing','auth','verify'].includes(next);nav.hidden=noSide;document.body.classList.toggle('nosidebar',noSide);$('#pointsChip').hidden=!profile||['landing','auth','verify'].includes(next);$('#bellBtn').style.display=locked?'none':'';$('#searchBtn').style.display=locked?'none':'';const bb=$('#bellBadge');bb.hidden=locked||!notifUnread;bb.textContent=notifUnread>9?'9+':notifUnread;$('#notifPanel').hidden=true;
  if(profile){const pc=$('#pointsChip');pc.textContent='⭐ '+(profile.points||0)+' نقطة';pc.style.cursor='pointer';pc.title='محفظة النقاط';pc.onclick=()=>render('profile')}
  document.body.classList.toggle('dark',profile?.mode==='dark'||(!profile&&localStorage.getItem('v78mode')||localStorage.getItem('v77mode')==='dark'));
  $('#themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
