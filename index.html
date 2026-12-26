@@ -1848,6 +1848,46 @@ body.dark .hlMetric b { color: #7CC3FA; }
   display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
 }
 
+
+/* ===== v97 landing/auth organization (own identity) ===== */
+.land97Hero{text-align:center;padding:54px 22px 30px;border-radius:30px;background:linear-gradient(180deg,#DCEFFF,#F2F9FF 70%,#fff);border:1px solid #CBE6FA;overflow:hidden;position:relative}
+body.dark .land97Hero{background:linear-gradient(180deg,#0E2A47,#102842);border-color:#214063}
+.land97Hero h1{font-size:clamp(32px,5.4vw,56px);line-height:1.25;margin:8px auto 12px;max-width:820px;font-weight:900}
+.land97Hero h1 .hl{color:var(--blue)}
+.land97Hero p{max-width:720px;margin:0 auto 22px;color:var(--muted);font-size:17px;line-height:1.8;font-weight:600}
+.land97Cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn.green{background:linear-gradient(135deg,#35C759,#1E9E4A);color:#fff;box-shadow:0 12px 26px rgba(30,158,74,.3);padding:14px 42px;font-size:17px;border-radius:14px}
+.land97Img{width:min(920px,100%);height:300px;object-fit:cover;border-radius:24px;margin:28px auto 0;display:block;box-shadow:0 20px 44px rgba(10,37,64,.18)}
+.howGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.howCard{border-radius:20px;padding:22px;min-height:170px;position:relative;color:#123}
+.howCard .no{font-size:30px;font-weight:900}
+.howCard h3{margin:34px 0 6px;font-size:18px}
+.howCard p{margin:0;font-size:13.5px;line-height:1.7;color:rgba(10,37,64,.75);font-weight:600}
+.howCard .ic{font-size:42px;position:absolute;inset-inline-end:18px;bottom:14px;opacity:.9}
+.how1{background:#0B84E6;color:#fff}.how1 p{color:rgba(255,255,255,.9)}
+.how2{background:#BFE9FF}.how3{background:#C9F5D2}.how4{background:#8FF0EE}.how5{background:#DDF5DF}
+@media(max-width:820px){.howGrid{grid-template-columns:1fr 1fr}.land97Img{height:200px}}
+@media(max-width:520px){.howGrid{grid-template-columns:1fr}}
+.pickGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.pickGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pickGrid{grid-template-columns:1fr}}
+.pickCard{background:linear-gradient(160deg,#1593E8,#0B6FC4);color:#fff;border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 14px 30px rgba(11,111,196,.25);transition:transform .18s}
+.pickCard:hover{transform:translateY(-3px)}
+.pickCard img{width:100%;height:130px;object-fit:cover;display:block}
+.pickBody{padding:16px 18px}.pickBody h3{margin:0 0 8px;color:#fff;font-size:19px}
+.pickStats{display:flex;justify-content:space-between;font-size:13px;font-weight:700;opacity:.95}
+.pickBtn{margin-top:14px;background:#fff;color:var(--blue-deep);text-align:center;border-radius:10px;padding:10px;font-weight:900}
+.authBack{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:800;color:var(--navy);cursor:pointer;margin-bottom:14px}
+body.dark .authBack{color:#EDF5FC}
+.authLogo{text-align:center;font-size:24px;font-weight:900;color:var(--blue);margin-bottom:8px}
+.stepBar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.stepBar i{display:block;height:100%;background:linear-gradient(90deg,#14B8C4,var(--blue));border-radius:99px;transition:width .3s}
+.stepMeta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted)}
+.stepBtns{display:flex;gap:10px;margin-top:14px}.stepBtns .btn{flex:1}
+.btn.amber{background:linear-gradient(135deg,#FFC107,#F5A623);color:#3a2a00}
+.termsRow{display:flex;gap:9px;align-items:flex-start;background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;line-height:1.6}
+.termsRow input{width:20px;height:20px;flex:none;margin-top:2px}
+.supportFloat{position:fixed;inset-inline-start:16px;bottom:86px;z-index:60;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900;box-shadow:0 14px 30px rgba(10,37,64,.3);cursor:pointer}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin">
 <button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
@@ -1889,7 +1929,7 @@ body.dark .hlMetric b { color: #7CC3FA; }
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v96</span>
+<span>نسخة المنصة v97</span>
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2199,113 +2239,124 @@ function authError(e){const m=(e?.message||'').toLowerCase();
  if(m.includes('password'))return'كلمة السر لازم 6 حروف على الأقل';if(m.includes('rate'))return'حاولت كتير، استنى شوية';return'حصلت مشكلة، حاول تاني'}
 function landing(){shell('landing');
  const totalLessons=lessons().length,lecs=SUBJECTS.reduce((a,s)=>a+lecturesOf(s).length,0),qs=Object.values(QUIZZES).reduce((a,x)=>a+x.length,0);
- app.innerHTML=`<section class="landHero">
- <img class="landHeroBg" src="hero-v2.webp" alt="طلاب الصف الأول الثانوي يذاكرون">
- <div class="landHeroIn">
- <span class="landPill">🎓 الصف الأول الثانوي • عام وبكالوريا • 2026/2027</span>
- <h1>ذاكر بترتيب واضح،<br>من غير ما تتوه</h1>
- <p>كل مادة كورس، وكل محاضرة فيها شرح وواجب وامتحان وملخص. افتح، شاهد، سلّم، واعرف مستواك خطوة بخطوة — مجانًا بالكامل.</p>
- <div class="row"><button class="btn gold" id="startBtn">ابدأ أول محاضرة ←</button><button class="btn heroOutline" id="loginBtn">عندي حساب</button></div>
- <div class="landHeroChips" aria-label="أبرز مميزات المنصة">
- <span class="landHeroChip"><b>${SUBJECTS.length} مواد</b> أساسية كاملة</span>
- <span class="landHeroChip"><b>${qs} سؤال</b> وتصحيح فوري</span>
- <span class="landHeroChip"><b>100% مجاني</b> بدون اشتراك</span>
- </div>
- </div></section>
+ const how=[['اختر مادتك','ابدأ بالست مواد الأساسية للصف الأول الثانوي، عام وبكالوريا، وكل مادة مرتبة محاضرة محاضرة.','🎯'],
+ ['شاهد الشرح','كل محاضرة متقسمة أجزاء مرقمة، والفيديو بيفتح جوه المنصة من غير ما تتوه.','🎬'],
+ ['سلّم الواجب','واجب بوقت بعد كل محاضرة، وحله بيفتح بعد التسليم بس.','📝'],
+ ['ذاكر واتمرّن','امتحان محاضرة وامتحانات شاملة بوقت، وتصحيح فوري ونتيجتك على طول.','🧪'],
+ ['اسأل وشارك ونافس','أخطاؤك بتتحفظ للتدريب، ونقاط وشهادات وتقرير أسبوعي لولي الأمر.','🏆']];
+ app.innerHTML=`<section class="land97Hero">
+ <span class="landPill">🎓 الصف الأول الثانوي • عام وبكالوريا • الترم الأول 2026/2027</span>
+ <h1>منصة متكاملة فيها كل ما<br>يحتاجه <span class="hl">الطالب ليتفوق</span></h1>
+ <p>شرح مرتب وواجب وامتحان وملخص في مكان واحد، يساعدك تذاكر صح وتوصل لأعلى درجاتك في أولى ثانوي بكل سهولة وراحة — مجانًا بالكامل.</p>
+ <div class="land97Cta"><button class="btn green" id="startBtn">ابدأ رحلتك</button><button class="btn heroOutline" id="loginBtn" style="color:var(--blue-deep);border-color:#9ACCF4">عندي حساب</button></div>
+ <img class="land97Img" src="hero-v2.webp" alt="طلاب الصف الأول الثانوي يذاكرون">
+ </section>
  ${countdownBannerHtml('landCdBtn','ابدأ خطة المراجعة ←')}
  <div class="hlMetrics" aria-label="إحصائيات المنصة المباشرة">
  <div class="hlMetric"><b>${totalLessons}</b><span>درس فيديو مرتب</span></div>
  <div class="hlMetric"><b>${lecs}</b><span>محاضرة متكاملة</span></div>
  <div class="hlMetric"><b>${qs}</b><span>سؤال واجب وامتحان</span></div>
- <div class="hlMetric"><b>مجاني</b><span>متاح بالكامل للجميع</span></div>
- </div>
- <div class="secHead" id="subjectsSection"><h2>المواد الدراسية</h2></div>
- <section class="coursesGrid">${SUBJECTS.map(s=>{const cnt=lessons().filter(l=>l.subject===s).length,lc=lecturesOf(s).length;
-  return `<article class="subCoverCard" data-sub="${esc(s)}">
-  <div class="coverMedia"><img src="${esc(subCover(s))}" alt="غلاف مادة ${esc(s)}">
-  <div class="coverBadges">${subjectBadgesHtml(s)}</div>
-  <div class="coverTitleRow">${subIconHtml(s)}<h3>${esc(s)}</h3></div></div>
-  <div class="coverBody"><p>${esc(subDesc(s))}</p>
-  <div class="coverStats"><span>🎬 ${lc} محاضرة</span><span>📖 ${cnt} درس</span></div>
-  <div class="coverCta"><span>افتح المادة</span><span>←</span></div></div></article>`}).join('')}</section>
+ <div class="hlMetric"><b>مجاني</b><span>متاح بالكامل للجميع</span></div></div>
+ <div class="secHead"><h2>المنصة بتشتغل إزاي؟</h2><p class="muted" style="margin:4px 0 0">كل خطوة معمولة عشان تخلي رحلتك الدراسية أسهل وأوضح.</p></div>
+ <section class="howGrid">${how.map((h,i)=>`<article class="howCard how${i+1}"><div class="no">${i+1}</div><h3>${h[0]}</h3><p>${h[1]}</p><span class="ic">${h[2]}</span></article>`).join('')}</section>
+ <div class="secHead" id="subjectsSection"><h2>كورسات مختارة مخصوص ليك</h2><p class="muted" style="margin:4px 0 0">الست مواد الأساسية، كل مادة محاضراتها وواجباتها وامتحاناتها جاهزة.</p></div>
+ <section class="pickGrid">${SUBJECTS.map(s=>{const cnt=lessons().filter(l=>l.subject===s).length,lc=lecturesOf(s).length;
+  return `<article class="pickCard" data-sub="${esc(s)}"><img src="${esc(subCover(s))}" alt="غلاف مادة ${esc(s)}">
+  <div class="pickBody"><h3>${esc(s)}</h3><div class="pickStats"><span>🎬 ${lc} محاضرة</span><span>📖 ${cnt} درس</span></div>
+  <div class="pickBtn">اعرف أكتر</div></div></article>`}).join('')}</section>
  <div class="secHead"><h2>المنصة دي لمين وبوضوح كامل</h2></div>
  <section class="trustGrid">
  <article class="trustCard"><span class="trustIcon">🎓</span><div><h3>المسار والترم</h3><p>الصف الأول الثانوي (عام وبكالوريا)، الترم الأول 2026/2027. الست مواد الأساسية في مكان واحد مرتب. آخر تحديث للمحتوى: ديسمبر 2026.</p></div></article>
  <article class="trustCard"><span class="trustIcon">🧑‍🎓</span><div><h3>إعداد وتنظيم</h3><p>إعداد وتنظيم إسلام سامح، طالب أولى ثانوي، بيجمع الشرح والواجب والامتحان والملخص بترتيب واضح. الفيديوهات شرح تعليمي مفتوح، والتقييمات جوه المنصة.</p></div></article>
  <article class="trustCard"><span class="trustIcon">🔒</span><div><h3>مجانية وخصوصيتك محفوظة</h3><p>بدون اشتراكات أو دفع. تقدمك وأخطاؤك خاصة بحسابك، ورقم ولي الأمر للتقرير الأسبوعي فقط. وننشر آراء الطلاب الحقيقية فقط بموافقتهم.</p></div></article>
  </section>
- <section class="flowPanel">
- <div class="secHead" style="margin-top:4px"><h2>رحلة مذاكرتك في 5 خطوات</h2></div>
- <div class="flowSteps">
- <div class="flowStep"><div class="circ">🎬<span class="stepNo">1</span></div><b>شاهد الشرح</b><small>أجزاء مرتبة وواضحة</small></div>
- <div class="flowStep"><div class="circ">📝<span class="stepNo">2</span></div><b>سلّم الواجب</b><small>الحل يفتح بعد التسليم</small></div>
- <div class="flowStep"><div class="circ">🧪<span class="stepNo">3</span></div><b>ادخل الامتحان</b><small>بوقت وتصحيح فوري</small></div>
- <div class="flowStep"><div class="circ">🎯<span class="stepNo">4</span></div><b>راجع أخطاءك</b><small>تتحفظ تلقائيًا للتدريب</small></div>
- <div class="flowStep"><div class="circ">🏅<span class="stepNo">5</span></div><b>تابع وشهاداتك</b><small>نقاط، ترتيب، وتقرير</small></div>
- </div></section>
  <section class="hlStrip" aria-label="مميزات المنصة">
  <button class="hlItem" type="button" data-hl="courses"><span class="hic">▶️</span>محاضرات مرتبة</button>
  <button class="hlItem" type="button" data-hl="study"><span class="hic">⏱️</span>واجب وامتحان بوقت</button>
  <a class="hlItem" href="https://t.me/Islamsamehbot" target="_blank" rel="noopener"><span class="hic">✈️</span>بوت @Islamsamehbot</a>
  <button class="hlItem" type="button" data-hl="certs"><span class="hic">🏅</span>شهادات وملخصات مجانية</button>
- </section>`;
+ </section>
+ <button class="supportFloat" id="landSupport" type="button">💬 تواصل مع الدعم</button>`;
  $('#startBtn').onclick=()=>go(profile?'courses':'auth');
  $('#loginBtn').onclick=()=>auth('in');
+ $('#landSupport').onclick=()=>go(profile?'support':'auth');
  app.querySelectorAll('[data-sub]').forEach(c=>c.onclick=()=>{if(!profile)return auth('in');courseSubject=c.dataset.sub;go('course')});
  bindCountdown('landCdBtn',()=>go(profile?'study':'auth'));app.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>{if(!profile)return auth('in');go(b.dataset.hl)})}
-function auth(mode,msg=''){shell('auth');const up=mode==='up';
+
+function auth(mode,msg='',step=1,vals={}){shell('auth');const up=mode==='up';
+ const pct=[30,60,90][step-1],stepName=['الخطوة الأولى','الخطوة الثانية','الخطوة الأخيرة'][step-1];
+ const formHtml=!up?`
+ <h1 style="margin:0 0 6px;font-size:27px;text-align:center">أهلاً تاني! جاهز للمذاكرة؟</h1>
+ <p class="muted" style="text-align:center;margin:0 0 16px;font-size:14.5px">ادخل على حسابك بالبريد الإلكتروني أو كود الطالب (IS-XXXXX) وكلمة السر.</p>
+ <label>البريد الإلكتروني أو كود الطالب<input id="aIdent" autocomplete="username" placeholder="IS-XXXXX أو example@mail.com"></label>
+ <label>كلمة السر<div class="passWrap"><input id="aPass" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"><button type="button" class="passEye" id="passEye" aria-label="إظهار أو إخفاء كلمة السر">👁</button></div></label>
+ <div style="text-align:start;margin:2px 0 10px"><a href="#" id="aReset">هل نسيت كلمة السر؟ اضغط هنا</a></div>
+ <div class="err" id="aErr">${esc(msg)}</div>
+ <button class="btn wide" id="aGo">تسجيل الدخول</button>
+ <p class="muted" style="text-align:center;margin:14px 0 8px">لا يوجد لديك حساب؟ <a href="#" id="aSwitch">أنشئ حسابك الآن!</a></p>
+ <button class="btn outline wide" id="aGuest" type="button">دخول كضيف للتجربة</button>`
+ :`<div class="stepMeta"><span>${stepName}</span><span dir="ltr">${pct}%</span></div>
+ <div class="stepBar"><i style="width:${pct}%"></i></div>
+ <h1 style="margin:12px 0 6px;font-size:26px;text-align:center">طلب إنشاء حساب:</h1>
+ <p class="muted" style="text-align:center;margin:0 0 16px;font-size:14px">ادخل بياناتك بشكل صحيح، وحسابك هيتفتح على طول وهتاخد كود الطالب الخاص بيك.</p>
+ ${step===1?`<label>الاسم الكامل<input id="aName" autocomplete="name" placeholder="اكتب اسمك الثلاثي" value="${esc(vals.name||'')}"></label>
+ <label>البريد الإلكتروني<input id="aIdent" autocomplete="email" placeholder="example@mail.com" value="${esc(vals.email||'')}"></label>`:''}
+ ${step===2?`<label>رقم هاتف ولي الأمر<input id="aPhone" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(vals.phone||'')}"></label>
+ <label>المحافظة<select id="aGov"><option value="">اختر محافظتك</option>${GOVERNORATES.map(g=>`<option ${vals.gov===g?'selected':''}>${g}</option>`).join('')}</select></label>
+ <label>الصف الدراسي<select disabled><option>الصف الأول الثانوي (عام وبكالوريا)</option></select></label>`:''}
+ ${step===3?`<label>كلمة السر<div class="passWrap"><input id="aPass" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل"><button type="button" class="passEye" id="passEye" aria-label="إظهار أو إخفاء كلمة السر">👁</button></div></label>
+ <label>تأكيد كلمة السر<input id="aPass2" type="password" autocomplete="new-password" placeholder="اكتب كلمة السر تاني"></label>
+ <label class="termsRow"><input type="checkbox" id="aTerms"><span>أوافق على شروط استخدام المنصة وإن تقدمي وبياناتي خاصة بحسابي.</span></label>`:''}
+ <div class="err" id="aErr">${esc(msg)}</div>
+ <div class="stepBtns">${step>1?'<button class="btn amber" id="aPrev" type="button">السابق</button>':''}
+ <button class="btn" id="aGo" type="button">${step<3?'التالي':'طلب إنشاء حساب!'}</button></div>
+ <p class="muted" style="text-align:center;margin:14px 0 8px">يوجد لديك حساب بالفعل؟ <a href="#" id="aSwitch">ادخل إلى حسابك الآن!</a></p>
+ <button class="btn outline wide" id="aGuest" type="button">دخول كضيف للتجربة</button>`;
  app.innerHTML=`<section class="authSplit">
  <div class="authFormSide">
- <div class="authToggle" role="tablist">
- <button type="button" id="swIn" class="${up?'':'on'}">تسجيل الدخول</button>
- <button type="button" id="swUp" class="${up?'on':''}">إنشاء حساب جديد</button>
- </div>
- <h1 style="margin:0 0 6px;font-size:26px;text-align:center">${up?'ابدأ رحلتك معنا':'أهلاً بعودتك'}</h1>
- <p class="muted" style="text-align:center;margin:0 0 14px;font-size:14.5px">${up?'أنشئ حسابك المجاني واحصل على كود الطالب الخاص بيك':'ادخل بالبريد الإلكتروني أو كود الطالب (IS-XXXXX)'}</p>
- ${up?'<label>الاسم الكامل<input id="aName" autocomplete="name" placeholder="اكتب اسمك الثلاثي"></label>':''}
- <label>${up?'البريد الإلكتروني':'البريد الإلكتروني أو كود الطالب'}<input id="aIdent" autocomplete="username" placeholder="${up?'example@mail.com':'IS-XXXXX أو example@mail.com'}"></label>
- ${up?`<div class="authRow2">
- <label>رقم هاتف ولي الأمر<input id="aPhone" inputmode="tel" placeholder="01xxxxxxxxx"></label>
- <label>المحافظة<select id="aGov"><option value="">اختر محافظتك</option>${GOVERNORATES.map(g=>`<option>${g}</option>`).join('')}</select></label>
- </div>`:''}
- <label>كلمة السر<div class="passWrap"><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 حروف على الأقل':'اكتب كلمة السر'}"><button type="button" class="passEye" id="passEye" aria-label="إظهار أو إخفاء كلمة السر">👁</button></div></label>
- <div class="err" id="aErr">${esc(msg)}</div>
- <button class="btn wide" id="aGo">${up?'إنشاء الحساب مجانًا':'دخول'}</button>
- ${up?'':'<button class="btn ghost wide mt" id="aReset" type="button">نسيت كلمة السر؟</button>'}
- <p class="muted" style="text-align:center;margin:14px 0 8px">${up?'معاك حساب بالفعل؟':'لسه معندكش حساب؟'} <a href="#" id="aSwitch">${up?'سجل دخول':'أنشئ حساب جديد'}</a></p>
- <button class="btn outline wide" id="aGuest" type="button">دخول كضيف للتجربة</button>
+ <button class="authBack" id="aBack" type="button">→ الرجوع للرئيسية</button>
+ <div class="authLogo">🎓 منصة أولى ثانوي</div>
+ ${formHtml}
  </div>
  <div class="authVisualSide">
  <img src="auth-v2.webp" alt="طالب الصف الأول الثانوي يستعد للدراسة">
- <div>
- <span class="landPill" style="margin-bottom:10px">الصف الأول الثانوي</span>
- <h2>خطوتك الأولى<br>نحو التفوق</h2>
- <p>كل مواد أولى ثانوي في مكان واحد منظم ومجاني.</p>
- </div>
+ <div><span class="landPill" style="margin-bottom:10px">الصف الأول الثانوي</span>
+ <h2>منصة متكاملة بتساعدك تذاكر صح</h2>
+ <p>شرح وواجب وامتحان وملخص، وتوصل لأعلى درجاتك بكل سهولة وراحة.</p></div>
  <ul class="authPerks">
  <li>✅ شرح منظم لـ 6 مواد دراسية</li>
  <li>✅ واجبات وامتحانات بتصحيح فوري</li>
  <li>✅ مراجعة أخطائك تلقائيًا</li>
  <li>✅ تقارير متابعة لولي الأمر</li>
- </ul>
- </div>
- </section>`;
- $('#swIn').onclick=()=>auth('in');
- $('#swUp').onclick=()=>auth('up');
+ </ul></div></section>
+ <button class="supportFloat" id="authSupport" type="button">💬 تواصل مع الدعم</button>`;
+ $('#aBack').onclick=()=>go('landing');
+ $('#authSupport').onclick=()=>go(profile?'support':'help');
  $('#aSwitch').onclick=e=>{e.preventDefault();auth(up?'in':'up')};
- $('#passEye').onclick=()=>{const inp=$('#aPass');const show=inp.type==='password';inp.type=show?'text':'password';$('#passEye').textContent=show?'🙈':'👁'};
+ const eye=$('#passEye');if(eye)eye.onclick=()=>{const inp=$('#aPass');const show=inp.type==='password';inp.type=show?'text':'password';eye.textContent=show?'🙈':'👁'};
  $('#aGuest').onclick=async()=>{guest=true;authUser=null;let old=null;try{old=JSON.parse(localStorage.getItem('p_guest')||'null')}catch(e){}
   profile=ensure({name:'ضيف',email:'ضيف',points:0,...(old||{})});profile.name=old?.name||'ضيف';await loadPublic();await loadBoard();touch();loadNotifications();go('home')};
- const reset=$('#aReset');if(reset)reset.onclick=async()=>{const ident=$('#aIdent').value.trim();let email=ident.toLowerCase();
+ const reset=$('#aReset');if(reset)reset.onclick=async e=>{e.preventDefault();const ident=$('#aIdent').value.trim();let email=ident.toLowerCase();
   if(!ident)return $('#aErr').textContent='اكتب البريد الإلكتروني أو كود الطالب الأول';
   if(!ident.includes('@')){const r=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});if(!r.data)return $('#aErr').textContent='الكود ده مش موجود';email=String(r.data).toLowerCase()}
   const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   $('#aErr').innerHTML=r.error?esc(authError(r.error)):'<span class="oktxt">بعتنا رابط إعادة تعيين كلمة السر على إيميلك ✅</span>'};
- $('#aGo').onclick=async()=>{const ident=$('#aIdent').value.trim(),pass=$('#aPass').value,err=$('#aErr'),btn=$('#aGo');
-  if(pass.length<6)return err.textContent='كلمة السر لازم 6 حروف على الأقل';btn.disabled=true;err.textContent='ثواني…';
-  try{if(up){const name=$('#aName').value.trim(),gov=$('#aGov').value,phone=normalizePhone($('#aPhone').value);
-    if(!name)throw new Error('اكتب اسمك الكامل');if(!gov)throw new Error('اختر المحافظة');if(!phone)throw new Error('اكتب رقم ولي أمر صحيح');
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ident))throw new Error('اكتب بريد إلكتروني صحيح');
+ const prev=$('#aPrev');if(prev)prev.onclick=()=>auth('up','',step-1,vals);
+ $('#aGo').onclick=async()=>{const err=$('#aErr'),btn=$('#aGo');
+  if(up&&step===1){const name=$('#aName').value.trim(),email=$('#aIdent').value.trim();
+   if(!name)return err.textContent='اكتب اسمك الكامل';
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent='اكتب بريد إلكتروني صحيح';
+   return auth('up','',2,{...vals,name,email})}
+  if(up&&step===2){const phoneRaw=$('#aPhone').value,gov=$('#aGov').value;
+   if(!normalizePhone(phoneRaw))return err.textContent='اكتب رقم ولي أمر صحيح';
+   if(!gov)return err.textContent='اختر المحافظة';
+   return auth('up','',3,{...vals,phone:phoneRaw,gov})}
+  const ident=up?vals.email:$('#aIdent').value.trim(),pass=$('#aPass').value;
+  if(pass.length<6)return err.textContent='كلمة السر لازم 6 حروف على الأقل';
+  if(up){if(pass!==$('#aPass2').value)return err.textContent='تأكيد كلمة السر مش زي كلمة السر';
+   if(!$('#aTerms').checked)return err.textContent='وافق على شروط الاستخدام الأول'}
+  btn.disabled=true;err.textContent='ثواني…';
+  try{if(up){const name=vals.name,gov=vals.gov,phone=normalizePhone(vals.phone);
     const code=await freshCode(),r=await sb.auth.signUp({email:ident.toLowerCase(),password:pass,options:{data:{name,parent_phone:phone,student_code:code,governorate:gov}}});
     if(r.error)throw r.error;if(r.data.user?.identities?.length===0)return auth('in','الإيميل ده مسجل قبل كده، سجل دخول');
     if(!r.data.session)return auth('in','عملنا حسابك ✅ كودك '+code+'، أكد إيميلك وبعدين سجل دخول');
@@ -2317,6 +2368,7 @@ function auth(mode,msg=''){shell('auth');const up=mode==='up';
     if(r.error)throw new Error('الدخول بالكود مش متاح دلوقتي، ادخل بالبريد الإلكتروني');if(!r.data)throw new Error('الكود ده مش موجود');email=String(r.data).toLowerCase()}
    const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;await loadProfile(r.data.user);go('home')}
   catch(e){btn.disabled=false;err.textContent=/[؀-ۿ]/.test(e.message||'')?e.message:authError(e)}}}
+
 async function logout(){save(true);await flushSave();try{await sb.auth.signOut()}catch(e){}authUser=null;profile=null;guest=false;go('landing')}
 function courseCard(s){const p=progress(s);const watched=(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).find(l=>l&&l.subject===s);
  const nextLec=lecturesOf(s).find(lec=>lec.parts.some(x=>!profile.done.includes(x.id)));
@@ -3308,7 +3360,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=96;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=97;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
