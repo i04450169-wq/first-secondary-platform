@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>منصة الصف الأول الثانوي</title><meta name="description" content="دروس ومحاضرات وواجبات وامتحانات وشهادات للصف الأول الثانوي">
-<meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ffffff"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -337,7 +337,7 @@ body.dark .aiActions button{background:#10233f;color:#bae6fd;border-color:#24466
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v88</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v89</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -1145,7 +1145,86 @@ async function init(){
  if(maintGate())return;
  landing()}
 sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* v89: automatic updates — the platform updates itself, no manual refresh
+   or clear-cache. Three layers: (1) SW registered with updateViaCache:'none'
+   and reg.update() checked periodically / on focus / on reconnect;
+   (2) controllerchange / SW_UPDATED message -> one automatic reload;
+   (3) version probe of index.html (cache-busted) as a fallback if an old
+   SW or HTTP cache is stuck serving an old version. Reload is deferred
+   while a homework/exam is unsubmitted, a quiz is open, or the student is
+   typing, and applied as soon as they finish. */
+const APP_VERSION=89;window.__APP_VERSION=APP_VERSION;
+(function(){
+ try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+ let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
+ let hadController=('serviceWorker' in navigator)&&!!navigator.serviceWorker.controller;
+ const busy=()=>{try{
+   if(typeof test!=='undefined'&&test&&!test.submitted)return true;
+   if(typeof view!=='undefined'&&view==='quiz')return true;
+   const a=document.activeElement;
+   if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&a.value&&a.value.trim())return true;
+ }catch(e){}return false};
+ async function clearCaches(){try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}}
+ async function applyUpdate(target){
+   target=+target||APP_VERSION+1;
+   if(reloading)return;
+   if(busy()){pendingTarget=Math.max(pendingTarget,target);
+     if(!pendingToast){pendingToast=true;try{toast('🔄 في تحديث جديد جاهز، هيتطبق لوحده أول ما تخلّص')}catch(e){}}
+     return}
+   /* loop guard: at most one auto-reload per target version per 2 minutes */
+   try{const prev=JSON.parse(sessionStorage.getItem('updReload')||'null');
+     if(prev&&prev.v>=target&&Date.now()-prev.at<120000)return;
+     sessionStorage.setItem('updReload',JSON.stringify({v:target,at:Date.now()}))}catch(e){}
+   reloading=true;pendingTarget=0;
+   try{toast('🔄 في تحديث جديد، بنحدّث المنصة دلوقتي…')}catch(e){}
+   await clearCaches();
+   try{if(reg)await reg.update()}catch(e){}
+   setTimeout(()=>{try{const u=new URL(location.href);
+     u.searchParams.set('__upd',String(target));
+     location.replace(u.pathname+u.search+u.hash)}catch(e){location.reload()}},900);
+ }
+ setInterval(()=>{if(pendingTarget&&!busy())applyUpdate(pendingTarget)},4000);
+ async function checkVersion(){
+   if(checking||reloading||!navigator.onLine)return;
+   if(Date.now()-lastCheck<20000)return;
+   checking=true;lastCheck=Date.now();
+   try{
+     if(reg){try{await reg.update()}catch(e){}
+       if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})}
+     const r=await fetch('index.html?__vcheck='+Date.now(),{cache:'no-store'});
+     if(r.ok){const t=await r.text();
+       const m=t.match(/نسخة المنصة v(\d+)<\/footer>/);
+       if(m&&+m[1]>APP_VERSION)applyUpdate(+m[1])}
+   }catch(e){}finally{checking=false}
+ }
+ window.__checkPlatformUpdate=()=>{lastCheck=0;checkVersion()};
+ if('serviceWorker' in navigator){
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{
+     if(!hadController){hadController=true;return} /* first install: no reload */
+     applyUpdate(pendingTarget||APP_VERSION+1)});
+   navigator.serviceWorker.addEventListener('message',e=>{
+     const d=e.data||{};
+     if(d.type==='SW_UPDATED'&&+d.version>APP_VERSION)applyUpdate(+d.version)});
+   (async()=>{try{
+     try{reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})}
+     catch(e){reg=await navigator.serviceWorker.register('sw.js')}
+     if(reg.waiting&&navigator.serviceWorker.controller)
+       reg.waiting.postMessage({type:'SKIP_WAITING'});
+     reg.addEventListener('updatefound',()=>{
+       const w=reg.installing;if(!w)return;
+       w.addEventListener('statechange',()=>{
+         if(w.state==='installed'&&navigator.serviceWorker.controller)
+           w.postMessage({type:'SKIP_WAITING'})})});
+     checkVersion();
+   }catch(e){}})();
+ }else{checkVersion()}
+ setTimeout(checkVersion,4000);
+ setInterval(()=>{if(document.visibilityState==='visible')checkVersion()},180000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
+ addEventListener('focus',checkVersion);
+ addEventListener('online',()=>{lastCheck=0;checkVersion()});
+ addEventListener('pageshow',e=>{if(e.persisted)checkVersion()});
+})();
 
 /* v85 enhancements */
 (function(){
