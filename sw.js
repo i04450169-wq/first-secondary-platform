@@ -6,8 +6,8 @@
      once instead of an HTTP-cached old page); cache is offline fallback.
    - Only same-origin GETs are cached (never Supabase/API responses).
    - Version-probe requests (__vcheck) and sw.js are never cached. */
-const CACHE='platform-v91';
-const VERSION=91;
+const CACHE='platform-v92';
+const VERSION=92;
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const keys=await caches.keys();

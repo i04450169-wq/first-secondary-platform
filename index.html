@@ -360,15 +360,158 @@ footer{background:linear-gradient(135deg,#081b33,#0b2340)!important;color:#dbeaf
 .auth{border-top:5px solid #c9a24b}
 .badge{background:#eaf5fc;color:#164a7d}
 @media(max-width:640px){.card,.stat{border-radius:21px}main{padding-inline:14px}.hero{padding-top:38px}}
+
+/* ===== v92: exact layout distribution of the two approved design images =====
+   Image 1 (student): white right sidebar + top search/streak/profile bar,
+   wide mint hero (greeting right, books+ring left), 4 stat cards,
+   dark AI panel + 3 continue-course cards, then weekly chart / upcoming
+   exams / today tasks. Image 2 (owner): dark navy+gold sidebar, title+
+   search+actions header, 4 stat cards, big area chart + donut,
+   exams table + dark leaderboard + support list, certificates row. */
+body{background:#f3f6f8}
+.dashHero{position:relative;overflow:hidden;border-radius:22px;padding:30px 34px;display:grid;grid-template-columns:1.25fr .9fr;gap:24px;align-items:center;background:linear-gradient(120deg,#e8f6f3 0%,#eef7fd 55%,#e3f0fb 100%);border:1px solid #dcebf2}
+.dashHero:before{content:"";position:absolute;inset:auto -120px -190px auto;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.28),transparent 65%)}
+.dashHero:after{content:"";position:absolute;inset:-210px auto auto -90px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.30),transparent 65%)}
+.dashHero>*{position:relative;z-index:1}
+.datePill{display:inline-block;background:rgba(255,255,255,.75);border:1px solid #d7e6ee;border-radius:999px;padding:5px 14px;font-size:13px;color:#33566b;font-weight:700}
+.dashHero h1{font-size:clamp(30px,4vw,46px);margin:14px 0 8px;color:#0b2a44;letter-spacing:-.02em}
+.dashHero p{color:#46657a;font-size:17px;line-height:1.9;margin:0 0 22px;max-width:560px}
+.heroBtns{display:flex;gap:12px;flex-wrap:wrap}
+.heroBtns .btn{border-radius:999px;padding:13px 26px;font-size:16px;background:#0b2a44}
+.heroBtns .btn.ghost{background:rgba(255,255,255,.8);color:#0b2a44;border:1px solid #c9dde8}
+.heroVisual{display:flex;align-items:center;justify-content:center;gap:6px;min-height:230px}
+.books{font-size:118px;line-height:1;filter:drop-shadow(0 22px 22px rgba(11,42,68,.25));transform:rotate(-4deg)}
+.ringCard{background:#fff;border-radius:20px;padding:16px 20px;text-align:center;box-shadow:0 18px 40px rgba(11,42,68,.14);margin-inline-start:-26px}
+.ringCard b{display:block;color:#0b2a44}
+.ringCard span{color:#0f766e;font-weight:800;font-size:13px}
+.xpPill{display:inline-block;margin-top:14px;background:linear-gradient(90deg,#7c5cd6,#9b7bea);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;box-shadow:0 10px 24px rgba(124,92,214,.35)}
+.achieve{background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 12px 30px rgba(11,42,68,.12);font-weight:800;color:#0b2a44;align-self:flex-start}
+.achieve small{display:block;color:#64748b;font-weight:700}
+.statRow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.statCard{background:#fff;border:1px solid #e3edf3;border-radius:18px;padding:20px;display:flex;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(11,42,68,.05)}
+.statCard h3{margin:0 0 6px;font-size:16px;color:#33566b}
+.statCard .big{font-size:36px;font-weight:800;color:#0b2a44;line-height:1.1}
+.statCard .sub{color:#7a93a5;font-size:13px;font-weight:700}
+.statCard .up{color:#0f9d6c;font-weight:800;font-size:13px}
+.statIc{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:27px;color:#fff;flex:none}
+.midRow{display:grid;grid-template-columns:1fr 1.9fr;gap:18px;margin-top:26px;align-items:stretch}
+.aiDash{background:linear-gradient(150deg,#0a2e3f,#0d4a5c 60%,#0b3b52);border-radius:20px;padding:26px;color:#fff;position:relative;overflow:hidden}
+.aiDash:before{content:"";position:absolute;inset:auto -70px -110px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.45),transparent 65%)}
+.aiDash h2{margin:0 0 8px;font-size:25px}
+.aiDash p{color:#c7e6ee;line-height:1.9}
+.aiDash .aiTag{background:#123f5c;border:1px solid #2dd4bf;color:#5eead4;border-radius:8px;padding:2px 9px;font-weight:800}
+.aiAskFake{background:#fff;color:#7a93a5;border-radius:14px;padding:15px 18px;margin:20px 0 14px;cursor:pointer;text-align:right;width:100%;border:0;font:inherit}
+.aiChips{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.aiChips button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 13px;font-weight:700}
+.contHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.contHead h2{margin:0;color:#0b2a44}
+.contHead button{background:none;border:0;color:#0e7490;font-weight:800}
+.contGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.contCard{background:#fff;border:1px solid #e3edf3;border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 8px 24px rgba(11,42,68,.05)}
+.contTop{height:128px;position:relative;display:grid;place-items:center;font-size:56px;color:#fff}
+.contTop .subjTag{position:absolute;top:12px;inset-inline-start:12px;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800}
+.contTop .play{position:absolute;bottom:-21px;inset-inline-start:50%;transform:translateX(50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#0b2a44;display:grid;place-items:center;font-size:17px;box-shadow:0 10px 24px rgba(11,42,68,.25)}
+.contBody{padding:30px 18px 18px;text-align:center}
+.contBody h3{margin:0 0 5px;color:#0b2a44;font-size:17px}
+.contBody p{margin:0 0 12px;color:#7a93a5;font-size:13px;font-weight:700}
+.contBody .bar{height:8px}
+.contMeta{display:flex;justify-content:space-between;color:#7a93a5;font-size:13px;font-weight:800;margin-top:8px}
+.botRow{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:18px;margin-top:22px;align-items:stretch}
+.dashCard{background:#fff;border:1px solid #e3edf3;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(11,42,68,.05)}
+.dashCard h2{margin:0;color:#0b2a44;font-size:20px}
+.dashCard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dashCard .head button{background:none;border:0;color:#0e7490;font-weight:800}
+.examRow,.taskRow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef4f8}
+.examRow:last-child,.taskRow:last-child{border-bottom:0}
+.examIc{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.examRow b,.taskRow b{color:#0b2a44}
+.examRow small,.taskRow small{display:block;color:#7a93a5;font-weight:700}
+.whenPill{margin-inline-start:auto;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;flex:none}
+.taskCheck{width:24px;height:24px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;color:#fff;flex:none;font-size:14px}
+.taskCheck.done{background:#0f9d6c;border-color:#0f9d6c}
+.taskRow .mins{margin-inline-start:auto;color:#7a93a5;font-size:13px;font-weight:800;flex:none}
+.addTask{width:100%;margin-top:14px;background:#eefaf5;color:#0f766e;border:0;border-radius:12px;padding:13px;font-weight:800}
+/* owner */
+.ownHead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.ownHead h1{margin:0;color:#0b2340;font-size:clamp(26px,3.4vw,38px)}
+.ownHead p{color:#64748b;margin:6px 0}
+.ownActions{display:flex;flex-direction:column;gap:10px}
+.ownActions .btn{border-radius:12px;padding:12px 22px;background:#0b2340}
+.ownActions .btn.gold{background:linear-gradient(90deg,#d9a441,#c9a24b);color:#231a05}
+.ownCharts{display:grid;grid-template-columns:1.9fr 1fr;gap:18px;margin-top:18px}
+.ownMid{display:grid;grid-template-columns:1.55fr 1fr .95fr;gap:18px;margin-top:18px;align-items:stretch}
+.donut{width:190px;height:190px;border-radius:50%;margin:8px auto;display:grid;place-items:center}
+.donut i{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-style:normal;font-weight:800;color:#0b2340}
+.legend div{display:flex;gap:8px;align-items:center;padding:5px 0;color:#33566b;font-weight:700}
+.legend b{margin-inline-start:auto}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.leaderDark{background:linear-gradient(160deg,#0a1f3a,#0d2c4f);color:#fff;border-radius:18px;padding:22px}
+.leaderDark h2{margin:0;color:#f5d78e}
+.leaderRow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.leaderRow:last-of-type{border-bottom:0}
+.rankMedal{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.12);flex:none}
+.leaderRow .pts{margin-inline-start:auto;text-align:left}
+.leaderRow .pts b{color:#f5d78e}
+.leaderRow small{display:block;color:#a9c2d8}
+.certRow{display:grid;grid-template-columns:1fr 2.2fr;gap:18px;margin-top:18px}
+.certCards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.certMini{border:1px solid #e7d9b8;background:linear-gradient(180deg,#fffdf6,#fff);border-radius:14px;padding:18px;text-align:center;color:#0b2340}
+.certMini .seal{font-size:34px}
+@media(max-width:899px){
+ .dashHero{grid-template-columns:1fr;padding:24px 20px}.heroVisual{min-height:0}.books{font-size:82px}
+ .statRow{grid-template-columns:repeat(2,1fr)}.midRow,.botRow,.ownCharts,.ownMid,.certRow{grid-template-columns:1fr}
+ .contGrid{grid-template-columns:1fr}.certCards{grid-template-columns:1fr}
+ .ownActions{flex-direction:row;flex-wrap:wrap}
+}
+@media(min-width:900px){
+ body:not(.nosidebar) main{margin-inline-start:252px;width:calc(100% - 252px);max-width:none;padding:24px 30px 40px}
+ body:not(.nosidebar) footer{margin-inline-start:252px;width:calc(100% - 252px)}
+ body:not(.nosidebar) .top{margin-inline-start:252px}
+ .top{background:rgba(243,246,248,.9);backdrop-filter:blur(14px);border-bottom:0}
+ .topin{max-width:none;padding-inline:30px;gap:14px}
+ #brandBtn,#coursesBtn,#menuBtn{display:none}
+ #searchBtn{flex:1;max-width:560px;height:48px;border-radius:14px;background:#fff;border:1px solid #e3edf3;color:#7a93a5;font-weight:700;text-align:right;padding-inline:18px}
+ .streakPill{background:#fff;border:1px solid #e3edf3;border-radius:14px;padding:8px 16px;font-weight:800;color:#0b2a44;white-space:nowrap}
+ .streakPill small{display:block;color:#7a93a5;font-size:11px}
+ .profileChip{display:flex;align-items:center;gap:10px;font-weight:800;color:#0b2a44;white-space:nowrap}
+ .profileChip small{display:block;color:#7a93a5}
+ .avatarDot{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0e7490,#2dd4bf);color:#fff;display:grid;place-items:center;font-size:20px}
+ .bottom{right:0;top:0;bottom:0;width:252px;max-width:252px;border-radius:0;border:0;border-inline-end:1px solid #e3edf3;background:#fff;box-shadow:none;padding:24px 18px;flex-direction:column;align-items:stretch;overflow-y:auto}
+ .bottom button{min-height:52px;border-radius:12px;color:#33566b;font-size:16px;padding:10px 16px}
+ .bottom button.on{background:#0b2a44;color:#fff;box-shadow:0 12px 26px rgba(11,42,68,.28)}
+ .navBadge{margin-inline-start:auto;background:#e6f4ea;color:#0f766e;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800}
+ .navBadge.hot{background:#fde8e8;color:#dc2626}
+ .sideBrand{display:flex;align-items:center;gap:12px;padding:2px 6px 22px}
+ .sideBrand .logoIc{width:52px;height:52px;border-radius:14px;background:linear-gradient(140deg,#0b2a44,#0f766e);color:#fff;display:grid;place-items:center;font-size:27px}
+ .sideBrand b{font-size:21px;color:#0b2a44;display:block;line-height:1.25}
+ .sideBrand small{color:#7a93a5;font-weight:700}
+ .sidePlan{margin-top:auto;background:linear-gradient(160deg,#0a2e3f,#0d4a5c);color:#fff;border-radius:18px;padding:20px}
+ .sidePlan h3{margin:0 0 6px;font-size:18px}.sidePlan p{color:#c7e6ee;font-size:13px;line-height:1.8;margin:0 0 12px}
+ .sidePlan .bar{background:rgba(255,255,255,.25)}.sidePlan .bar i{background:#2dd4bf}
+ .sidePlan button{width:100%;margin-top:14px;background:#fff;color:#0b2a44;border:0;border-radius:11px;padding:11px;font-weight:800}
+ .sideSupport{padding:16px 8px 2px;color:#33566b;font-weight:800;background:none;border:0;text-align:right;font:inherit;cursor:pointer}
+ body.ownerMode .bottom{background:linear-gradient(180deg,#071a30,#0a2440);border-inline-end-color:#12314f}
+ body.ownerMode .sideBrand b{color:#fff}body.ownerMode .sideBrand small{color:#a9c2d8}
+ body.ownerMode .sideBrand .logoIc{background:linear-gradient(140deg,#12314f,#0a2440);border:1px solid #c9a24b;color:#f5d78e}
+ body.ownerMode .bottom button{color:#c9d9ea}
+ body.ownerMode .bottom button.on{background:transparent;border:1px solid #c9a24b;color:#f5d78e;box-shadow:none}
+ body.ownerMode .sidePlan{background:transparent;border:1px solid #c9a24b;text-align:center}
+ body.ownerMode .sidePlan h3{color:#f5d78e}body.ownerMode .sidePlan button{background:transparent;border:1px solid #c9a24b;color:#f5d78e}
+ body.ownerMode .sideSupport{color:#c9d9ea}
+ body.dark .dashCard,body.dark .statCard,body.dark .contCard{background:#10233f;border-color:#24466d}
+ body.dark .dashCard h2,body.dark .statCard .big,body.dark .contBody h3{color:#fff}
+}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
-<button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
-<span class="badge" id="pointsChip" hidden></span><button class="iconbtn" id="searchBtn" aria-label="بحث">🔍</button><span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="الإشعارات">🔔</button><span class="bellbadge" id="bellBadge" hidden>0</span></span><button class="iconbtn" id="themeBtn" aria-label="الوضع الليلي">🌙</button>
+<button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button>
+<span class="streakPill" id="streakChip" hidden></span><span class="bellwrap"><button class="iconbtn" id="bellBtn" aria-label="الإشعارات">🔔</button><span class="bellbadge" id="bellBadge" hidden>0</span></span>
+<button id="searchBtn" aria-label="بحث">ابحث عن كورس، اختبار، موضوع… 🔍</button><div class="spacer"></div>
+<span class="badge" id="pointsChip" hidden></span><span class="profileChip" id="profileChip" hidden></span><button class="iconbtn" id="themeBtn" aria-label="الوضع الليلي">🌙</button>
 <button class="btn" id="coursesBtn">الكورسات</button></div></header>
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v91</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v92</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -442,12 +585,19 @@ function nextLesson(){return(profile.watch||[]).map(w=>lessons().find(l=>l.id===
 function examDays(){return Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00+02:00')-Date.now())/864e5))}
 function shell(next){view=next;clearInterval(supportTimer);const locked=!!test&&!test.submitted;
  $('#topbar').style.display=locked?'none':'';$('#footer').style.display=locked?'none':'';
- const nav=$('#bottomNav');const noSide=!profile||locked||['landing','auth','verify'].includes(next);nav.hidden=noSide;document.body.classList.toggle('nosidebar',noSide);$('#pointsChip').hidden=!profile||['landing','auth','verify'].includes(next);$('#bellBtn').style.display=locked?'none':'';$('#searchBtn').style.display=locked?'none':'';const bb=$('#bellBadge');bb.hidden=locked||!notifUnread;bb.textContent=notifUnread>9?'9+':notifUnread;$('#notifPanel').hidden=true;
- if(profile){const pc=$('#pointsChip');pc.textContent='⭐ '+(profile.points||0)+' نقطة';pc.style.cursor='pointer';pc.title='محفظة النقاط';pc.onclick=()=>go('profile')}
+ const nav=$('#bottomNav');const noSide=!profile||locked||['landing','auth','verify'].includes(next);nav.hidden=noSide;document.body.classList.toggle('nosidebar',noSide);document.body.classList.toggle('ownerMode',next==='owner');$('#pointsChip').hidden=!profile||['landing','auth','verify'].includes(next);if(!profile||['landing','auth','verify'].includes(next)){$('#streakChip').hidden=true;$('#profileChip').hidden=true}$('#bellBtn').style.display=locked?'none':'';$('#searchBtn').style.display=locked?'none':'';const bb=$('#bellBadge');bb.hidden=locked||!notifUnread;bb.textContent=notifUnread>9?'9+':notifUnread;$('#notifPanel').hidden=true;
+ if(profile){const pc=$('#pointsChip');pc.textContent='⭐ '+(profile.points||0)+' نقطة';pc.style.cursor='pointer';pc.title='محفظة النقاط';pc.onclick=()=>go('profile');const sc=$('#streakChip');sc.hidden=false;sc.innerHTML='🔥 '+(profile.streak||0)+' يوم متتالي<small>حافظ على سلسلتك</small>';const pr=$('#profileChip');pr.hidden=false;pr.innerHTML='<span class="avatarDot">👤</span><span>'+esc(profile.name)+'<small>الصف الأول الثانوي</small></span>'}
  document.body.classList.toggle('dark',profile?profile.mode==='dark':(localStorage.getItem('v78mode')||localStorage.getItem('v77mode'))==='dark');
  $('#themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
- nav.innerHTML=[['home','🏠','الرئيسية',0],['courses','🎓','الكورسات',0],['study','🧭','مركز المذاكرة',1],['summaries','📄','الملخصات',1],['groups','👥','المنتدى',0],['mistakes','🎯','أخطائي',1],['certs','🏅','شهاداتي',1],['support','💬','الدعم',1],['profile','👤','حسابي',0]]
- .map(x=>`<button data-nav="${x[0]}" class="${x[3]?'deskonly ':''}${view===x[0]||(x[0]==='courses'&&['course','lecture'].includes(view))?'on':''}"><span>${x[1]}</span>${x[2]}</button>`).join('');
+ const ownerSide=next==='owner';
+ const sideLinks=ownerSide?[['owner','🧭','لوحة التحكم',0],['study','📋','الاختبارات',0],['support','🎧','الدعم الفني',supportUnread||0],['leaderboard','🏆','لوحة المتصدرين',0],['certs','🎖️','الشهادات',0],['owner','👥','الطلاب',0],['groups','💬','المجتمع',0],['profile','⚙️','الإعدادات',0]]
+ :[['home','🏠','الرئيسية',0],['courses','▶️','كورساتي',6],['study','🗺️','المسار التعليمي',0],['study','📋','الاختبارات',0],['summaries','📚','المكتبة',0],['mistakes','🎯','الواجبات وأخطائي',(profile.mistakes||[]).length],['leaderboard','📊','النتائج والتقارير',0],['groups','👥','المجتمع',0],['certs','🎖️','شهاداتي',0],['profile','⚙️','الإعدادات',0]];
+ if(isOwner()&&!ownerSide)sideLinks.push(['owner','👑','لوحة المالك',0]);
+ const sidePct=profile?progress().pct:0;
+ nav.innerHTML=`<div class="sideBrand deskonly"><span class="logoIc">${ownerSide?'👑':'🎓'}</span><span><b>${ownerSide?'لوحة المالك':'منصة أولى ثانوي'}</b><small>${ownerSide?'منصة تعليمية متكاملة':'منصة تعليمية'}</small></span></div>`
+ +sideLinks.map(x=>`<button data-nav="${x[0]}" class="${view===x[0]||(x[0]==='courses'&&['course','lecture'].includes(view))?'on':''}"><span>${x[1]}</span>${x[2]}${x[3]?`<i class="navBadge${x[0]==='support'?' hot':''}">${x[3]}</i>`:''}</button>`).join('')
+ +`<div class="sidePlan deskonly"><h3>${ownerSide?'👑 خطة المالك':'🎓 خطتك للتفوق'}</h3><p>${ownerSide?'كل أدوات الإدارة والصيانة والدعم في مكان واحد.':'أكمل دروسك هذا الأسبوع وافتح شارة المتفوقين'}</p><div class="bar"><i style="width:${sidePct}%"></i></div><p style="margin-top:8px">${sidePct}% من المنهج</p><button data-nav="${ownerSide?'owner':'study'}">${ownerSide?'إدارة المنصة':'عرض الخطة'} ‹</button></div>
+ <button class="sideSupport deskonly" data-nav="support">🎧 الدعم والمساعدة</button>`;
  nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));drawDrawer();window.scrollTo(0,0)}
 function drawDrawer(){const box=$('#drawerBox');
  if(!profile)box.innerHTML='<h2>🎓 منصة أولى ثانوي</h2><button data-go="landing">🏠 الرئيسية</button><button data-go="auth">🔑 تسجيل الدخول</button><button data-go="help">❓ المساعدة</button>';
@@ -563,26 +713,58 @@ function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf
  const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5),key=d.toISOString().slice(0,10);
   return{label:d.toLocaleDateString('ar-EG',{weekday:'short'}),count:Object.values(profile.doneAt||{}).filter(t=>new Date(t).toISOString().slice(0,10)===key).length}});
  const maxDay=Math.max(1,...days.map(d=>d.count));
- app.innerHTML=`<section class="card"><span class="badge">أهلاً ${esc(profile.name)} 👋</span><h1>خطوتك الجاية واضحة</h1>
- <p class="muted">${esc(next.subject)} • محاضرة ${lec.no} • ${esc(next.title)}</p>
- <div class="ringwrap"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="تقدمك ${p.pct}%">
- <circle cx="60" cy="60" r="52" fill="none" stroke="var(--pale)" stroke-width="10"/>
- <circle cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"
- stroke-dasharray="326.7" stroke-dashoffset="${(326.7*(1-p.pct/100)).toFixed(1)}" transform="rotate(-90 60 60)"/>
- <text x="60" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">${p.pct}%</text></svg>
- <div><b>تقدمك الكلي</b><p class="muted">خلصت ${p.done} من ${p.total} جزء في الست مواد</p></div></div>
- <button class="btn" id="continueBtn">▶️ كمّل من هنا</button> <button class="btn ghost" id="studyBtn">🧭 مركز المذاكرة</button></section>
- <div class="stats mt"><div class="stat"><b>${p.pct}%</b><span>تقدمك</span></div><div class="stat"><b>${profile.points||0}</b><span>نقطة</span></div>
- <div class="stat"><b>${profile.streak||0}</b><span>يوم متتالي</span></div><section class="card mt wallet"><h2>⭐ نقاطك: ${profile.points||0} نقطة</h2><p class="muted">مستواك ${Math.floor((profile.points||0)/200)+1} • فاضل ${200-((profile.points||0)%200)} نقطة للمستوى اللي جاي • درس +10، سؤال صح في الواجب/الامتحان +5</p><div class="bar"><i style="width:${((profile.points||0)%200)/2}%"></i></div></section><div class="stat"><b>${examDays()}</b><span>يوم للامتحان</span></div></div>
- <section class="card mt"><div class="row between"><h2 style="margin:0">📈 نشاط آخر 7 أيام</h2><span class="badge">${days.reduce((a,d)=>a+d.count,0)} درس</span></div>
- <div class="weekchart">${days.map(d=>`<div><b>${d.count}</b><i style="height:${Math.max(5,d.count/maxDay*62)}px"></i>${esc(d.label)}</div>`).join('')}</div></section>
+ const hour=new Date().getHours(),greet=hour<12?'صباح الخير':'مساء الخير';
+ const dateTxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const cont=[...SUBJECTS].map(s=>({s,p:progress(s)})).sort((a,b)=>b.p.pct-a.p.pct).slice(0,3);
+ const grads={'العربي':'linear-gradient(140deg,#0f766e,#14b8a6)','الإنجليزي':'linear-gradient(140deg,#6d28d9,#a78bfa)','الرياضيات':'linear-gradient(140deg,#0b2a44,#1d6fb8)','العلوم المتكاملة':'linear-gradient(140deg,#0369a1,#38bdf8)','التاريخ':'linear-gradient(140deg,#b45309,#f59e0b)','الفلسفة والمنطق':'linear-gradient(140deg,#9d174d,#ec4899)'};
+ const nextTests=[];SUBJECTS.forEach(sub=>lecturesOf(sub).forEach(l=>{if(nextTests.length<3&&!profile.lectureHw[l.key]?.passed)nextTests.push({sub,no:l.no,kind:'واجب'});else if(nextTests.length<3&&!profile.lectureExam[l.key]?.passed)nextTests.push({sub,no:l.no,kind:'امتحان'})}));
+ app.innerHTML=`<section class="dashHero"><div><span class="datePill">${esc(dateTxt)}</span>
+ <h1>${greet}، ${esc(profile.name)} 👋</h1>
+ <p>جاهز تكمل رحلة تفوقك اليوم؟ اللي جاي: ${esc(next.subject)} • محاضرة ${lec.no} • ${esc(next.title)}</p>
+ <div class="heroBtns"><button class="btn" id="continueBtn">▶️ متابعة التعلم</button><button class="btn ghost" id="studyBtn">📅 عرض جدول اليوم</button></div></div>
+ <div class="heroVisual"><div class="books">📚</div><div><div class="ringCard"><svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="تقدمك ${p.pct}%">
+ <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+ <circle cx="60" cy="60" r="52" fill="none" stroke="#0f766e" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${(326.7*(1-p.pct/100)).toFixed(1)}" transform="rotate(-90 60 60)"/>
+ <text x="60" y="67" text-anchor="middle" font-size="25" font-weight="800" fill="#0b2a44">${p.pct}%</text></svg>
+ <b>أهداف اليوم</b><span>✓ خلصت ${p.done} من ${p.total} جزء</span></div>
+ <span class="xpPill">⭐ ${profile.points||0} نقطة XP</span></div>
+ <div class="achieve">✓ أحسنت!<small>${profile.streak||0} يوم متتالي 🔥</small></div></div></section>
+ <div class="statRow">
+ <div class="statCard"><div><h3>تقدم التعلم</h3><div class="big">${p.pct}%</div><span class="up">↗ ${p.done} جزء مكتمل</span> <span class="sub">من ${p.total}</span></div><span class="statIc" style="background:linear-gradient(140deg,#0f766e,#2dd4bf)">🎯</span></div>
+ <div class="statCard"><div><h3>كورسات نشطة</h3><div class="big">6</div><span class="sub">كورسات قيد التعلم</span></div><span class="statIc" style="background:linear-gradient(140deg,#6d28d9,#a78bfa)">▶️</span></div>
+ <div class="statCard"><div><h3>نقاطي</h3><div class="big">${profile.points||0}</div><span class="sub">نقطة XP • مستوى ${Math.floor((profile.points||0)/200)+1}</span></div><span class="statIc" style="background:linear-gradient(140deg,#d97706,#fbbf24)">⭐</span></div>
+ <div class="statCard"><div><h3>أيام للامتحان</h3><div class="big">${examDays()}</div><span class="sub">يوم على امتحانات الترم</span></div><span class="statIc" style="background:linear-gradient(140deg,#0369a1,#38bdf8)">🕐</span></div></div>
+ <div class="midRow"><section class="aiDash"><span class="aiTag">AI</span><h2>مساعدك الذكي للاختبارات</h2>
+ <p>اسأل، اشرح، لخّص، واختبر نفسك في أي وقت — بيشرح من ملخصات المنصة وعارف أضعف مادة عندك.</p>
+ <button class="aiAskFake" id="aiDashAsk">اسأل المساعد عن أي درس أو سؤال…</button>
+ <div class="aiChips"><button data-aiq="اشرحلي درس">شرح بالتفصيل</button><button data-aiq="اختبرني">إنشاء اختبار</button><button data-aiq="لخصلي">تلخيص درس</button><button data-aiq="أذاكر ايه">حل سؤال</button></div></section>
+ <section><div class="contHead"><h2>تابع التعلم</h2><button id="allCourses">عرض الكل ‹</button></div>
+ <div class="contGrid">${cont.map(c=>{const nl=lecturesOf(c.s).find(l=>l.parts.some(x=>!profile.done.includes(x.id)));return`<article class="contCard" data-course="${esc(c.s)}">
+ <div class="contTop" style="background:${grads[c.s]}"><span class="subjTag">${esc(c.s)}</span>${ICONS[c.s]}<span class="play">▶</span></div>
+ <div class="contBody"><h3>${esc(c.s)}${nl?' — المحاضرة '+nl.no:''}</h3><p>خلصت ${c.p.done} من ${c.p.total} جزء</p>
+ <div class="bar"><i style="width:${c.p.pct}%"></i></div><div class="contMeta"><span>${c.p.pct}%</span><span>متبقي ${c.p.total-c.p.done} دروس</span></div></div></article>`}).join('')}</div></section></div>
+ <div class="botRow">
+ <section class="dashCard"><div class="head"><h2>نشاطك الأسبوعي</h2><span class="badge">آخر 7 أيام</span></div>
+ <div class="weekchart">${days.map(d=>`<div><b>${d.count}</b><i style="height:${Math.max(5,d.count/maxDay*62)}px"></i>${esc(d.label)}</div>`).join('')}</div>
+ <p class="muted">● إجمالي هذا الأسبوع ${days.reduce((a,d)=>a+d.count,0)} درس <b style="color:#0f9d6c">↗ واصل</b></p></section>
+ <section class="dashCard"><div class="head"><h2>الاختبارات القادمة</h2><button id="allTests">عرض الكل ‹</button></div>
+ ${nextTests.map((t,i)=>`<div class="examRow"><span class="examIc" style="background:${['#e0f2fe','#dcfce7','#fef3c7'][i%3]}">${ICONS[t.sub]}</span><div><b>${t.kind} ${esc(t.sub)}</b><small>المحاضرة ${t.no} • ${t.kind==='واجب'?'15':'20'} دقيقة</small></div><span class="whenPill" style="background:${['#fde8e8','#fef3c7','#e0f2fe'][i%3]};color:${['#dc2626','#b45309','#0369a1'][i%3]}">${i===0?'التالي':'بعد '+examDays()+' يوم'}</span></div>`).join('')||'<p class="muted">🏆 قفلت كل الواجبات والامتحانات</p>'}</section>
+ <section class="dashCard"><div class="head"><h2>مهام اليوم</h2><span class="badge">3 مهام</span></div>
+ <div class="taskRow"><span class="taskCheck ${profile.lastDay===today()?'done':''}">${profile.lastDay===today()?'✓':''}</span><div><b>كمّل درس ${esc(next.subject)}</b><small>${esc(next.title)}</small></div><span class="mins">30 دقيقة</span></div>
+ <div class="taskRow"><span class="taskCheck ${profile.mistakes.length?'':'done'}">${profile.mistakes.length?'':'✓'}</span><div><b>صلّح أخطائك</b><small>${profile.mistakes.length} غلطة مستنية إصلاح</small></div><span class="mins">45 دقيقة</span></div>
+ <div class="taskRow"><span class="taskCheck"></span><div><b>راجع ملخص</b><small>ملخصات الست مواد جاهزة</small></div><span class="mins">25 دقيقة</span></div>
+ <button class="addTask" id="addTaskBtn">＋ إضافة مهمة جديدة</button></section></div>
  ${announcements.slice(0,2).map(a=>`<section class="card mt"><h3>📣 ${esc(a.title)}</h3><p class="muted">${esc(a.body)}</p><span class="small">${a.created_at?new Date(a.created_at).toLocaleString('ar-EG'):''}</span></section>`).join('')}
  ${recent.length?`<h2>كمّل من حيث وقفت</h2><div class="grid">${recent.map(l=>`<article class="card course" data-open="${esc(l.id)}"><span class="badge">${esc(l.subject)}</span><h3>${esc(l.title)}</h3><button class="btn ghost">افتح الدرس</button></article>`).join('')}</div>`:''}
  ${profile.lastDay!==today()?`<section class="card mt"><h2>⏰ سلسلتك في خطر</h2><p class="muted">لسه ما ذاكرتش النهارده. كمّل درس واحد وحافظ على ${profile.streak||0} يوم 🔥، وفعّل تذكيرات البوت عشان ما تنساش.</p><div class="row"><button class="btn" id="homeNext2">▶️ كمّل درسك الجاي</button><a class="btn ghost" href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">🤖 فعّل بوت التذكير</a></div></section>`:''}
  <h2>كورساتك</h2><div class="coursesGrid">${SUBJECTS.map(courseCard).join('')}</div>`;
  const hn2=$('#homeNext2');if(hn2)hn2.onclick=()=>openLesson(next.id);
- $('#continueBtn').onclick=()=>openLesson(next.id);$('#studyBtn').onclick=()=>go('study');bindCourses();
- app.querySelectorAll('[data-open]').forEach(c=>c.onclick=()=>openLesson(c.dataset.open))}
+ $('#continueBtn').onclick=()=>openLesson(next.id);$('#studyBtn').onclick=()=>go('study');
+ $('#allCourses').onclick=()=>go('courses');$('#allTests').onclick=()=>go('study');$('#addTaskBtn').onclick=()=>go('study');
+ const openAi=()=>{const f=document.querySelector('#aiFab');if(f)f.click()};
+ $('#aiDashAsk').onclick=openAi;app.querySelectorAll('[data-aiq]').forEach(b=>b.onclick=openAi);
+ bindCourses();app.querySelectorAll('[data-open]').forEach(c=>c.onclick=()=>openLesson(c.dataset.open))}
+
 function courses(){shell('courses');
  app.innerHTML=`<h1>🎓 الكورسات</h1><p class="muted">اختار المادة، وكل محاضرة جواها الشرح والواجب والامتحان.</p>
  <div class="tabs">${['الكل',...SUBJECTS].map(x=>`<button data-filter="${esc(x)}" class="${courseFilter===x?'on':''}">${esc(x)}</button>`).join('')}</div>
@@ -1167,9 +1349,41 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
  try{const r=await sb.rpc('owner_students');if(!r.error)students=r.data||[]}catch(e){}
  if(!students.length){const r=await sb.from('profiles').select('id,name,points,data,student_code,parent_phone,governorate,updated_at').order('points',{ascending:false}).limit(200);students=r.data||[]}
  const total=students.length,avg=total?Math.round(students.reduce((a,s)=>a+(s.points||0),0)/total):0;
- app.innerHTML=`<h1>👑 لوحة المالك</h1><div class="stats"><div class="stat"><b>${total}</b><span>طالب</span></div>
- <div class="stat"><b>${avg}</b><span>متوسط النقاط</span></div><div class="stat"><b>${lessons().length}</b><span>درس</span></div>
- <div class="stat"><b>${custom.length}</b><span>درس مضاف</span></div></div>
+ const top5=[...students].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,5);
+ const pts=top5.map(x=>x.points||0),maxPt=Math.max(1,...pts);
+ const areaPts=pts.length?pts.map((v,i)=>`${(i/(Math.max(1,pts.length-1))*560+20).toFixed(0)},${(170-(v/maxPt)*140).toFixed(0)}`).join(' '):'20,170 580,170';
+ const subjCounts=SUBJECTS.map(x=>lessons().filter(l=>l.subject===x).length),subjTotal=Math.max(1,subjCounts.reduce((a,b)=>a+b,0));
+ const donutCols=['#0f9d6c','#0b2a44','#c9a24b','#2f7fd0','#7c5cd6','#e0653a'];let acc=0;
+ const donutBg=subjCounts.map((c,i)=>{const a=acc/subjTotal*360;acc+=c;return `${donutCols[i]} ${a.toFixed(1)}deg ${(acc/subjTotal*360).toFixed(1)}deg`}).join(',');
+ app.innerHTML=`<div class="ownHead"><div><h1>لوحة تحكم مالك المنصة</h1>
+ <p>مرحبًا بعودتك، ${esc(profile.name)} 👋 نظرة شاملة على أداء منصتك اليوم</p>
+ <span class="datePill">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
+ <div class="ownActions"><button class="btn" id="ownAddLesson">＋ إضافة درس جديد</button><button class="btn gold" id="ownCerts">＋ إصدار شهادة</button></div></div>
+ <div class="statRow">
+ <div class="statCard"><div><h3>إجمالي الطلاب</h3><div class="big">${total}</div><span class="sub">طالب مسجل في المنصة</span></div><span class="statIc" style="background:linear-gradient(140deg,#0f766e,#2dd4bf)">👥</span></div>
+ <div class="statCard"><div><h3>دروس المنصة</h3><div class="big">${lessons().length}</div><span class="sub">${custom.length} درس مضاف منك</span></div><span class="statIc" style="background:linear-gradient(140deg,#6d28d9,#a78bfa)">📋</span></div>
+ <div class="statCard"><div><h3>متوسط النقاط</h3><div class="big">${avg}</div><span class="up">↗ نشاط الطلاب</span></div><span class="statIc" style="background:linear-gradient(140deg,#d97706,#fbbf24)">🏆</span></div>
+ <div class="statCard"><div><h3>طلبات الدعم</h3><div class="big" id="ownSupportCount">…</div><span class="sub">رسائل الطلاب تحت</span></div><span class="statIc" style="background:linear-gradient(140deg,#0369a1,#38bdf8)">🎧</span></div></div>
+ <div class="ownCharts"><section class="dashCard"><div class="head"><h2>نشاط الطلاب والنقاط</h2><span class="badge">أعلى 5 طلاب</span></div>
+ <svg viewBox="0 0 600 200" style="width:100%;height:210px" role="img" aria-label="رسم نشاط الطلاب">
+ <polygon points="${areaPts} 580,185 20,185" fill="rgba(45,212,191,.25)"/>
+ <polyline points="${areaPts}" fill="none" stroke="#0f9d6c" stroke-width="3" stroke-linejoin="round"/></svg>
+ <p class="muted">● نقاط أعلى الطلاب &nbsp; ○ إجمالي ${total} طالب</p></section>
+ <section class="dashCard"><h2>توزيع دروس المواد</h2><p class="muted">حسب المادة</p>
+ <div class="donut" style="background:conic-gradient(${donutBg})"><i>${lessons().length}<br>درس</i></div>
+ <div class="legend">${SUBJECTS.map((x,i)=>`<div><span class="dot" style="background:${donutCols[i]}"></span>${esc(x)}<b>${Math.round(subjCounts[i]/subjTotal*100)}%</b></div>`).join('')}</div></section></div>
+ <div class="ownMid"><section class="dashCard"><div class="head"><h2>أحدث الطلاب</h2><button id="ownAllStudents">عرض الكل ‹</button></div>
+ ${students.slice(0,4).map(x=>`<div class="examRow"><span class="examIc" style="background:#e0f2fe">👤</span><div><b>${esc(x.name||'طالب')}</b><small>${esc(x.governorate||'—')} • ${esc(x.student_code||x.studentCode||'—')}</small></div><span class="whenPill" style="background:#dcfce7;color:#15803d">${x.points||0} نقطة</span></div>`).join('')||'<p class="muted">مفيش طلاب لسه</p>'}</section>
+ <section class="leaderDark"><div class="head" style="display:flex;justify-content:space-between;align-items:center"><h2>🏆 لوحة المتصدرين</h2><span class="badge">عرض الكل</span></div>
+ <p style="color:#a9c2d8">أفضل الطلاب هذا الأسبوع</p>
+ ${top5.map((x,i)=>`<div class="leaderRow"><span class="rankMedal">${['👑','🥈','🥉','4','5'][i]}</span><b>${esc(x.name||'طالب')}</b><span class="pts"><b>${x.points||0}</b><small>نقطة</small></span></div>`).join('')||'<p>مفيش بيانات</p>'}
+ <button class="btn gold" id="ownBoard" style="width:100%;margin-top:14px">إدارة الترتيب كاملًا</button></section>
+ <section class="dashCard"><div class="head"><h2>الدعم الفني</h2><span class="badge" style="background:#fde8e8;color:#dc2626">جديد</span></div>
+ <div id="ownSupportMini" class="muted">بنحمّل رسائل الدعم…</div>
+ <p class="muted" style="margin-top:16px">متوسط زمن الاستجابة<br><b style="font-size:26px;color:#0b2340">سريع ⚡</b></p></section></div>
+ <div class="certRow"><section class="dashCard"><h2>قوالب الشهادات</h2><p class="muted">شهادات الطلاب بتتصدر تلقائيًا بعد إتمام المحاضرات.</p><button class="btn ghost" id="ownCerts2">إدارة القوالب ‹</button></section>
+ <section class="dashCard"><div class="head"><h2>الشهادات</h2><button class="btn" id="ownCerts3">＋ إصدار شهادة جديدة</button></div>
+ <div class="certCards">${['شهادة تميز','شهادة اجتياز','شهادة تفوق'].map(t=>`<div class="certMini"><div class="seal">🎖️</div><b>${t}</b><p class="muted">منصة أولى ثانوي</p></div>`).join('')}</div></section></div>
  <section class="card mt"><h2>📣 إعلان جديد</h2><label>العنوان<input id="annTitle"></label>
  <label>النص<textarea id="annBody"></textarea></label><button class="btn" id="annSend">انشر الإعلان</button></section>
  <section class="card mt"><h2>➕ إضافة درس يوتيوب</h2><label>المادة<select id="lessonSub">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></label>
@@ -1195,7 +1409,11 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
   $('#studentRows').querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
    const r=await sb.auth.resetPasswordForEmail(b.dataset.reset,{redirectTo:location.origin+location.pathname});
    toast(r.error?'معرفناش نبعت الرابط':'✅ اتبعت رابط إعادة تعيين كلمة السر')})};
- drawStudents('');$('#studentSearch').oninput=e=>drawStudents(e.target.value.trim());
+ drawStudents('');const _al=$('#ownAddLesson');if(_al)_al.onclick=()=>$('#lessonTitle')?.scrollIntoView({behavior:'smooth'});
+ ['ownCerts','ownCerts2','ownCerts3'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>go('certs')});
+ const _ob=$('#ownBoard');if(_ob)_ob.onclick=()=>go('leaderboard');
+ const _os=$('#ownAllStudents');if(_os)_os.onclick=()=>$('#studentSearch')?.scrollIntoView({behavior:'smooth'});
+ $('#studentSearch').oninput=e=>drawStudents(e.target.value.trim());
  $('#annSend').onclick=async()=>{const title=$('#annTitle').value.trim(),body=$('#annBody').value.trim();if(!title||!body)return toast('اكتب العنوان والنص');
   const r=await sb.from('announcements').insert({title,body});if(r.error)return toast('معرفناش ننشر الإعلان');
   toast('✅ اتنشر الإعلان');await loadPublic();owner()};
@@ -1222,7 +1440,8 @@ async function loadOwnerSupport(){const box=$('#ownerSupport');if(!box)return;
  const r=await sb.from('support_messages').select('*').order('created_at',{ascending:false}).limit(300);
  if(r.error){box.innerHTML='<div class="empty">معرفناش نحمّل رسائل الدعم</div>';return}
  const threads={};(r.data||[]).forEach(m=>{(threads[m.student_id]=threads[m.student_id]||[]).push(m)});
- const ids=Object.keys(threads);
+ const ids=Object.keys(threads);const _oc=document.getElementById('ownSupportCount');if(_oc)_oc.textContent=ids.length;
+ const _om=document.getElementById('ownSupportMini');if(_om)_om.innerHTML=ids.length?ids.slice(0,4).map(id=>{const m=threads[id][0];return '<div class="examRow"><span class="examIc" style="background:#e0f2fe">🎧</span><div><b>'+esc(m.student_name||'طالب')+'</b><small>'+esc(String(m.body||'').slice(0,60))+'</small></div></div>'}).join(''):'مفيش رسائل دعم لسه';
  box.innerHTML=ids.length?ids.map(id=>{const msgs=threads[id].slice().reverse(),last=msgs[msgs.length-1];
   return`<details class="card mt"><summary><b>${esc(last.student_name||'طالب')}</b> • ${esc(last.body.slice(0,60))}</summary>
   ${msgs.map(m=>`<div class="msg ${m.sender==='owner'?'me':''}"><b>${m.sender==='owner'?'🛟 الدعم':esc(m.student_name||'طالب')}</b><br>${esc(m.body)}</div>`).join('')}
@@ -1261,7 +1480,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=91;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=92;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
