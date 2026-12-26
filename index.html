@@ -1484,6 +1484,370 @@ body.dark .certMiniCard.ready {
   }
   #aiFab .face { width: 32px; height: 32px; font-size: 17px; }
 }
+/* =====================================================================
+   v95 (v3 Upgrade): Cover-art cards, Carousel, Countdown Banner,
+   Top-3 Podium, Theater/Cinema Mode, Visual Thumbnails, Mistake Review
+   ===================================================================== */
+
+/* ---------- 1. Enhanced Hero Badges & Floating Glass Chips ---------- */
+.landHeroChips {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+}
+.landHeroChip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .28);
+  color: #fff; font-size: 13px; font-weight: 700;
+}
+.landHeroChip b { color: #F7DA8C; }
+
+/* ---------- 1b. Cover-Art Subject & Course Cards ---------- */
+.subCoverCard, .courseCoverCard {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+  box-shadow: 0 8px 24px rgba(10, 37, 64, .06);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.subCoverCard:hover, .courseCoverCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(10, 37, 64, .14);
+  border-color: var(--blue2);
+}
+.coverMedia {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  background: linear-gradient(135deg, #0A2540 0%, #16599C 100%);
+}
+.coverMedia img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .35s ease;
+}
+.subCoverCard:hover .coverMedia img,
+.courseCoverCard:hover .coverMedia img { transform: scale(1.05); }
+.coverMedia::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 24, 52, .12) 0%, rgba(6, 24, 52, .06) 42%, rgba(6, 24, 52, .80) 100%);
+}
+.coverBadges {
+  position: absolute; top: 12px; inset-inline-start: 12px; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.cBadge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+}
+.cBadge.free { background: rgba(16, 185, 129, .92); color: #fff; }
+.cBadge.new { background: rgba(212, 162, 76, .96); color: #1A1404; }
+.cBadge.top { background: rgba(25, 130, 214, .92); color: #fff; }
+.coverPct {
+  position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900;
+  background: rgba(10, 37, 64, .78); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(6px);
+}
+.coverTitleRow {
+  position: absolute; bottom: 12px; inset-inline: 14px; z-index: 2;
+  display: flex; align-items: center; gap: 10px; color: #fff;
+}
+.coverTitleRow h3 {
+  margin: 0; font-size: 19px; font-weight: 900; color: #fff !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+}
+.coverTitleRow .subTile {
+  width: 38px; height: 38px; font-size: 18px; border-radius: 12px; flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .28); border: 1.5px solid rgba(255, 255, 255, .45);
+}
+.coverBody {
+  padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 9px; flex: 1;
+}
+.coverBody p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.coverStats {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12.5px; color: var(--muted); font-weight: 700;
+}
+.coverCta {
+  margin-top: auto; padding-top: 6px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13.5px; font-weight: 800; color: var(--blue);
+}
+body.dark .coverCta { color: #7CC3FA; }
+body.dark .subCoverCard, body.dark .courseCoverCard {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
+}
+
+/* Course detail banner with cover image backdrop */
+.courseHeroCover {
+  position: relative; overflow: hidden;
+  border-radius: 24px; padding: 26px 28px; color: #fff;
+  background: linear-gradient(125deg, #071E38 0%, #0E4380 56%, #1982D6 100%);
+  box-shadow: 0 16px 38px rgba(10, 37, 64, .18);
+}
+.courseHeroCover .chBg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: .45; pointer-events: none; z-index: 0;
+}
+.courseHeroCover::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6, 26, 54, .82) 0%, rgba(12, 62, 122, .60) 55%, rgba(18, 96, 174, .46) 100%);
+}
+.courseHeroCover > :not(.chBg) { position: relative; z-index: 2; }
+.courseHeroCover h1 { margin: 0 0 6px; color: #fff !important; font-size: clamp(24px, 3.6vw, 34px); }
+.courseHeroCover p { margin: 0; color: rgba(255, 255, 255, .9); font-size: 15px; }
+
+/* ---------- 2. Exam Countdown Banner ---------- */
+.cdBanner {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  margin-top: 18px; padding: 18px 22px; border-radius: 22px;
+  background: linear-gradient(115deg, #08203E 0%, #10498A 58%, #1877CB 100%);
+  color: #fff; position: relative; overflow: hidden;
+  border: 1px solid rgba(240, 202, 110, .35);
+  box-shadow: 0 12px 30px rgba(8, 32, 62, .16);
+}
+.cdBanner::before {
+  content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 202, 110, .24) 0%, transparent 70%);
+  inset-inline-end: -50px; top: -70px; pointer-events: none;
+}
+.cdInfo { position: relative; z-index: 2; max-width: 440px; }
+.cdPill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: rgba(240, 202, 110, .2); color: #F7DA8C;
+  border: 1px solid rgba(240, 202, 110, .4); margin-bottom: 8px;
+}
+.cdInfo h3 { margin: 0 0 4px; font-size: clamp(17px, 2.3vw, 22px); color: #fff !important; font-weight: 900; }
+.cdInfo p { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .86); }
+.cdUnits {
+  display: flex; align-items: center; gap: 10px; position: relative; z-index: 2; flex-wrap: wrap;
+}
+.cdBox {
+  min-width: 64px; padding: 10px 8px; border-radius: 16px; text-align: center;
+  background: rgba(255, 255, 255, .12); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .24);
+}
+.cdBox b { display: block; font-size: 24px; line-height: 1.1; color: #F7DA8C; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cdBox span { display: block; font-size: 11px; color: rgba(255, 255, 255, .88); margin-top: 3px; font-weight: 700; }
+.cdBanner .btn.gold { position: relative; z-index: 2; }
+@media (max-width: 640px) {
+  .cdBanner { padding: 16px; gap: 14px; }
+  .cdUnits { width: 100%; justify-content: space-between; gap: 6px; }
+  .cdBox { flex: 1; min-width: 56px; padding: 8px 4px; }
+  .cdBox b { font-size: 20px; }
+}
+
+/* ---------- 2b. Horizontal Featured Carousel ---------- */
+.carSection { margin-top: 22px; }
+.carHead {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px;
+}
+.carHead h2 { margin: 0; font-size: clamp(19px, 2.5vw, 23px); font-weight: 900; }
+.carBtns { display: flex; align-items: center; gap: 8px; }
+.carBtn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800;
+  display: grid; place-items: center; cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.carBtn:hover { background: var(--pale); border-color: var(--blue2); color: var(--blue); transform: scale(1.06); }
+.carTrack {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-behavior: smooth; padding: 4px 2px 12px;
+  scrollbar-width: thin; scrollbar-color: rgba(25, 130, 214, .35) transparent;
+}
+.carTrack::-webkit-scrollbar { height: 6px; }
+.carTrack::-webkit-scrollbar-thumb { background: rgba(25, 130, 214, .35); border-radius: 999px; }
+.carCard {
+  flex: 0 0 286px; scroll-snap-align: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+  box-shadow: 0 6px 20px rgba(10, 37, 64, .06);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.carCard:hover { transform: translateY(-3px); border-color: var(--blue2); box-shadow: 0 14px 30px rgba(10, 37, 64, .12); }
+.carThumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0A2540; }
+.carThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carThumb::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 24, 52, .05) 30%, rgba(6, 24, 52, .75) 100%);
+}
+.carThumb .carTag {
+  position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2;
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: rgba(255, 255, 255, .92); color: #0A2540;
+}
+.carThumb .carPlay {
+  position: absolute; bottom: 10px; inset-inline-end: 10px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--gold); color: #1B1505; display: grid; place-items: center;
+  font-size: 13px; font-weight: 900; box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+}
+.carBody { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.carBody h3 {
+  margin: 0; font-size: 15px; font-weight: 800; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.carBody small { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 640px) {
+  .carCard { flex: 0 0 248px; }
+  .carBtns { display: none; }
+}
+
+/* ---------- 3. Top-3 Podium (منصة الأوائل) & Highlights ---------- */
+.podiumCard {
+  background: linear-gradient(180deg, rgba(25, 130, 214, .06) 0%, var(--card) 58%);
+  border: 1px solid var(--line); border-radius: 24px; padding: 24px 20px 20px;
+  box-shadow: 0 10px 28px rgba(10, 37, 64, .06);
+}
+.podiumHead { text-align: center; margin-bottom: 20px; }
+.podiumHead h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+.podiumHead p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.podiumStage {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  align-items: end; max-width: 680px; margin: 0 auto;
+}
+.podSlot {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+}
+.podSlot.r1 { order: 2; }
+.podSlot.r2 { order: 1; }
+.podSlot.r3 { order: 3; }
+.podAvatar {
+  width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 24px; font-weight: 900; position: relative;
+  border: 3px solid var(--line); background: var(--pale); color: var(--blue-deep);
+  box-shadow: 0 8px 20px rgba(10, 37, 64, .12);
+}
+.podSlot.r1 .podAvatar {
+  width: 78px; height: 78px; font-size: 30px;
+  border-color: #E5B94C; background: linear-gradient(135deg, #FFF6D6, #F2D27A); color: #5B3E00;
+}
+.podSlot.r2 .podAvatar { border-color: #94A3B8; background: linear-gradient(135deg, #F1F5F9, #CBD5E1); color: #1E293B; }
+.podSlot.r3 .podAvatar { border-color: #CD8B5B; background: linear-gradient(135deg, #FCEEE3, #E6B994); color: #5C2F10; }
+.podSlot.openSlot .podAvatar {
+  background: transparent; border: 2px dashed var(--line); color: var(--muted); box-shadow: none;
+}
+.podCrown {
+  position: absolute; top: -18px; font-size: 22px; line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .2));
+}
+.podName { font-size: 14.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podPts { font-size: 13px; font-weight: 800; color: var(--blue); }
+body.dark .podPts { color: #7CC3FA; }
+.podPedestal {
+  width: 100%; border-radius: 14px 14px 8px 8px; padding: 12px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 900; color: #fff; font-size: 20px;
+}
+.podSlot.r1 .podPedestal { min-height: 108px; background: linear-gradient(180deg, #E2B446, #B07C1C); }
+.podSlot.r2 .podPedestal { min-height: 82px; background: linear-gradient(180deg, #64748B, #334155); }
+.podSlot.r3 .podPedestal { min-height: 66px; background: linear-gradient(180deg, #B97343, #7D4420); }
+.podSlot.openSlot .podPedestal {
+  background: var(--pale); color: var(--muted); border: 1.5px dashed var(--line);
+}
+.podPedestal small { font-size: 11px; font-weight: 700; opacity: .92; margin-top: 2px; }
+@media (max-width: 520px) {
+  .podiumCard { padding: 20px 10px 16px; }
+  .podiumStage { gap: 6px; }
+  .podSlot { min-width: 0; padding: 0 2px; }
+  .podSlot.r1 .podAvatar { width: 62px; height: 62px; font-size: 24px; }
+  .podAvatar { width: 50px; height: 50px; font-size: 20px; }
+  .podName { font-size: 12px; white-space: normal; line-height: 1.3; }
+  .podPts { font-size: 11.5px; }
+  .podPedestal { font-size: 16px; padding: 10px 4px; }
+  .podPedestal small { font-size: 10.5px; }
+}
+
+/* Highlights live metrics grid */
+.hlMetrics {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px;
+}
+.hlMetric {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px; text-align: center;
+  box-shadow: 0 6px 18px rgba(10, 37, 64, .05);
+}
+.hlMetric b { display: block; font-size: 26px; font-weight: 900; color: var(--blue-deep); line-height: 1.2; }
+body.dark .hlMetric b { color: #7CC3FA; }
+.hlMetric span { font-size: 13px; color: var(--muted); font-weight: 700; }
+@media (max-width: 720px) { .hlMetrics { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- 4. Theater/Cinema Mode & Lesson Thumbnails ---------- */
+.lecLayout.cinema {
+  grid-template-columns: 1fr !important;
+  max-width: 1120px; margin-inline: auto;
+}
+.lecLayout.cinema .lecSideCard { display: none !important; }
+.lecLayout.cinema .videoWrap {
+  background: #020812; border-radius: 18px; padding: 6px;
+  box-shadow: 0 24px 60px rgba(2, 10, 24, .48);
+}
+.lecLayout.cinema .lecMainCard {
+  background: var(--card);
+  border-color: rgba(25, 130, 214, .45);
+  box-shadow: 0 18px 46px rgba(2, 10, 24, .16);
+}
+.cinemaBtn.on {
+  background: #0A2540 !important; color: #F7DA8C !important; border-color: #E2B446 !important;
+}
+
+.partThumb {
+  position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 12px;
+  overflow: hidden; flex-shrink: 0; background: #0A2540;
+  border: 1px solid var(--line);
+}
+.partThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.partThumb .ptNum {
+  position: absolute; top: 4px; inset-inline-start: 4px;
+  background: rgba(10, 37, 64, .82); color: #fff;
+  font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+}
+.partThumb .ptDone {
+  position: absolute; bottom: 4px; inset-inline-end: 4px;
+  background: rgba(16, 185, 129, .95); color: #fff;
+  font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
+}
+@media (max-width: 520px) {
+  .partThumb { width: 88px; }
+}
+
+.lecThumbStrip {
+  width: 96px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+  flex-shrink: 0; position: relative; background: #0A2540; border: 1px solid var(--line);
+}
+.lecThumbStrip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lecThumbStrip span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(10, 37, 64, .45); color: #fff; font-weight: 900; font-size: 16px;
+}
+
+/* ---------- 4b. Quick Wrong-Questions Review Filters ---------- */
+.mFilterBar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;
+}
+.mPill {
+  border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.mPill:hover { border-color: var(--blue2); color: var(--blue); }
+.mPill.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.mCard {
+  background: var(--card); border: 1px solid var(--line); border-inline-start: 4px solid var(--red);
+  border-radius: 18px; padding: 16px 18px; margin-top: 12px;
+  box-shadow: 0 6px 18px rgba(10, 37, 64, .05);
+}
+.mCard.reviewed { border-inline-start-color: var(--green); }
+.mRevealBox {
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+  background: var(--pale); border: 1px solid var(--line); font-size: 14px; line-height: 1.65;
+}
+.mCardActions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+}
+
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin">
 <button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
@@ -1525,7 +1889,7 @@ body.dark .certMiniCard.ready {
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v94</span>
+<span>نسخة المنصة v95</span>
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -1552,9 +1916,119 @@ const SUB_META={
 };
 function subIconHtml(sub){const m=SUB_META[sub]||{cls:'',html:ICONS[sub]||'📚'};return `<span class="subTile ${m.cls}" aria-hidden="true">${m.html}</span>`}
 function subDesc(sub){return (SUB_META[sub]?.desc)||'دروس ومحاضرات مرتبة بالترتيب'}
+const SUB_COVERS={
+ 'العربي':'cover-ar.webp',
+ 'الإنجليزي':'cover-en.webp',
+ 'الرياضيات':'cover-math.webp',
+ 'العلوم المتكاملة':'cover-sci.webp',
+ 'التاريخ':'cover-hist.webp',
+ 'الفلسفة والمنطق':'cover-phil.webp'
+};
+const EXAM_DATE_ISO='2027-01-09T00:00:00+02:00';
+function subCover(sub){return SUB_COVERS[sub]||'cover-ar.webp'}
+function ytThumbUrl(id){return /^[A-Za-z0-9_-]{11}$/.test(String(id||''))?`https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`:''}
+function subjectBadgesHtml(sub){
+ const hasCustom=custom.some(c=>c.subject===sub);
+ const counts=SUBJECTS.map(s=>lessons().filter(l=>l.subject===s).length);
+ const myCnt=lessons().filter(l=>l.subject===sub).length;
+ const isTop=myCnt===Math.max(...counts);
+ return `<span class="cBadge free">مجاني</span>${hasCustom?'<span class="cBadge new">✨ مضاف حديثاً</span>':isTop?'<span class="cBadge top">📚 الأكثر دروساً</span>':''}`;
+}
+function examCountdownParts(){
+ const diff=Math.max(0,new Date(EXAM_DATE_ISO)-Date.now());
+ const d=Math.floor(diff/864e5);
+ const h=Math.floor((diff%864e5)/36e5);
+ const m=Math.floor((diff%36e5)/6e4);
+ const s=Math.floor((diff%6e4)/1e3);
+ return {d,h,m,s,done:diff===0};
+}
+let cdTimer=null;
+function countdownBannerHtml(ctaId='cdPlanBtn',ctaLabel='خطة المراجعة ←'){
+ const t=examCountdownParts();
+ return `<section class="cdBanner" aria-label="العد التنازلي لامتحانات الترم الأول">
+ <div class="cdInfo"><span class="cdPill">⏳ العد التنازلي للامتحانات • 9 يناير 2027</span>
+ <h3>${t.done?'بالتوفيق في امتحانات الترم الأول!':'باقي وقت ذهبي تقفّل فيه المنهج'}</h3>
+ <p>استعد يوم بيوم بشرح مرتب، واجبات، وامتحانات فورية مجانية بالكامل.</p></div>
+ <div class="cdUnits" id="cdUnits">
+ <div class="cdBox"><b data-cd="d">${t.d}</b><span>يوم</span></div>
+ <div class="cdBox"><b data-cd="h">${String(t.h).padStart(2,'0')}</b><span>ساعة</span></div>
+ <div class="cdBox"><b data-cd="m">${String(t.m).padStart(2,'0')}</b><span>دقيقة</span></div>
+ <div class="cdBox"><b data-cd="s">${String(t.s).padStart(2,'0')}</b><span>ثانية</span></div>
+ </div>
+ <button class="btn gold sm" type="button" id="${ctaId}">${ctaLabel}</button>
+ </section>`;
+}
+function bindCountdown(ctaId='cdPlanBtn',ctaFn=()=>go(profile?'study':'auth')){
+ clearInterval(cdTimer);
+ const b=document.getElementById(ctaId);if(b)b.onclick=ctaFn;
+ const tick=()=>{
+  const el=document.getElementById('cdUnits');if(!el){clearInterval(cdTimer);return}
+  const t=examCountdownParts();
+  el.querySelector('[data-cd="d"]').textContent=t.d;
+  el.querySelector('[data-cd="h"]').textContent=String(t.h).padStart(2,'0');
+  el.querySelector('[data-cd="m"]').textContent=String(t.m).padStart(2,'0');
+  el.querySelector('[data-cd="s"]').textContent=String(t.s).padStart(2,'0');
+ };
+ cdTimer=setInterval(tick,1000);
+}
+function featuredCarouselItems(){
+ const items=[];
+ custom.slice(0,4).forEach(l=>{
+  const lec=lectureOf(l);
+  items.push({id:l.id,sub:l.subject,title:l.title,tag:'✨ مضاف حديثاً',meta:`محاضرة ${lec?lec.no:1} • ${l.subject}`,cover:subCover(l.subject),thumb:ytThumbUrl(l.id)||subCover(l.subject)});
+ });
+ SUBJECTS.forEach(s=>{
+  const lecs=lecturesOf(s);
+  const target=lecs.find(lc=>profile&&lc.parts.some(p=>!profile.done.includes(p.id)))||lecs[0];
+  if(!target)return;
+  const first=target.parts[0];
+  if(items.some(x=>x.id===first.id))return;
+  items.push({id:first.id,sub:s,title:`المحاضرة ${target.no}: ${target.labels.join(' + ')}`,tag:s,meta:`${target.parts.length} أجزاء • واجب + امتحان`,cover:subCover(s),thumb:ytThumbUrl(first.id)||subCover(s)});
+ });
+ return items.slice(0,8);
+}
+function carouselHtml(title='محاضرات مميزة ليك'){
+ const items=featuredCarouselItems();
+ return `<section class="carSection" aria-label="${esc(title)}">
+ <div class="carHead"><h2>${esc(title)}</h2><div class="carBtns"><button class="carBtn" id="carPrev" type="button" aria-label="السابق">→</button><button class="carBtn" id="carNext" type="button" aria-label="التالي">←</button></div></div>
+ <div class="carTrack" id="carTrack">${items.map(it=>`<article class="carCard" data-car-open="${esc(it.id)}">
+ <div class="carThumb"><img src="${esc(it.thumb)}" alt="${esc(it.title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(it.cover)}'"><span class="carTag">${esc(it.tag)}</span><span class="carPlay" aria-hidden="true">▶</span></div>
+ <div class="carBody"><h3>${esc(it.title)}</h3><small>${esc(it.meta)}</small></div></article>`).join('')}</div></section>`;
+}
+function bindCarousel(){
+ const track=document.getElementById('carTrack');
+ const prev=document.getElementById('carPrev'),next=document.getElementById('carNext');
+ if(track){
+  if(prev)prev.onclick=()=>track.scrollBy({left:300,behavior:'smooth'});
+  if(next)next.onclick=()=>track.scrollBy({left:-300,behavior:'smooth'});
+ }
+ app.querySelectorAll('[data-car-open]').forEach(c=>c.onclick=()=>{if(!profile)return auth('in');openLesson(c.dataset.carOpen)});
+}
+function podiumHtml(rows,compact=false){
+ const list=(rows||[]).slice(0,3);
+ const slots=[1,2,3].map(rank=>{
+  const r=list[rank-1];
+  const medal=['🥇','🥈','🥉'][rank-1];
+  const init=r?esc(String(r.name||'ط').trim().charAt(0)||'ط'):'؟';
+  return `<div class="podSlot r${rank} ${r?'':'openSlot'}">
+   <div class="podAvatar">${rank===1&&r?'<span class="podCrown" aria-hidden="true">👑</span>':''}${init}</div>
+   <div class="podName" title="${r?esc(r.name):''}">${r?esc(r.name)+(r.me?' (أنت)':''):'مكان متاح'}</div>
+   <div class="podPts">${r?`⭐ ${r.points} نقطة`:'ابدأ التحدي'}</div>
+   <div class="podPedestal"><span>${medal} ${rank}</span><small>${r?`${r.done} درس`:'منافس منتظر'}</small></div>
+  </div>`;
+ });
+ const sub=list.length>=3?'أعلى 3 طلاب مسجلين حالياً حسب النقاط الحقيقية على المنصة.'
+  :list.length>0?'الترتيب بيتحدث مباشرة من حسابات الطلاب الحقيقية — كمّل دروسك عشان تحافظ على مركزك!'
+  :'الترتيب بيتحدث مباشرة من حسابات الطلاب المسجلين — سجّل دخولك وابدأ جمع النقاط.';
+ return `<section class="podiumCard ${compact?'mt':''}">
+ <div class="podiumHead"><h2>🏆 منصة الأوائل</h2><p>${sub}</p></div>
+ <div class="podiumStage">${slots.join('')}</div>
+ ${compact?`<div class="row center mt" style="justify-content:center"><button class="btn ghost sm" type="button" id="openBoardBtn">عرض الترتيب الكامل ←</button></div>`:''}
+ </section>`;
+}
 const $=s=>document.querySelector(s),app=$('#app');
 let authUser=null,profile=null,guest=false,custom=[],announcements=[],notes=[],board=[],settings=null;
-let view='landing',courseSubject=null,groupSubject=null,forumReplies=[],currentLesson=null,lectureTab='parts',test=null,quizState=null,supportTimer=null,notifItems=[],notifUnread=0,supportUnread=0,courseFilter='الكل';
+let view='landing',courseSubject=null,groupSubject=null,forumReplies=[],currentLesson=null,lectureTab='parts',test=null,quizState=null,supportTimer=null,notifItems=[],notifUnread=0,supportUnread=0,courseFilter='الكل',cinemaMode=false,mistakeFilter='الكل',mistakeStatus='all',mistakeOpen={};try{cinemaMode=localStorage.getItem('v95cinema')==='1'}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lessons=()=>SEED.concat(custom),isOwner=()=>!!authUser&&(authUser.email||'').toLowerCase()===OWNER_EMAIL,today=()=>new Date().toISOString().slice(0,10);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3800)}
@@ -1588,7 +2062,7 @@ function drawNotifications(){const panel=$('#notifPanel');buildNotifications();
  :'<div class="empty">لسه مفيش إشعارات 🌱</div>');
  $('#notifClose').onclick=()=>panel.hidden=true;
  panel.querySelectorAll('[data-notif]').forEach(b=>b.onclick=()=>{panel.hidden=true;const x=notifItems[+b.dataset.notif];if(x.sub){courseSubject=x.sub;groupSubject=x.sub}go(x.go)})}
-function blank(){return{done:[],doneAt:{},favs:[],notes:{},watch:[],points:0,streak:0,lastDay:null,quiz:{},hw:{},exam:{},mock:{},lectureHw:{},lectureExam:{},hwDrafts:{},examDrafts:{},resultHistory46:[],mistakes:[],fixedMistakeKeys:[],badges:[],daily:{},fixedMistakes:0,weeklyTarget:10,mode:'light',color:'#0ea5e9',sound:false,recentSearches:[],mockHistory:[],parentReportAt:null,botRemind:{next:true,review:true,newLesson:true},aiDaily:{}}}
+function blank(){return{done:[],doneAt:{},favs:[],notes:{},watch:[],points:0,streak:0,lastDay:null,quiz:{},hw:{},exam:{},mock:{},lectureHw:{},lectureExam:{},hwDrafts:{},examDrafts:{},resultHistory46:[],mistakes:[],fixedMistakeKeys:[],reviewedMistakeKeys:[],badges:[],daily:{},fixedMistakes:0,weeklyTarget:10,mode:'light',color:'#0ea5e9',sound:false,recentSearches:[],mockHistory:[],parentReportAt:null,botRemind:{next:true,review:true,newLesson:true},aiDaily:{}}}
 function ensure(p){const b=blank();for(const k in b)if(p[k]==null)p[k]=b[k];return p}
 function dataOf(p){const d={...p};delete d.name;delete d.email;delete d.points;return d}
 function localSave(){try{const k=guest?'p_guest':authUser?'p_user_'+authUser.id:null;if(k)localStorage.setItem(k,JSON.stringify(guest?profile:{savedAt:Date.now(),profile}))}catch(e){}}
@@ -1610,7 +2084,7 @@ function lectureState(lec){const watched=lec.parts.filter(p=>profile.done.includ
  const pct=Math.round((watched/lec.parts.length*.6+(hw?.passed?.2:hw?.1:0)+(ex?.passed?.2:ex?.1:0))*100);return{watched,hw,ex,pct}}
 function nextLesson(){return(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).find(l=>l&&!profile.done.includes(l.id))||lessons().find(l=>!profile.done.includes(l.id))||lessons()[0]}
 function examDays(){return Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00+02:00')-Date.now())/864e5))}
-function shell(next){view=next;clearInterval(supportTimer);const locked=!!test&&!test.submitted;
+function shell(next){view=next;clearInterval(supportTimer);clearInterval(cdTimer);const locked=!!test&&!test.submitted;
  const isPub=!profile||['landing','auth','verify'].includes(next);
  $('#topbar').style.display=locked?'none':'';$('#footer').style.display=locked?'none':'';
  const nav=$('#bottomNav');nav.hidden=isPub||locked;
@@ -1715,17 +2189,28 @@ function landing(){shell('landing');
  <h1>ذاكر بترتيب واضح،<br>من غير ما تتوه</h1>
  <p>كل مادة كورس، وكل محاضرة فيها شرح وواجب وامتحان وملخص. افتح، شاهد، سلّم، واعرف مستواك خطوة بخطوة — مجانًا بالكامل.</p>
  <div class="row"><button class="btn gold" id="startBtn">ابدأ أول محاضرة ←</button><button class="btn heroOutline" id="loginBtn">عندي حساب</button></div>
+ <div class="landHeroChips" aria-label="أبرز مميزات المنصة">
+ <span class="landHeroChip"><b>${SUBJECTS.length} مواد</b> أساسية كاملة</span>
+ <span class="landHeroChip"><b>${qs} سؤال</b> وتصحيح فوري</span>
+ <span class="landHeroChip"><b>100% مجاني</b> بدون اشتراك</span>
+ </div>
  </div></section>
- <div class="landFilterBar" aria-label="ملخص محتوى المنصة">
- <span>🎓 عام وبكالوريا • الترم الأول</span><i></i>
- <span>📚 ${totalLessons} درس</span><i></i>
- <span>🎬 ${lecs} محاضرة</span><i></i>
- <span>🧪 ${qs} سؤال</span><i></i>
- <span>⭐ ${SUBJECTS.length} مواد أساسية</span>
+ ${countdownBannerHtml('landCdBtn','ابدأ خطة المراجعة ←')}
+ <div class="hlMetrics" aria-label="إحصائيات المنصة المباشرة">
+ <div class="hlMetric"><b>${totalLessons}</b><span>درس فيديو مرتب</span></div>
+ <div class="hlMetric"><b>${lecs}</b><span>محاضرة متكاملة</span></div>
+ <div class="hlMetric"><b>${qs}</b><span>سؤال واجب وامتحان</span></div>
+ <div class="hlMetric"><b>مجاني</b><span>متاح بالكامل للجميع</span></div>
  </div>
  <div class="secHead" id="subjectsSection"><h2>المواد الدراسية</h2></div>
  <section class="coursesGrid">${SUBJECTS.map(s=>{const cnt=lessons().filter(l=>l.subject===s).length,lc=lecturesOf(s).length;
-  return `<article class="subCard" data-sub="${esc(s)}">${subIconHtml(s)}<div class="grow"><h3>${esc(s)}</h3><p>${esc(subDesc(s))}</p><span class="ctaLink">${lc} محاضرة • ${cnt} درس ←</span></div></article>`}).join('')}</section>
+  return `<article class="subCoverCard" data-sub="${esc(s)}">
+  <div class="coverMedia"><img src="${esc(subCover(s))}" alt="غلاف مادة ${esc(s)}">
+  <div class="coverBadges">${subjectBadgesHtml(s)}</div>
+  <div class="coverTitleRow">${subIconHtml(s)}<h3>${esc(s)}</h3></div></div>
+  <div class="coverBody"><p>${esc(subDesc(s))}</p>
+  <div class="coverStats"><span>🎬 ${lc} محاضرة</span><span>📖 ${cnt} درس</span></div>
+  <div class="coverCta"><span>افتح المادة</span><span>←</span></div></div></article>`}).join('')}</section>
  <div class="secHead"><h2>المنصة دي لمين وبوضوح كامل</h2></div>
  <section class="trustGrid">
  <article class="trustCard"><span class="trustIcon">🎓</span><div><h3>المسار والترم</h3><p>الصف الأول الثانوي (عام وبكالوريا)، الترم الأول 2026/2027. الست مواد الأساسية في مكان واحد مرتب. آخر تحديث للمحتوى: ديسمبر 2026.</p></div></article>
@@ -1750,7 +2235,7 @@ function landing(){shell('landing');
  $('#startBtn').onclick=()=>go(profile?'courses':'auth');
  $('#loginBtn').onclick=()=>auth('in');
  app.querySelectorAll('[data-sub]').forEach(c=>c.onclick=()=>{if(!profile)return auth('in');courseSubject=c.dataset.sub;go('course')});
- app.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>{if(!profile)return auth('in');go(b.dataset.hl)})}
+ bindCountdown('landCdBtn',()=>go(profile?'study':'auth'));app.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>{if(!profile)return auth('in');go(b.dataset.hl)})}
 function auth(mode,msg=''){shell('auth');const up=mode==='up';
  app.innerHTML=`<section class="authSplit">
  <div class="authFormSide">
@@ -1820,12 +2305,16 @@ function courseCard(s){const p=progress(s);const watched=(profile.watch||[]).map
  const nextLec=lecturesOf(s).find(lec=>lec.parts.some(x=>!profile.done.includes(x.id)));
  const lastTxt=watched?'آخر محاضرة: المحاضرة '+lectureOf(watched).no:(nextLec?'ابدأ من المحاضرة '+nextLec.no:'خلصت المادة 🏆');
  const lecsCount=lecturesOf(s).length;
- return `<article class="courseCard" data-course="${esc(s)}">
- <div class="courseTop">${subIconHtml(s)}<div class="grow"><h3>${esc(s)}</h3><p>${lecsCount} محاضرة • خلصت ${p.done}/${p.total} جزء</p></div></div>
+ return `<article class="courseCoverCard" data-course="${esc(s)}">
+ <div class="coverMedia"><img src="${esc(subCover(s))}" alt="غلاف ${esc(s)}">
+ <div class="coverBadges">${subjectBadgesHtml(s)}</div>
+ <span class="coverPct">${p.pct}%</span>
+ <div class="coverTitleRow">${subIconHtml(s)}<h3>${esc(s)}</h3></div></div>
+ <div class="coverBody"><p>${esc(subDesc(s))}</p>
  <div><span class="badge cur">▶️ ${lastTxt}</span></div>
  <div class="bar"><i style="width:${p.pct}%"></i></div>
- <div class="row between"><b style="color:var(--blue-deep)">${p.pct}% مكتمل</b><span class="small">${p.total-p.done} جزء متبقي</span></div>
- <button class="btn ghost sm wide" type="button">افتح الكورس ←</button></article>`}
+ <div class="coverStats"><span>🎬 ${lecsCount} محاضرة • ${p.done}/${p.total} جزء</span><span>متبقي ${p.total-p.done}</span></div>
+ <div class="coverCta"><span>افتح الكورس</span><span>←</span></div></div></article>`}
 function bindCourses(){app.querySelectorAll('[data-course]').forEach(c=>c.onclick=()=>{courseSubject=c.dataset.course;go('course')})}
 function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf(next);
  const recent=(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).filter(Boolean).slice(0,3);
@@ -1852,6 +2341,8 @@ function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf
  <div class="statCard"><div><h3>مواد نشطة</h3><div class="big">${SUBJECTS.length}</div><span class="sub">${lessons().length} درس متاح</span></div><span class="statIc" style="background:linear-gradient(140deg,#0A2540,#1D4E89)">📚</span></div>
  <div class="statCard"><div><h3>نقاطي</h3><div class="big">${profile.points||0}</div><span class="sub">مستوى ${Math.floor((profile.points||0)/200)+1}</span></div><span class="statIc" style="background:linear-gradient(140deg,#B5822A,#E6BA60)">⭐</span></div>
  <div class="statCard"><div><h3>أيام للامتحان</h3><div class="big">${examDays()}</div><span class="sub">على امتحانات الترم</span></div><span class="statIc" style="background:linear-gradient(140deg,#15803D,#22A65A)">⏳</span></div></div>
+ ${countdownBannerHtml('homeCdBtn','افتح خطة المذاكرة ←')}
+ ${carouselHtml('🔥 محاضرات مميزة ليك')}
  <div class="midRow"><section class="aiDash"><span class="aiTag">مساعد داخل المنصة</span><h2>مساعدك الذكي للمذاكرة</h2>
  <p>بيعتمد على ملخصات المنصة وتقدمك الفعلي — اسأل عن درس، أضعف مادة، غلطاتك، أو خطة اليوم.</p>
  <button class="aiAskFake" id="aiDashAsk" type="button">اسأل المساعد عن أي درس أو سؤال…</button>
@@ -1875,7 +2366,10 @@ function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf
  ${announcements.slice(0,2).map(a=>`<section class="card mt"><h3>📣 ${esc(a.title)}</h3><p class="muted">${esc(a.body)}</p><span class="small">${a.created_at?new Date(a.created_at).toLocaleString('ar-EG'):''}</span></section>`).join('')}
  ${recent.length?`<div class="secHead"><h2>كمّل من حيث وقفت</h2></div><div class="grid3">${recent.map(l=>`<article class="courseCard" data-open="${esc(l.id)}"><span class="badge" style="width:fit-content">${esc(l.subject)}</span><h3 style="margin:0;font-size:16px">${esc(l.title)}</h3><button class="btn ghost sm" type="button">افتح الدرس ←</button></article>`).join('')}</div>`:''}
  ${profile.lastDay!==today()?`<section class="card mt" style="border-color:var(--gold);background:var(--amber-bg)"><div class="row between"><div><h2 style="margin:0 0 4px">⏰ سلسلتك مستنياك</h2><p class="muted" style="margin:0">كمّل درس واحد النهارده عشان تحافظ على ${profile.streak||0} يوم 🔥، أو فعّل تذكيرات بوت تيليجرام.</p></div><div class="row"><button class="btn gold sm" id="homeNext2" type="button">▶️ كمّل درسك الجاي</button><a class="btn outline sm" href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">✈️ بوت التذكير</a></div></div></section>`:''}
+ ${podiumHtml(board,true)}
  <div class="secHead"><h2>كورساتك (${SUBJECTS.length} مواد)</h2></div><div class="coursesGrid">${SUBJECTS.map(courseCard).join('')}</div>`;
+ bindCountdown('homeCdBtn',()=>go('study'));bindCarousel();
+ const ob=$('#openBoardBtn');if(ob)ob.onclick=()=>go('leaderboard');
  const hn2=$('#homeNext2');if(hn2)hn2.onclick=()=>openLesson(next.id);
  $('#continueBtn').onclick=()=>openLesson(next.id);$('#studyBtn').onclick=()=>go('study');
  $('#allCourses').onclick=()=>go('courses');$('#allTests').onclick=()=>go('study');$('#addTaskBtn').onclick=()=>go('study');
@@ -1890,9 +2384,10 @@ function courses(){shell('courses');
  <p>الصف الأول الثانوي (عام وبكالوريا) — الترم الأول • ${lessons().length} درس في ${totalLecs} محاضرة مرتبة بالترتيب.</p>
  <div class="bannerTabs">${['الكل',...SUBJECTS].map(x=>`<button type="button" data-filter="${esc(x)}" class="${courseFilter===x?'on':''}">${esc(x)}</button>`).join('')}</div>
  </section>
- <div class="card mb"><label style="margin:0">ابحث عن درس أو موضوع<input id="search" placeholder="مثال: كان وأخواتها، الأعداد المركبة، الغلاف المائي…"></label><div id="searchOut" class="mt"></div></div>
+ ${carouselHtml('✨ أبرز المحاضرات المقترحة')}
+ <div class="card mb mt"><label style="margin:0">ابحث عن درس أو موضوع<input id="search" placeholder="مثال: كان وأخواتها، الأعداد المركبة، الغلاف المائي…"></label><div id="searchOut" class="mt"></div></div>
  <div class="coursesGrid">${SUBJECTS.filter(x=>courseFilter==='الكل'||x===courseFilter).map(courseCard).join('')}</div>`;
- bindCourses();
+ bindCourses();bindCarousel();
  app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{courseFilter=b.dataset.filter;courses()});
  $('#search').oninput=e=>{const q=e.target.value.trim(),out=$('#searchOut');if(q.length<2)return out.innerHTML='';
   const found=lessons().filter(l=>l.title.includes(q)||l.subject.includes(q)).slice(0,20);
@@ -1902,14 +2397,16 @@ function course(sub){if(!SUBJECTS.includes(sub))return courses();courseSubject=s
  const taskDone=lecs.reduce((a,l)=>a+(profile.lectureHw[l.key]?1:0)+(profile.lectureExam[l.key]?1:0),0),taskTotal=lecs.length*2;
  const overallTotal=p.total+taskTotal,overallDone=p.done+taskDone,overallPct=overallTotal?Math.round(overallDone/overallTotal*100):0;
  app.innerHTML=`<button class="chip mb" id="backCourses">→ كل الكورسات</button>
- <section class="pageBanner">
+ <section class="courseHeroCover">
+ <img class="chBg" src="${esc(subCover(sub))}" alt="" aria-hidden="true">
  <div class="row" style="gap:16px">${subIconHtml(sub)}<div><h1>كورس ${esc(sub)}</h1><p>${esc(subDesc(sub))}</p></div></div>
  <div class="bannerMeta"><span>🎬 ${lecs.length} محاضرة</span><span>📖 الشرح ${p.done}/${p.total}</span><span>✅ الواجب والامتحان ${taskDone}/${taskTotal}</span><span>📊 الإجمالي ${overallPct}%</span></div>
  <div class="bar mt" style="background:rgba(255,255,255,.22)"><i style="width:${overallPct}%;background:linear-gradient(90deg,var(--gold2),#fff)"></i></div>
  </section>
  <div class="secHead" style="margin-top:20px"><h2>المحاضرات بالترتيب</h2></div>
- <div class="grid2">${lecs.map(lec=>{const st=lectureState(lec);return`<article class="card lecture">
- <div class="num">${lec.no}</div><div class="grow"><h3 style="margin:0 0 4px">المحاضرة ${lec.no}</h3><p class="muted" style="margin:0 0 8px;font-size:13.5px">${esc(lec.labels.join(' + '))}</p>
+ <div class="grid2">${lecs.map(lec=>{const st=lectureState(lec);const fThumb=ytThumbUrl(lec.parts[0]?.id)||subCover(sub);
+ return`<article class="card lecture">
+ <div class="lecThumbStrip"><img src="${esc(fThumb)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(subCover(sub))}'"><span>${lec.no}</span></div><div class="grow"><h3 style="margin:0 0 4px">المحاضرة ${lec.no}</h3><p class="muted" style="margin:0 0 8px;font-size:13.5px">${esc(lec.labels.join(' + '))}</p>
  <div class="row"><span class="badge ${st.watched===lec.parts.length?'ok':''}">شرح ${st.watched}/${lec.parts.length}</span>
  <span class="badge ${st.hw?.passed?'ok':st.hw?'warn':''}">واجب ${st.hw?st.hw.score+'/'+st.hw.total:'لسه'}</span>
  <span class="badge ${st.ex?.passed?'ok':st.ex?'warn':''}">امتحان ${st.ex?st.ex.score+'/'+st.ex.total:'لسه'}</span></div>
@@ -1972,8 +2469,8 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
  :`<iframe class="video" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.id)}?rel=0" title="${esc(l.title)}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
  const watchedAll=st.watched===lec.parts.length;
  const sumsCount=BUILTIN_SUMMARIES.filter(x=>x.subject===l.subject).length;
- app.innerHTML=`<div class="row between mb"><button class="chip" id="backCourse">→ كورس ${esc(l.subject)}</button><button class="chip" id="favBtn">${fav?'⭐ محفوظ بالمحفوظات':'☆ احفظ الدرس'}</button></div>
- <div class="lecLayout">
+ app.innerHTML=`<div class="row between mb"><button class="chip" id="backCourse">→ كورس ${esc(l.subject)}</button><div class="row"><button class="chip cinemaBtn ${cinemaMode?'on':''}" id="cinemaBtn" type="button">${cinemaMode?'✕ خروج من وضع السينما':'🎬 وضع السينما'}</button><button class="chip" id="favBtn">${fav?'⭐ محفوظ بالمحفوظات':'☆ احفظ الدرس'}</button></div></div>
+ <div class="lecLayout ${cinemaMode?'cinema':''}" id="lecLayout">
  <aside class="card lecSide lecSideCard">
  <div class="lecSideHeader">${subIconHtml(l.subject)}<div><h3>${esc(l.subject)}</h3><small>المحاضرة ${lec.no} • جزء ${lec.parts.findIndex(p=>p.id===l.id)+1} من ${lec.parts.length}</small></div></div>
  <div class="row between"><span class="small">تقدم المحاضرة</span><b style="color:var(--blue-deep)">${st.pct}%</b></div>
@@ -1989,7 +2486,7 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
  <div class="lecTeacherMeta"><b>إعداد وتنظيم المحتوى</b>منصة الصف الأول الثانوي — إسلام سامح. الشروحات التعليمية مفتوحة ومجانية، والتقييمات والملخصات جوه المنصة.</div>
  </aside>
  <div>
- <section class="card" style="padding:18px">
+ <section class="card lecMainCard" style="padding:18px">
  <div class="row between mb" style="margin-bottom:10px"><div class="row"><span class="badge">${esc(l.subject)}</span><span class="badge cur">المحاضرة ${lec.no}</span></div><span class="small">${esc(lec.labels[lec.parts.findIndex(p=>p.id===l.id)]||'')}</span></div>
  <div class="videoWrap">${player}</div>
  <h1 style="font-size:clamp(20px,3vw,26px);margin:14px 0 10px">${esc(l.title)}</h1>
@@ -2013,6 +2510,9 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
  <section class="card" id="lecBody"></section>
  </div></div>`;
  $('#backCourse').onclick=()=>{courseSubject=l.subject;go('course')};
+ $('#cinemaBtn').onclick=()=>{cinemaMode=!cinemaMode;try{localStorage.setItem('v95cinema',cinemaMode?'1':'0')}catch(e){}
+  const lay=$('#lecLayout'),cb=$('#cinemaBtn');if(lay)lay.classList.toggle('cinema',cinemaMode);
+  if(cb){cb.classList.toggle('on',cinemaMode);cb.textContent=cinemaMode?'✕ خروج من وضع السينما':'🎬 وضع السينما'}};
  $('#favBtn').onclick=()=>{profile.favs=fav?profile.favs.filter(x=>x!==l.id):[...profile.favs,l.id];save();lecture(l)};
  const markDone=()=>{if(!profile.done.includes(l.id)){profile.done.push(l.id);profile.doneAt[l.id]=Date.now();profile.points=(profile.points||0)+10;toast('✅ خلصت الدرس +10 نقاط')}save(true);lecture(l)};
  $('#doneBtn').onclick=markDone;$('#doneBtnSide').onclick=markDone;
@@ -2022,10 +2522,11 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{lectureTab=b.dataset.tab;lecture(l)});
  app.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{const k=b.dataset.flow;if(k==='hw')return preTest(lec,'hw');if(k==='exam')return preTest(lec,'exam');lectureTab=k;lecture(l);setTimeout(()=>$('#lecBody')?.scrollIntoView({behavior:'smooth'}),60)});
  const body=$('#lecBody');
- if(lectureTab==='parts'){body.innerHTML='<h2>أجزاء المحاضرة</h2>'+lec.parts.map((p,i)=>`<div class="part"><div class="num">${i+1}</div>
+ if(lectureTab==='parts'){body.innerHTML='<h2>أجزاء المحاضرة</h2>'+lec.parts.map((p,i)=>{const th=ytThumbUrl(p.id)||subCover(l.subject),isDone=profile.done.includes(p.id);
+  return `<div class="part"><div class="partThumb"><img src="${esc(th)}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(subCover(l.subject))}'"><span class="ptNum">جزء ${i+1}</span>${isDone?'<span class="ptDone">✓</span>':''}</div>
   <div class="grow"><span class="badge">${esc(lec.labels[i])}</span><h3 style="margin:6px 0 2px">${esc(p.title)}</h3>
-  <p class="muted" style="margin:0">${profile.done.includes(p.id)?'✅ شاهدته':'لسه ما خلصتوش'}</p></div>
-  <button class="btn sm ${p.id===l.id?'ghost':''}" data-part="${esc(p.id)}">${p.id===l.id?'بيتعرض دلوقتي':'الدخول للدرس'}</button></div>`).join('');
+  <p class="muted" style="margin:0">${isDone?'✅ شاهدته':'لسه ما خلصتوش'}</p></div>
+  <button class="btn sm ${p.id===l.id?'ghost':''}" data-part="${esc(p.id)}">${p.id===l.id?'بيتعرض دلوقتي':'الدخول للدرس'}</button></div>`}).join('');
   body.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>openLesson(b.dataset.part))}
  else if(lectureTab==='tests'){syncResults();const card=(kind,title,mins,count,stored)=>{const hist=attemptsFor(lec,kind),r=hist[0]||stored;
    const earned=hist.reduce((a,h)=>a+(h.pointsEarned||0),0),maxPoints=count*5+(kind==='hw'?10:15);
@@ -2471,21 +2972,57 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
   if(r.error)return toast('معرفناش نبعت الرسالة');$('#groupText').value='';$('#groupAttach').value='';load()};load()}
 
 async function leaderboard(){shell('leaderboard');await loadBoard();
- app.innerHTML=`<section class="pageBanner"><h1>🏆 ترتيب الطلاب</h1><p>تنافس إيجابي بالنقاط والدروس المكتملة بين طلاب الصف الأول الثانوي.</p></section>
- <section class="card">${board.length?board.map((r,i)=>`<div class="rankItem ${r.me?'me':''}">
+ app.innerHTML=`<section class="pageBanner"><h1>🏆 ترتيب الطلاب</h1><p>تنافس إيجابي بالنقاط والدروس المكتملة بين طلاب الصف الأول الثانوي — بيانات حقيقية مباشرة من المنصة.</p></section>
+ <div class="mt">${podiumHtml(board,false)}</div>
+ <section class="card mt"><div class="row between mb"><h2 style="margin:0">القائمة الكاملة</h2><span class="badge">${board.length} طالب</span></div>
+ ${board.length?board.map((r,i)=>`<div class="rankItem ${r.me?'me':''}">
  <div class="num" style="width:40px;height:40px;font-size:15px">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>
  <div><b>${esc(r.name)} ${r.me?'<span class="badge gold">أنت</span>':''}</b><br><span class="small">خلص ${r.done} درس</span></div>
- <span class="pts">⭐ ${r.points} نقطة</span></div>`).join(''):'<div class="empty">لسه مفيش ترتيب</div>'}</section>`}
+ <span class="pts">⭐ ${r.points} نقطة</span></div>`).join(''):'<div class="empty">لسه مفيش ترتيب مسجل — سجّل دخولك وابدأ المذاكرة عشان تظهر هنا!</div>'}</section>`}
 function mistakes(){syncResults();shell('mistakes');
- app.innerHTML=`<section class="pageBanner"><h1>🎯 أخطائي للمراجعة</h1><p>أي سؤال غلط أو سيبته فاضي في واجب أو امتحان بييجي هنا تلقائيًا لحد ما تصلّحه.</p>
- <div class="bannerMeta"><span>🎯 ${profile.mistakes.length} غلطة للمراجعة</span><span>✅ ${profile.fixedMistakes||0} اتصلّحت</span><span>⭐ ${profile.points||0} نقطة</span></div></section>`+
- (profile.mistakes.length?`<button class="btn gold mb" id="fixMistakes">ابدأ امتحان من غلطاتي ←</button>
- <div class="tabs">${SUBJECTS.map(s=>{const n=profile.mistakes.filter(m=>m.subject===s).length;return n?`<button data-fixsubject="${esc(s)}">${ICONS[s]} ${esc(s)} (${n})</button>`:''}).join('')}</div>`+
- profile.mistakes.map(m=>`<section class="card review bad mt"><div class="row between"><span class="row"><span class="badge">${esc(m.subject||'')}</span>${m.source?`<span class="badge cur">${esc(m.source)}</span>`:''}</span>${m.at?`<span class="small">${new Date(m.at).toLocaleDateString('ar-EG')}</span>`:''}</div><h3 style="margin:10px 0 6px">${esc(m.q)}</h3>
- <p class="muted" style="margin:0">إجابتك: <b style="color:var(--red)">${esc(m.chosen||'—')}</b><br>الإجابة الصحيحة: <b style="color:var(--green)">${esc(m.correct||'')}</b>${m.why?'<br>💡 '+esc(m.why):''}</p></section>`).join('')
- :'<div class="empty">مفيش غلطات محتاجة مراجعة 🎉<br><button class="btn mt" id="fixMistakes">ابدأ تدريب من أضعف مادة</button></div>');
- const b=$('#fixMistakes');if(b)b.onclick=()=>startMistakeQuiz();
- app.querySelectorAll('[data-fixsubject]').forEach(x=>x.onclick=()=>startMistakeQuiz(x.dataset.fixsubject))}
+ profile.reviewedMistakeKeys=profile.reviewedMistakeKeys||[];
+ const revSet=new Set(profile.reviewedMistakeKeys);
+ const all=profile.mistakes||[];
+ const reviewedCnt=all.filter(m=>revSet.has(m.key)).length;
+ const pendingCnt=all.length-reviewedCnt;
+ const filtered=all.filter(m=>{
+  if(mistakeFilter!=='الكل'&&m.subject!==mistakeFilter)return false;
+  if(mistakeStatus==='pending'&&revSet.has(m.key))return false;
+  if(mistakeStatus==='reviewed'&&!revSet.has(m.key))return false;
+  return true;
+ });
+ app.innerHTML=`<section class="pageBanner"><h1>🎯 مراجعة أخطائي</h1><p>كل سؤال غلط أو سيبته فاضي في واجب أو امتحان بييجي هنا تلقائيًا مع فلترة سريعة وشرح مخفي للتدرّب قبل ما تشوف الإجابة.</p>
+ <div class="bannerMeta"><span>🎯 ${all.length} إجمالي</span><span>⏳ ${pendingCnt} محتاجة مراجعة</span><span>✅ ${reviewedCnt} تمت مراجعتها</span><span>🏆 ${profile.fixedMistakes||0} اتصلّحت بامتحان</span></div></section>`+
+ (all.length?`<div class="row between mb mt" style="gap:10px;flex-wrap:wrap">
+ <button class="btn gold" id="fixMistakes" type="button">ابدأ امتحان من غلطاتي${mistakeFilter!=='الكل'?' ('+esc(mistakeFilter)+')':''} ←</button>
+ <div class="mFilterBar" style="margin:0" role="group" aria-label="حالة المراجعة">
+ <button type="button" class="mPill ${mistakeStatus==='all'?'on':''}" data-mstatus="all">الكل (${all.length})</button>
+ <button type="button" class="mPill ${mistakeStatus==='pending'?'on':''}" data-mstatus="pending">محتاجة مراجعة (${pendingCnt})</button>
+ <button type="button" class="mPill ${mistakeStatus==='reviewed'?'on':''}" data-mstatus="reviewed">تمت مراجعتها (${reviewedCnt})</button>
+ </div></div>
+ <div class="mFilterBar" role="group" aria-label="تصفية حسب المادة">
+ <button type="button" class="mPill ${mistakeFilter==='الكل'?'on':''}" data-msub="الكل">كل المواد (${all.length})</button>
+ ${SUBJECTS.map(s=>{const n=all.filter(m=>m.subject===s).length;return n?`<button type="button" class="mPill ${mistakeFilter===s?'on':''}" data-msub="${esc(s)}">${ICONS[s]} ${esc(s)} (${n})</button>`:''}).join('')}
+ </div>`+
+ (filtered.length?filtered.map(m=>{const isRev=revSet.has(m.key),isOpen=!!mistakeOpen[m.key];
+  return `<article class="mCard ${isRev?'reviewed':''}">
+  <div class="row between"><span class="row"><span class="badge">${esc(m.subject||'')}</span>${m.source?`<span class="badge cur">${esc(m.source)}</span>`:''}${isRev?'<span class="badge ok">✓ تمت مراجعتها</span>':''}</span>${m.at?`<span class="small">${new Date(m.at).toLocaleDateString('ar-EG')}</span>`:''}</div>
+  <h3 style="margin:10px 0 6px;font-size:17px">${esc(m.q)}</h3>
+  ${isOpen?`<div class="mRevealBox">إجابتك السابقة: <b style="color:var(--red)">${esc(m.chosen||'—')}</b><br>الإجابة الصحيحة: <b style="color:var(--green)">${esc(m.correct||'')}</b>${m.why?'<br>💡 '+esc(m.why):''}</div>`:''}
+  <div class="mCardActions">
+  <button type="button" class="btn ghost sm" data-mreveal="${esc(m.key)}">${isOpen?'إخفاء الشرح':'👁️ اعرض الحل والشرح'}</button>
+  <button type="button" class="btn sm ${isRev?'ghost':''}" data-mtoggle="${esc(m.key)}">${isRev?'↩️ رجّعها للمراجعة':'✅ فهمتها'}</button>
+  ${m.lectureKey?`<button type="button" class="btn outline sm" data-mlec="${esc(m.lectureKey)}">🎬 ارجع للمحاضرة</button>`:''}
+  </div></article>`}).join(''):'<div class="empty mt">مفيش أسئلة مطابقة للفلتر ده 👍</div>')
+ :'<div class="empty mt">مفيش غلطات محتاجة مراجعة 🎉<br><button class="btn mt" id="fixMistakes">ابدأ تدريب من أضعف مادة</button></div>');
+ const b=$('#fixMistakes');if(b)b.onclick=()=>startMistakeQuiz(mistakeFilter==='الكل'?undefined:mistakeFilter);
+ app.querySelectorAll('[data-msub]').forEach(x=>x.onclick=()=>{mistakeFilter=x.dataset.msub;mistakes()});
+ app.querySelectorAll('[data-mstatus]').forEach(x=>x.onclick=()=>{mistakeStatus=x.dataset.mstatus;mistakes()});
+ app.querySelectorAll('[data-mreveal]').forEach(x=>x.onclick=()=>{const k=x.dataset.mreveal;mistakeOpen[k]=!mistakeOpen[k];mistakes()});
+ app.querySelectorAll('[data-mtoggle]').forEach(x=>x.onclick=()=>{const k=x.dataset.mtoggle;
+  profile.reviewedMistakeKeys=revSet.has(k)?profile.reviewedMistakeKeys.filter(z=>z!==k):[...profile.reviewedMistakeKeys,k];
+  save();mistakes()});
+ app.querySelectorAll('[data-mlec]').forEach(x=>x.onclick=()=>openLesson(x.dataset.mlec))}
 function certs(){shell('certs');
  app.innerHTML=`<section class="pageBanner"><h1>🏅 شهاداتي</h1><p>بتتفتح شهادة كل مادة مجانًا لما تخلص دروسها وواجباتها وامتحاناتها بنجاح.</p></section>
  <div class="coursesGrid">${SUBJECTS.map(s=>{const p=progress(s),lecs=lecturesOf(s);
@@ -2754,7 +3291,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=94;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=95;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
