@@ -276,6 +276,59 @@ body.dark .maintStatus{color:#7dd3fc}
 @media(min-width:900px){#maintBanner{bottom:22px}}
 @media(max-width:460px){.maintTimer .unit{min-width:76px}.maintTimer .unit b{font-size:42px}.maintScene{width:140px;height:140px}.maintScene .stu{font-size:76px}}
 @media(prefers-reduced-motion:reduce){.maintCard,.maintScene .stu,.maintScene .gear,.maintScene .wrench,.maintScene .spark,.maintTimer .colon{animation:none}}
+
+/* v87: merged approved design — clean white/sky + navy/gold + AI assistant */
+:root{--blue:#0ea5e9;--deep:#0369a1;--sky:#38bdf8;--pale:#e0f2fe;--line:#d7eafe;--navy:#0b2447;--gold:#f59e0b;--gold2:#fbbf24}
+body{background:radial-gradient(900px 420px at 90% -80px,rgba(56,189,248,.20),transparent 60%),radial-gradient(700px 360px at 0 18%,rgba(251,191,36,.13),transparent 55%),linear-gradient(180deg,#f4faff,#fff 46%,#f7fbff);color:#10233f}
+body.dark{background:radial-gradient(900px 420px at 90% -80px,rgba(14,165,233,.24),transparent 60%),radial-gradient(700px 360px at 0 18%,rgba(245,158,11,.10),transparent 55%),linear-gradient(180deg,#071426,#08111f 55%)}
+.top{background:rgba(255,255,255,.86);box-shadow:0 10px 34px rgba(11,36,71,.07)}body.dark .top{background:rgba(7,20,38,.88)}
+.brand{color:var(--navy)}body.dark .brand{color:#fff}.brand i{background:linear-gradient(135deg,var(--sky),var(--deep));color:#fff;box-shadow:0 10px 24px rgba(14,165,233,.35);border-radius:16px}
+.iconbtn,.chip{box-shadow:0 6px 18px rgba(11,36,71,.06)} .iconbtn:hover,.chip:hover{border-color:#7dd3fc;transform:translateY(-1px)}
+.btn{background:linear-gradient(135deg,#38bdf8,#0284c7);box-shadow:0 12px 26px rgba(2,132,199,.28)} .btn:hover{background:linear-gradient(135deg,#0ea5e9,#0369a1);transform:translateY(-1px)}
+.btn.ghost{background:#eaf6ff;color:#075985;box-shadow:none}.btn.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;box-shadow:0 12px 26px rgba(245,158,11,.30)}
+.card,.stat{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,252,255,.98));border:1px solid rgba(186,230,253,.9);border-radius:28px;box-shadow:0 16px 42px rgba(11,36,71,.075)}
+body.dark .card,body.dark .stat{background:linear-gradient(180deg,#10233f,#0d1d34);border-color:#24466d}
+.card h1,.card h2,.hero h1{color:var(--navy);letter-spacing:-.02em}body.dark .card h1,body.dark .card h2,body.dark .hero h1{color:#fff}
+.hero{position:relative}.hero h1{font-weight:800}.heroimg{border:6px solid #fff;box-shadow:0 28px 70px rgba(11,36,71,.20)}
+.mark{background:linear-gradient(transparent 58%,#fde68a 58%)}
+.stat b{background:linear-gradient(135deg,#0284c7,#0b2447);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.dark .stat b{background:linear-gradient(135deg,#7dd3fc,#fde68a);-webkit-background-clip:text;background-clip:text}
+.bar{background:#e2f2fd;height:9px}.bar i{background:linear-gradient(90deg,var(--sky),var(--deep),var(--gold2));border-radius:999px}
+.badge{background:#e0f2fe;color:#075985}.badge.warn{background:#fef3c7;color:#92400e}
+.course .ic{background:linear-gradient(135deg,#e0f2fe,#fef3c7);box-shadow:inset 0 0 0 1px #bae6fd}
+input,select,textarea{border-radius:16px!important}input:focus,select:focus,textarea:focus{outline:3px solid rgba(56,189,248,.28);border-color:#38bdf8!important}
+.bottom{background:rgba(255,255,255,.90);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 20px 50px rgba(11,36,71,.18);border-color:#bae6fd}
+.bottom button{border-radius:18px}.bottom button.on{background:linear-gradient(135deg,#0b2447,#0369a1);color:#fff;box-shadow:0 10px 24px rgba(11,36,71,.28)}
+body.dark .bottom{background:rgba(10,27,48,.92)}body.dark .bottom button.on{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#451a03}
+footer{background:linear-gradient(135deg,#071426,#0b2447 55%,#075985)}
+.qcard{border:2px solid #bae6fd!important;background:linear-gradient(180deg,#fff,#f0f9ff)!important;border-radius:26px!important;box-shadow:0 16px 38px rgba(11,36,71,.09)}
+body.dark .qcard{background:linear-gradient(180deg,#10233f,#0b1d33)!important}
+.opt{border-radius:20px!important}.opt:hover{border-color:#38bdf8!important;transform:translateX(-3px)}
+/* assistant */
+#aiFab{position:fixed;z-index:180;inset-inline-end:16px;bottom:calc(96px + env(safe-area-inset-bottom));border:0;border-radius:999px;min-height:58px;padding:10px 18px 10px 14px;display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#0b2447,#0284c7);color:#fff;font-weight:800;box-shadow:0 18px 42px rgba(11,36,71,.34);animation:aiFloat 3s ease-in-out infinite}
+#aiFab .face{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#fef3c7,#f59e0b);font-size:22px}
+#aiFab[hidden]{display:none!important}@keyframes aiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#aiPanel{position:fixed;z-index:190;inset-inline-end:14px;bottom:calc(166px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));max-height:min(640px,calc(100dvh - 190px));display:flex;flex-direction:column;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border:1px solid #bae6fd;border-radius:30px;box-shadow:0 30px 80px rgba(11,36,71,.30);overflow:hidden}
+#aiPanel[hidden]{display:none!important}body.dark #aiPanel{background:rgba(10,27,48,.97);border-color:#24466d}
+.aiHead{display:flex;gap:12px;align-items:center;padding:16px;background:linear-gradient(135deg,#0b2447,#075985);color:#fff}
+.aiHead .face{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(135deg,#fef3c7,#f59e0b);font-size:31px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.aiHead h2{margin:0;font-size:21px}.aiHead p{margin:2px 0 0;color:#bae6fd;font-weight:700}.aiHead button{margin-inline-start:auto}
+.aiBody{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.aiMsg{max-width:92%;padding:12px 14px;border-radius:20px;line-height:1.85;font-weight:700;white-space:pre-line}
+.aiMsg.bot{align-self:flex-start;background:#eaf6ff;color:#0b2447;border-start-start-radius:6px}
+.aiMsg.me{align-self:flex-end;background:linear-gradient(135deg,#0284c7,#0b2447);color:#fff;border-start-end-radius:6px}
+body.dark .aiMsg.bot{background:#12314f;color:#e0f2fe}
+.aiGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aiMini{background:#fff;border:1px solid #dbeafe;border-radius:18px;padding:11px;text-align:center}body.dark .aiMini{background:#10233f;border-color:#24466d}
+.aiMini b{display:block;color:#0369a1;font-size:19px}body.dark .aiMini b{color:#7dd3fc}.aiMini span{font-size:13px;color:var(--muted);font-weight:800}
+.aiActions{display:flex;flex-wrap:wrap;gap:8px}.aiActions button{border:1px solid #bae6fd;background:#fff;color:#075985;border-radius:999px;padding:9px 13px;font-weight:800;min-height:42px}
+body.dark .aiActions button{background:#10233f;color:#bae6fd;border-color:#24466d}.aiActions button:hover{background:#e0f2fe}
+.aiAsk{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card)}
+.aiAsk input{flex:1;min-width:0;border:1px solid var(--line);padding:12px;background:var(--card);color:inherit}.aiAsk button{flex:none}
+.v87aiHome{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#0b2447,#075985 58%,#0ea5e9)!important;color:#fff;border:0!important}
+.v87aiHome h2{color:#fff!important;margin:0 0 6px}.v87aiHome p{color:#dbeafe;line-height:1.9;margin:0}.v87aiHome .face{flex:none;width:76px;height:76px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(135deg,#fef3c7,#f59e0b);font-size:44px;box-shadow:0 16px 36px rgba(0,0,0,.25)}
+@media(min-width:900px){#aiFab{bottom:24px}#aiPanel{bottom:96px;max-height:calc(100dvh - 120px)}}
+@media(max-width:520px){#aiFab{padding:8px 13px 8px 9px;min-height:54px}#aiFab .lbl{font-size:14px}.v87aiHome{align-items:flex-start}.v87aiHome .face{width:60px;height:60px;font-size:35px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){#aiFab{animation:none}.opt:hover{transform:none}}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
@@ -284,7 +337,7 @@ body.dark .maintStatus{color:#7dd3fc}
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v86</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v87</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -1234,6 +1287,71 @@ async function maintPoll(){maintLastCheck=Date.now();
   maintSync()}catch(e){}}
 setInterval(()=>{maintPoll();maintSync()},15000);
 setInterval(maintSync,1000);
+
+
+/* v87: smart study assistant (real profile data, no new stored fields) */
+let aiOpen=false;
+function aiWeak(){return[...SUBJECTS].sort((a,b)=>progress(a).pct-progress(b).pct)[0]}
+function aiEnsure(){
+ if(document.querySelector('#aiFab'))return;
+ const fab=document.createElement('button');fab.id='aiFab';fab.hidden=true;fab.setAttribute('aria-label','افتح مساعد المذاكرة');
+ fab.innerHTML='<span class="face">🤖</span><span class="lbl">مساعدك</span>';document.body.appendChild(fab);
+ const panel=document.createElement('section');panel.id='aiPanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','مساعد المذاكرة');
+ panel.innerHTML=`<div class="aiHead"><div class="face">🤖</div><div><h2>مساعدك في المذاكرة</h2><p>عارف تقدمك وخطوتك الجاية</p></div><button class="iconbtn" id="aiClose" aria-label="إغلاق">✕</button></div>
+ <div class="aiBody" id="aiBody"></div>
+ <form class="aiAsk" id="aiForm"><input id="aiInput" placeholder="اسألني: أذاكر ايه؟ أضعف مادة؟" autocomplete="off"><button class="btn" type="submit">ابعت</button></form>`;
+ document.body.appendChild(panel);
+ fab.onclick=()=>{aiOpen=!aiOpen;panel.hidden=!aiOpen;if(aiOpen)aiRender()};
+ panel.querySelector('#aiClose').onclick=()=>{aiOpen=false;panel.hidden=true};
+ panel.querySelector('#aiForm').onsubmit=e=>{e.preventDefault();const inp=panel.querySelector('#aiInput');const q=inp.value.trim();if(!q)return;inp.value='';aiSay(q,'me');setTimeout(()=>aiAnswer(q),180)};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aiOpen){aiOpen=false;panel.hidden=true}});
+}
+function aiSay(text,who='bot'){const body=document.querySelector('#aiBody');if(!body)return;const d=document.createElement('div');d.className='aiMsg '+who;d.textContent=text;body.appendChild(d);body.scrollTop=body.scrollHeight;return d}
+function aiActions(){const body=document.querySelector('#aiBody');const box=document.createElement('div');box.className='aiActions';
+ [['▶️ أكمل درسي','next'],['🎯 درّبني','quiz'],['🧭 خطة النهارده','plan'],['🎯 أخطائي','mistakes'],['📄 الملخصات','summaries'],['💬 الدعم','support']].forEach(([label,act])=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=()=>aiDo(act);box.appendChild(b)});
+ body.appendChild(box);body.scrollTop=body.scrollHeight}
+function aiRender(){const body=document.querySelector('#aiBody');if(!body||!profile)return;
+ const next=nextLesson(),weak=aiWeak(),p=progress();
+ body.innerHTML=`<div class="aiGrid">
+  <div class="aiMini"><b>${p.pct}%</b><span>تقدمك الكلي</span></div>
+  <div class="aiMini"><b>${examDays()} يوم</b><span>على الامتحان</span></div>
+  <div class="aiMini"><b>${esc(weak)}</b><span>أضعف مادة دلوقتي</span></div>
+  <div class="aiMini"><b>${(profile.mistakes||[]).length}</b><span>غلطة للمراجعة</span></div></div>`;
+ aiSay(`أهلاً ${profile.name||'يا بطل'} 👋\nخطوتك الجاية: ${next.subject} — ${next.title}\nنقاطك ${profile.points||0} • سلسلتك ${profile.streak||0} يوم. تحب نبدأ منين؟`);
+ aiActions()}
+function aiClosePanel(){aiOpen=false;const p=document.querySelector('#aiPanel');if(p)p.hidden=true}
+function aiDo(act){if(!profile)return;
+ if(act==='next'){aiClosePanel();openLesson(nextLesson().id)}
+ else if(act==='quiz'){aiClosePanel();startQuiz(aiWeak())}
+ else if(act==='plan'){const next=nextLesson(),weak=aiWeak();
+  aiSay(`خطة النهارده في ٣ خطوات:\n١) كمّل: ${next.subject} — ${next.title}\n٢) تدريب سريع في ${weak} (أضعف مادة)\n٣) راجع ${(profile.mistakes||[]).length} غلطة من أخطائي\nخلصهم واكسب نقاط وحافظ على سلسلتك 🔥`);aiActions()}
+ else{aiClosePanel();go(act)}}
+function aiAnswer(q){const t=q.replace(/[ً-ٰٟ]/g,'');
+ if(/سلام|اهلا|ازيك|هاي/.test(t))aiSay('أهلاً بيك 👋 جاهز نذاكر؟ دوس «أكمل درسي» أو اسألني أذاكر ايه.');
+ else if(/اذاكر|أذاكر|ابدأ|اكمل|أكمل|درس|خطوه|خطوة|خطة|خطه/.test(t)){const n=nextLesson();aiSay(`ابدأ بده دلوقتي:\n${n.subject} — ${n.title}\nوبعده تدريب سريع في ${aiWeak()}.`)}
+ else if(/اضعف|أضعف|ضعيف|ماده|مادة/.test(t)){const w=aiWeak();aiSay(`أضعف مادة عندك دلوقتي ${w}، تقدمك فيها ${progress(w).pct}%.\nركز عليها النهارده بدرس وتدريب سريع.`)}
+ else if(/غلط|اخطاء|أخطاء/.test(t))aiSay(`عندك ${(profile.mistakes||[]).length} غلطة مستنية المراجعة. افتح «أخطائي» وحلها، اللي يتصلح بيختفي من عندك.`);
+ else if(/نقط|نقاط|سلسل|ستريك/.test(t))aiSay(`نقاطك ${profile.points||0} نقطة ⭐ وسلسلتك ${profile.streak||0} يوم 🔥\nكمّل درس النهارده عشان تزودهم.`);
+ else if(/امتحان|باقي|ايام|أيام/.test(t))aiSay(`باقي ${examDays()} يوم على الامتحان. أهم حاجة دلوقتي: درس كل يوم + مراجعة الغلطات، ومتسيبش ${aiWeak()} لآخر وقت.`);
+ else if(/ملخص/.test(t))aiSay('الملخصات موجودة في «الملخصات»، وفي ملفات كل درس هتلاقي ملخص المحاضرة. دوس زرار الملخصات تحت.');
+ else if(/شهاد/.test(t))aiSay('شهاداتك بتتفتح لما تخلص دروس وواجبات وامتحانات المادة. شوف تقدمك من «شهاداتي» في القائمة.');
+ else if(/دعم|مشكله|مشكلة|مساعده|مساعدة/.test(t))aiSay('لو في مشكلة في حسابك أو المنصة، ابعت للدعم من زرار «الدعم» وهيرد عليك جوه المنصة.');
+ else{const found=lessons().filter(l=>l.title.includes(q)||l.subject===q).slice(0,3);
+  if(found.length){aiSay('لقيت دول قريبين من سؤالك:\n'+found.map(l=>'• '+l.subject+' — '+l.title).join('\n')+'\nافتحهم من الكورسات أو البحث.')}
+  else aiSay('أنا مساعد مذاكرة جوه المنصة، أقدر أقولك تذاكر ايه، أضعف مادة، غلطاتك، نقاطك، وباقي كام يوم على الامتحان. جرّب تسألني: «أذاكر ايه؟»')}
+ aiActions()}
+function aiSync(){aiEnsure();const fab=document.querySelector('#aiFab'),panel=document.querySelector('#aiPanel');
+ const blocked=!profile||(test&&!test.submitted)||!!document.querySelector('#maintOverlay')||!!document.querySelector('#maintBanner')||['landing','auth','verify'].includes(view);
+ fab.hidden=blocked;if(blocked){aiOpen=false;panel.hidden=true}
+ if(profile&&view==='home'&&!document.querySelector('#v87aiHome')){
+  const first=document.querySelector('#app section.card');
+  if(first){const next=nextLesson(),card=document.createElement('section');card.className='card mt v87aiHome';card.id='v87aiHome';
+   card.innerHTML=`<div class="face">🤖</div><div class="grow"><h2>مساعدك جاهز يا ${esc((profile.name||'بطل').split(' ')[0])}</h2><p>خطوتك الجاية: ${esc(next.subject)} — ${esc(next.title)}<br>أضعف مادة: ${esc(aiWeak())} • باقي ${examDays()} يوم على الامتحان</p><div class="row mt"><button class="btn gold" id="v87aiOpen">كلّم المساعد</button><button class="btn ghost" id="v87aiNext">▶️ كمّل الدرس</button></div></div>`;
+   first.after(card);
+   card.querySelector('#v87aiOpen').onclick=()=>{aiOpen=true;document.querySelector('#aiPanel').hidden=false;aiRender()};
+   card.querySelector('#v87aiNext').onclick=()=>openLesson(nextLesson().id)}}}
+setInterval(aiSync,700);
 
 init();
 </script>
