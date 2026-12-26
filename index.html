@@ -1069,6 +1069,39 @@ th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: ri
 .notifitem small { display: block; color: var(--muted); font-weight: 600; }
 .modalback { position: fixed; inset: 0; z-index: 110; background: rgba(10, 37, 64, .54); display: grid; place-items: center; padding: 16px; }
 .modalbox { width: min(480px, 100%); background: var(--card); color: inherit; border-radius: 24px; padding: 24px; border: 1px solid var(--line); }
+/* v98: login success modal */
+.loginSuccessBack { z-index: 210; background: rgba(10, 37, 64, .48); }
+.loginSuccessBox {
+  width: min(560px, 100%); text-align: center; border-radius: 18px;
+  padding: 42px 34px 30px; box-shadow: 0 26px 70px rgba(10, 37, 64, .34);
+  animation: loginSuccessPop .32s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes loginSuccessPop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.loginSuccessCheck { width: 118px; height: 118px; margin: 0 auto 18px; display: block; }
+.loginSuccessCheck circle {
+  fill: rgba(34, 197, 94, .07); stroke: #B9E7C6; stroke-width: 3;
+  stroke-dasharray: 290; stroke-dashoffset: 290; animation: loginCheckDraw .55s ease forwards;
+}
+.loginSuccessCheck path {
+  fill: none; stroke: #7ED957; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 70; stroke-dashoffset: 70; animation: loginCheckDraw .4s .3s ease forwards;
+}
+@keyframes loginCheckDraw { to { stroke-dashoffset: 0; } }
+.loginSuccessBox h2 { margin: 0 0 10px; font-size: clamp(25px, 5vw, 34px); font-weight: 900; }
+.loginSuccessBox p { margin: 0 0 30px; color: var(--muted); font-size: 17px; font-weight: 700; }
+.loginSuccessActions { display: flex; justify-content: flex-start; }
+.loginSuccessOk {
+  border: 0; border-radius: 12px; padding: 11px 34px; cursor: pointer;
+  background: linear-gradient(180deg, #7CD4FC, #38BDF8); color: #fff;
+  font: inherit; font-size: 17px; font-weight: 900;
+  box-shadow: 0 10px 24px rgba(56, 189, 248, .38), inset 0 0 0 2px rgba(255,255,255,.55);
+}
+.loginSuccessOk:hover { filter: brightness(1.05); }
+.loginSuccessOk:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 520px) {
+  .loginSuccessBox { padding: 34px 22px 24px; }
+  .loginSuccessCheck { width: 96px; height: 96px; }
+}
 .toastbox { position: fixed; z-index: 130; bottom: 92px; left: 50%; transform: translateX(-50%); width: min(500px, calc(100vw - 24px)); pointer-events: none; }
 .toast { background: var(--navy); color: #fff; border-radius: 16px; padding: 12px 18px; margin-top: 8px; font-weight: 800; text-align: center; box-shadow: 0 14px 32px rgba(10, 37, 64, .28); }
 
@@ -1929,7 +1962,7 @@ body.dark .authBack{color:#EDF5FC}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v97</span>
+<span>نسخة المنصة v98</span>
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2366,9 +2399,26 @@ function auth(mode,msg='',step=1,vals={}){shell('auth');const up=mode==='up';
    let email=ident.toLowerCase();
    if(!ident.includes('@')){const r=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});
     if(r.error)throw new Error('الدخول بالكود مش متاح دلوقتي، ادخل بالبريد الإلكتروني');if(!r.data)throw new Error('الكود ده مش موجود');email=String(r.data).toLowerCase()}
-   const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;await loadProfile(r.data.user);go('home')}
+   const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;await loadProfile(r.data.user);go('home');showLoginSuccess()}
   catch(e){btn.disabled=false;err.textContent=/[؀-ۿ]/.test(e.message||'')?e.message:authError(e)}}}
 
+function showLoginSuccess(){
+ if(document.querySelector('#maintOverlay')||document.querySelector('#loginSuccessModal'))return;
+ const back=document.createElement('div');back.className='modalback loginSuccessBack';back.id='loginSuccessModal';
+ back.innerHTML=`<section class="modalbox loginSuccessBox" role="dialog" aria-modal="true" aria-labelledby="loginSuccessTitle" aria-describedby="loginSuccessText">
+ <svg class="loginSuccessCheck" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M32 52 L45 65 L70 38"/></svg>
+ <h2 id="loginSuccessTitle">تم تسجيل الدخول بنجاح !</h2>
+ <p id="loginSuccessText">اضغط حسناً للإستمرار</p>
+ <div class="loginSuccessActions"><button class="loginSuccessOk" id="loginSuccessOk" type="button">حسناً</button></div>
+ </section>`;
+ document.body.appendChild(back);
+ const ok=back.querySelector('#loginSuccessOk');
+ const close=()=>{back.remove();document.removeEventListener('keydown',onKey,true)};
+ const onKey=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();close()}
+  else if(e.key==='Tab'){e.preventDefault();ok.focus()}};
+ ok.onclick=close;document.addEventListener('keydown',onKey,true);
+ setTimeout(()=>ok.focus(),30);
+}
 async function logout(){save(true);await flushSave();try{await sb.auth.signOut()}catch(e){}authUser=null;profile=null;guest=false;go('landing')}
 function courseCard(s){const p=progress(s);const watched=(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).find(l=>l&&l.subject===s);
  const nextLec=lecturesOf(s).find(lec=>lec.parts.some(x=>!profile.done.includes(x.id)));
@@ -3360,7 +3410,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=97;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=98;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
