@@ -501,6 +501,73 @@ body{background:#f3f6f8}
  body.dark .dashCard,body.dark .statCard,body.dark .contCard{background:#10233f;border-color:#24466d}
  body.dark .dashCard h2,body.dark .statCard .big,body.dark .contBody h3{color:#fff}
 }
+
+/* ===== v93: mobile text-overlap fix (Eslam: الكلام داخل في بعضه) ===== */
+@media(max-width:899px){
+ .topin{gap:6px;padding:8px 10px;flex-wrap:nowrap}
+ .brand span{display:none}
+ #coursesBtn{display:none}
+ #profileChip{display:none!important}
+ .streakPill{white-space:nowrap;font-size:12px;font-weight:800;background:var(--pale);border-radius:999px;padding:7px 10px}
+ .streakPill small{display:none}
+ #searchBtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:0;padding:0}
+ #searchBtn::after{content:"🔍";font-size:18px}
+ #pointsChip{max-width:86px;font-size:12px;padding:6px 9px}
+ .iconbtn{flex:0 0 42px;width:42px;min-height:42px}
+ /* bottom pill: only 5 primary buttons, rest live in the drawer (☰) */
+ .bottom{width:calc(100% - 16px);max-width:calc(100% - 16px);padding:6px;gap:2px}
+ .bottom button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11px;line-height:1.35;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bottom button span{display:block;font-size:19px;line-height:1.25}
+ .bottom button:nth-of-type(4),.bottom button:nth-of-type(5),.bottom button:nth-of-type(7),.bottom button:nth-of-type(8),.bottom button:nth-of-type(9),.bottom button:nth-of-type(11){display:none}
+ .navBadge{display:none}
+ .navBadge.hot{display:inline-block;padding:0 6px}
+ /* hero */
+ .dashHero{padding:20px 16px;gap:14px}
+ .dashHero h1{font-size:27px;line-height:1.45}
+ .dashHero p{font-size:15px;line-height:1.85;margin-bottom:16px}
+ .heroBtns{gap:8px}.heroBtns .btn{flex:1 1 140px;padding:12px 10px;font-size:15px;white-space:nowrap}
+ .heroVisual{flex-wrap:wrap;gap:10px;min-height:0}
+ .books{font-size:62px}
+ .ringCard{margin-inline-start:0;padding:12px 16px}
+ .achieve{padding:8px 12px;font-size:14px}
+ /* stats */
+ .statRow{gap:10px;margin-top:14px}
+ .statCard{padding:14px;gap:8px;min-width:0}
+ .statCard h3{font-size:14px;line-height:1.5}
+ .statCard .big{font-size:27px}
+ .statCard .sub,.statCard .up{font-size:12px}
+ .statIc{width:42px;height:42px;border-radius:12px;font-size:21px}
+ /* rows / cards */
+ .midRow,.botRow,.ownCharts,.ownMid,.certRow{gap:14px;margin-top:18px}
+ .dashCard{padding:16px}.dashCard h2{font-size:18px}
+ .aiDash{padding:18px}.aiDash h2{font-size:21px}
+ .contHead{flex-wrap:wrap;gap:6px}.contHead h2{font-size:19px}
+ .contTop{height:104px;font-size:44px}
+ .examRow,.taskRow{gap:9px}
+ .examRow b,.taskRow b{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+ .examRow small,.taskRow small{font-size:12px;line-height:1.6}
+ .whenPill{font-size:11px;padding:3px 8px}
+ .ownHead h1{font-size:24px;line-height:1.5}
+ .ownActions{width:100%}.ownActions .btn{flex:1 1 150px;padding:11px 8px;white-space:nowrap}
+ .donut{width:160px;height:160px}.donut i{width:100px;height:100px}
+ .leaderRow{gap:9px}.leaderRow b{overflow-wrap:anywhere}
+ /* generic text safety */
+ .card{padding:16px}
+ .lecture .grow,.part .grow{min-width:0}
+ .tabs button{padding:10px 13px;font-size:14px}
+ .qcard{padding:18px 14px;font-size:20px}
+ .opt{padding:13px;font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+ .hero h1{font-size:34px;line-height:1.4}.hero p{font-size:16px}
+ th,td{padding:9px 6px;font-size:13px}
+ .btn{white-space:normal;text-align:center;line-height:1.6}
+}
+@media(max-width:380px){
+ .streakPill{font-size:11px;padding:6px 8px}
+ #pointsChip{max-width:72px}
+ .dashHero h1{font-size:24px}
+ .statCard .big{font-size:24px}
+ .bottom button{font-size:10px}
+}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button>
@@ -511,7 +578,7 @@ body{background:#f3f6f8}
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v92</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v93</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -1480,7 +1547,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=92;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=93;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
