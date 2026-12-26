@@ -235,6 +235,47 @@ body.dark .v85goal{background:linear-gradient(135deg,#2a1f08,#3a2a0a);border-col
 .v85rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
 .v85rv.v85in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.v85rv{opacity:1;transform:none}html{scroll-behavior:auto}*{animation:none!important}}
+
+/* v86: premium maintenance countdown */
+#maintOverlay{position:fixed;inset:0;z-index:400;overflow:auto;display:grid;place-items:center;padding:22px 16px;background:radial-gradient(900px 480px at 85% -60px,rgba(63,199,243,.38),transparent 60%),radial-gradient(700px 420px at 5% 105%,rgba(251,191,36,.22),transparent 55%),linear-gradient(180deg,#f0f9ff,#fff 55%,#f7fbff)}
+body.dark #maintOverlay{background:radial-gradient(900px 480px at 85% -60px,rgba(14,165,233,.30),transparent 60%),radial-gradient(700px 420px at 5% 105%,rgba(245,158,11,.16),transparent 55%),linear-gradient(180deg,#0a1830,#08111f 60%)}
+.maintCard{width:min(640px,100%);text-align:center;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);border:1px solid #bae6fd;border-radius:36px;padding:34px 26px 28px;box-shadow:0 30px 80px rgba(3,105,161,.22);animation:maintIn .55s cubic-bezier(.22,1,.36,1)}
+body.dark .maintCard{background:rgba(13,26,44,.9);border-color:#2b4a6b}
+@keyframes maintIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.maintScene{position:relative;width:168px;height:168px;margin:0 auto 6px;display:grid;place-items:center}
+.maintScene .halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bae6fd,#3fc7f3 62%,#0ea5e9);box-shadow:0 24px 54px rgba(14,165,233,.42),inset 0 -14px 30px rgba(3,105,161,.28)}
+.maintScene .stu{position:relative;font-size:92px;line-height:1;filter:drop-shadow(0 12px 18px rgba(8,47,73,.28));animation:maintBob 2.6s ease-in-out infinite}
+@keyframes maintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.maintScene .gear{position:absolute;font-size:44px;animation:maintSpin 7s linear infinite;filter:drop-shadow(0 6px 10px rgba(8,47,73,.25))}
+.maintScene .g1{top:-6px;inset-inline-start:-14px}.maintScene .g2{bottom:2px;inset-inline-end:-16px;font-size:34px;animation-direction:reverse;animation-duration:5s}
+.maintScene .wrench{position:absolute;bottom:-4px;inset-inline-start:2px;font-size:40px;animation:maintBob 2.6s ease-in-out infinite reverse}
+.maintScene .spark{position:absolute;top:8px;inset-inline-end:0;font-size:26px;animation:maintBob 1.9s ease-in-out infinite}
+@keyframes maintSpin{to{transform:rotate(360deg)}}
+.maintCard h1{font-size:clamp(30px,6vw,44px);margin:10px 0 4px}
+.maintCard .maintMsg{color:var(--muted);font-size:18px;line-height:1.9;margin:0 auto;max-width:480px}
+.maintTimer{display:flex;justify-content:center;gap:10px;direction:ltr;margin:24px 0 6px}
+.maintTimer .unit{min-width:92px;background:linear-gradient(180deg,#0c2d4d,#082f49);color:#fff;border-radius:22px;padding:14px 8px 10px;box-shadow:0 16px 36px rgba(8,47,73,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+.maintTimer .unit b{display:block;font-size:52px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.maintTimer .unit span{display:block;margin-top:7px;font-size:13px;font-weight:800;color:#7dd3fc}
+.maintTimer .colon{align-self:center;font-size:42px;font-weight:800;color:var(--blue);animation:maintBlink 1s steps(1) infinite}
+@keyframes maintBlink{50%{opacity:.25}}
+.maintTimer .unit.tick b{animation:maintTick .3s ease}
+@keyframes maintTick{40%{transform:translateY(-4px) scale(1.06);color:#fde68a}}
+.maintBar{height:12px;background:var(--pale);border-radius:999px;overflow:hidden;margin:18px 4px 8px}
+.maintBar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--sky),var(--blue),#f59e0b);transition:width 1s linear}
+.maintSteps{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:800;color:var(--muted);margin:0 2px}
+.maintSteps span{flex:1;padding:7px 2px;border-radius:12px}
+.maintSteps span.on{background:var(--pale);color:var(--deep)}
+body.dark .maintSteps span.on{background:#12314f;color:#7dd3fc}
+.maintStatus{margin-top:16px;font-weight:800;color:var(--deep)}
+body.dark .maintStatus{color:#7dd3fc}
+.maintActions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.maintOwnerLink{background:none;border:0;color:var(--muted);font-weight:800;text-decoration:underline;margin-top:14px;min-height:44px}
+#maintBanner{position:fixed;bottom:96px;inset-inline:12px;z-index:390;max-width:640px;margin:auto;background:linear-gradient(135deg,#7c2d12,#b45309);color:#fff;border-radius:20px;padding:12px 16px;font-weight:800;box-shadow:0 18px 44px rgba(124,45,18,.4);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}
+#maintBanner button{background:#fff;color:#92400e;border:0;border-radius:999px;padding:8px 16px;font-weight:800;min-height:40px}
+@media(min-width:900px){#maintBanner{bottom:22px}}
+@media(max-width:460px){.maintTimer .unit{min-width:76px}.maintTimer .unit b{font-size:42px}.maintScene{width:140px;height:140px}.maintScene .stu{font-size:76px}}
+@media(prefers-reduced-motion:reduce){.maintCard,.maintScene .stu,.maintScene .gear,.maintScene .wrench,.maintScene .spark,.maintTimer .colon{animation:none}}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
@@ -243,7 +284,7 @@ body.dark .v85goal{background:linear-gradient(135deg,#2a1f08,#3a2a0a);border-col
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v85</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v86</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -333,6 +374,7 @@ function drawDrawer(){const box=$('#drawerBox');
   const lo=$('#logoutBtn');if(lo)lo.onclick=logout}
  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#drawer').classList.remove('open');go(b.dataset.go)})}
 function go(next){if(test&&!test.submitted)return toast('🔒 خلّص وسلّم الأول');
+ if(next!=='auth'&&maintGate())return;
  if(!profile&&!['landing','auth','help','verify'].includes(next))next='auth';
  ({landing,auth:()=>auth('in'),home,courses,course:()=>course(courseSubject),lecture:()=>lecture(currentLesson),study,summaries,groups,leaderboard,mistakes,certs,support,help,profile:profileView,owner,verify}[next]||home)()}
 $('#menuBtn').onclick=()=>$('#drawer').classList.add('open');
@@ -972,8 +1014,15 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
  <section class="card mt"><h2>➕ إضافة درس يوتيوب</h2><label>المادة<select id="lessonSub">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></label>
  <label>عنوان الدرس<input id="lessonTitle"></label><label>رابط أو كود يوتيوب<input id="lessonYt" dir="ltr"></label>
  <button class="btn" id="lessonAdd">ضيف الدرس</button></section>
- <section class="card mt"><h2>🛠️ وضع الصيانة</h2><p class="muted">${settings?.maintenance?'المنصة مقفولة على الطلاب دلوقتي':'المنصة مفتوحة للطلاب'}</p>
- <button class="btn ${settings?.maintenance?'gold':'red'}" id="maintBtn">${settings?.maintenance?'افتح المنصة':'اقفل للصيانة'}</button></section>
+ <section class="card mt"><h2>🛠️ وضع الصيانة والعداد</h2>
+ <p class="muted">${settings?.maintenance?'🔴 المنصة مقفولة على الطلاب دلوقتي وبيشوفوا شاشة العداد • باقي <b id="maintLeft">…</b>':'🟢 المنصة مفتوحة للطلاب'}</p>
+ <label>مدة القفل بالدقائق<input id="maintMins" type="number" min="1" max="240" value="10" inputmode="numeric"></label>
+ <div class="row" style="margin:8px 0">${[5,10,15,30,60].map(m=>`<button class="chip" data-maintmin="${m}">${m} دقيقة</button>`).join('')}</div>
+ <label>رسالة الطلاب<input id="maintMsg" maxlength="140" value="${esc(maintInfo().text)}"></label>
+ <div class="row mt"><button class="btn red" id="maintStart">${settings?.maintenance?'🔄 حدّث العداد من الأول':'🔒 اقفل للصيانة وابدأ العداد'}</button>
+ ${settings?.maintenance?'<button class="btn gold" id="maintOpen">✅ افتح المنصة دلوقتي</button>':''}
+ <button class="btn ghost" id="maintPreview">👀 شوف الشاشة زي الطالب</button></div>
+ <p class="small">انت كمالك هتفضل داخل عادي، والطلاب هيشوفوا العداد والمنصة هتفتح عندهم لوحدها أول ما تفتحها من هنا.</p></section>
  <section class="card mt"><h2>🛟 دعم الطلاب</h2><div id="ownerSupport">بنحمّل…</div></section>
  <section class="card mt"><h2>👥 الطلاب</h2><label>ابحث بالاسم أو الكود<input id="studentSearch"></label>
  <div class="scrollx"><table><thead><tr><th>الطالب</th><th>الكود</th><th>المحافظة</th><th>النقاط</th><th>إجراء</th></tr></thead>
@@ -994,9 +1043,19 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
   if(!title||!/^[A-Za-z0-9_-]{6,}$/.test(yt))return toast('اكتب عنوان ورابط يوتيوب صحيح');
   const r=await sb.from('custom_lessons').insert({title,subject:$('#lessonSub').value,youtube_id:yt});
   if(r.error)return toast('معرفناش نضيف الدرس');toast('✅ اتضاف الدرس');await loadPublic();owner()};
- $('#maintBtn').onclick=async()=>{const next=!settings?.maintenance;
-  const r=await sb.from('app_settings').upsert({id:1,maintenance:next,message:'المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨',updated_at:new Date().toISOString()}).select().single();
-  if(r.error)return toast('معرفناش نغير وضع الصيانة');settings=r.data;owner()};
+ app.querySelectorAll('[data-maintmin]').forEach(b=>b.onclick=()=>{$('#maintMins').value=b.dataset.maintmin});
+ $('#maintPreview').onclick=()=>showMaintenance(true);
+ const maintSave=async(maintenance,message,btn)=>{btn.disabled=true;
+  const r=await sb.from('app_settings').upsert({id:1,maintenance,message,updated_at:new Date().toISOString()}).select().single();
+  if(r.error){btn.disabled=false;return toast('معرفناش نغير وضع الصيانة')}
+  settings=r.data;maintSync();owner()};
+ $('#maintStart').onclick=e=>{const mins=Math.min(240,Math.max(1,parseInt($('#maintMins').value)||10));
+  const text=$('#maintMsg').value.trim()||'المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨';
+  const now=Date.now();maintSave(true,`[[maint:${now}|${now+mins*60000}]]${text}`,e.currentTarget)
+  .then(()=>toast('🔒 اتقفلت على الطلاب وبدأ العداد '+mins+' دقيقة'))};
+ const maintOpenBtn=$('#maintOpen');
+ if(maintOpenBtn)maintOpenBtn.onclick=e=>maintSave(false,$('#maintMsg').value.trim()||maintInfo().text,e.currentTarget)
+  .then(()=>toast('✅ المنصة فتحت للطلاب'));
  loadOwnerSupport()}
 async function loadOwnerSupport(){const box=$('#ownerSupport');if(!box)return;
  const r=await sb.from('support_messages').select('*').order('created_at',{ascending:false}).limit(300);
@@ -1028,8 +1087,9 @@ async function init(){
  if(settings?.maintenance){/* owner can still sign in; students see notice after login */}
  try{const r=await sb.auth.getSession();const user=r.data?.session?.user;
   if(user){await loadProfile(user);
-   if(settings?.maintenance&&!isOwner()){shell('home');app.innerHTML=`<section class="card auth" style="text-align:center"><div style="font-size:64px">🛠️</div><h1>المنصة بتتحدث دلوقتي</h1><p class="muted">${esc(settings.message||'ثواني وهنفتح بالنسخة الجديدة ✨')}</p></section>`;return}
+   if(maintGate())return;
    go('home');return}}catch(e){console.error(e)}
+ if(maintGate())return;
  landing()}
 sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1090,6 +1150,90 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   .observe(document.querySelector('#app'),{childList:true});
  enhance();
 })();
+
+
+/* v86: maintenance countdown — owner toggle via app_settings, timer encoded in message */
+let maintTickTimer=null,maintPollTimer=null,maintPreviewMode=false,maintLastCheck=0;
+function maintInfo(){const raw=String(settings?.message||'');
+ const m=raw.match(/\[\[maint:(\d+)\|(\d+)\]\]/);
+ const text=(m?raw.replace(m[0],''):raw).trim()||'المنصة بتتحدث دلوقتي، ثواني وهنفتح بالنسخة الجديدة ✨';
+ if(m)return{start:+m[1],end:+m[2],text};
+ const start=Date.parse(settings?.updated_at||'')||Date.now();
+ return{start,end:start+10*60000,text}}
+function maintFmt(ms){const t=Math.max(0,Math.ceil(ms/1000));
+ const h=Math.floor(t/3600),mi=Math.floor(t%3600/60),se=t%60;
+ return{h,mi,se,txt:(h?String(h).padStart(2,'0')+':':'')+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0')}}
+function maintGate(){maintSync();
+ if(settings?.maintenance&&!isOwner()){showMaintenance(false);return true}
+ hideMaintenance();return false}
+function hideMaintenance(){const o=document.querySelector('#maintOverlay');if(o)o.remove();
+ maintPreviewMode=false;clearInterval(maintTickTimer);maintTickTimer=null;document.title='منصة الصف الأول الثانوي'}
+function showMaintenance(preview){maintPreviewMode=!!preview;
+ if(document.querySelector('#maintOverlay')){maintRender();return}
+ const o=document.createElement('div');o.id='maintOverlay';o.setAttribute('role','alertdialog');
+ o.setAttribute('aria-label','المنصة بتتحدث');
+ o.innerHTML=`<section class="maintCard">
+  <div class="maintScene" aria-hidden="true"><div class="halo"></div><span class="gear g1">⚙️</span><span class="gear g2">⚙️</span><span class="stu">🧑‍🎓</span><span class="wrench">🔧</span><span class="spark">✨</span></div>
+  <span class="badge warn">🛠️ تحديث شغال دلوقتي</span>
+  <h1>المنصة بتتحدث<br><span class="mark">هترجع قريب</span></h1>
+  <p class="maintMsg" id="maintText"></p>
+  <div class="maintTimer" dir="ltr" aria-label="الوقت الباقي على فتح المنصة">
+   <div class="unit" id="maintH"><b>00</b><span>ساعة</span></div><div class="colon">:</div>
+   <div class="unit" id="maintM"><b>00</b><span>دقيقة</span></div><div class="colon">:</div>
+   <div class="unit" id="maintS"><b>00</b><span>ثانية</span></div></div>
+  <div class="maintBar"><i id="maintBarFill"></i></div>
+  <div class="maintSteps"><span data-step="0">🧰 بنجهز التحديث</span><span data-step="1">🚀 بنركّب النسخة الجديدة</span><span data-step="2">✅ بنراجع وهنفتح</span></div>
+  <p class="maintStatus" id="maintStatus" aria-live="polite">الصفحة هتفتح لوحدها أول ما نخلص، متعملش تحديث 🙏</p>
+  <div class="maintActions"><a class="btn ghost" href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">🤖 تابعنا على البوت</a>
+  ${preview?'<button class="btn" id="maintClosePreview">اقفل المعاينة</button>':''}</div>
+  ${preview?'':'<button class="maintOwnerLink" id="maintOwnerLogin">دخول المالك</button>'}
+ </section>`;
+ document.body.appendChild(o);
+ const close=o.querySelector('#maintClosePreview');if(close)close.onclick=hideMaintenance;
+ const login=o.querySelector('#maintOwnerLogin');
+ if(login)login.onclick=()=>{hideMaintenance();auth('in')};
+ maintRender();
+ clearInterval(maintTickTimer);maintTickTimer=setInterval(maintRender,250)}
+function maintRender(){const o=document.querySelector('#maintOverlay');if(!o)return;
+ const info=maintInfo(),now=Date.now(),left=info.end-now,f=maintFmt(left);
+ o.querySelector('#maintText').textContent=info.text;
+ [['#maintH',f.h],['#maintM',f.mi],['#maintS',f.se]].forEach(([sel,v])=>{
+  const unit=o.querySelector(sel),b=unit.querySelector('b'),txt=String(v).padStart(2,'0');
+  if(b.textContent!==txt){b.textContent=txt;unit.classList.remove('tick');void unit.offsetWidth;unit.classList.add('tick')}});
+ const total=Math.max(1,info.end-info.start),pct=Math.min(100,Math.max(0,(now-info.start)/total*100));
+ o.querySelector('#maintBarFill').style.width=pct+'%';
+ const step=left<=0?2:pct<40?0:pct<80?1:2;
+ o.querySelectorAll('.maintSteps span').forEach(el=>{
+  const i=+el.dataset.step;el.classList.toggle('on',i===step);
+  el.textContent=(i<step?'✅ ':'')+['🧰 بنجهز التحديث','🚀 بنركّب النسخة الجديدة','✅ بنراجع وهنفتح'][i]});
+ const status=o.querySelector('#maintStatus');
+ if(left<=0){status.textContent='⏳ العداد خلص، بنتأكد إن المنصة فتحت…';
+  if(!maintPreviewMode&&now-maintLastCheck>8000)maintPoll()}
+ else status.textContent='الصفحة هتفتح لوحدها أول ما نخلص، متعملش تحديث 🙏';
+ document.title='🛠️ المنصة بتتحدث • باقي '+f.txt}
+function maintSync(){ /* owner banner + live remaining in owner card */
+ let banner=document.querySelector('#maintBanner');
+ if(settings?.maintenance&&isOwner()){
+  if(!banner){banner=document.createElement('div');banner.id='maintBanner';
+   banner.innerHTML='<span id="maintBannerTxt"></span><button id="maintBannerGo">لوحة المالك</button>';
+   document.body.appendChild(banner);
+   banner.querySelector('#maintBannerGo').onclick=()=>go('owner')}
+  const left=maintInfo().end-Date.now();
+  banner.querySelector('#maintBannerTxt').textContent=
+   '🛠️ الصيانة شغالة على الطلاب • '+(left>0?'باقي '+maintFmt(left).txt:'العداد خلص، افتح المنصة');
+ }else if(banner)banner.remove();
+ const leftEl=document.querySelector('#maintLeft');
+ if(leftEl&&settings?.maintenance){const left=maintInfo().end-Date.now();
+  leftEl.textContent=left>0?maintFmt(left).txt:'العداد خلص'}}
+async function maintPoll(){maintLastCheck=Date.now();
+ try{const r=await sb.from('app_settings').select('*').eq('id',1).maybeSingle();
+  if(r.error||!r.data)return;
+  const was=!!settings?.maintenance;settings=r.data;
+  if(was&&!settings.maintenance&&!isOwner()){toast('✅ المنصة فتحت، أهلاً بيك');setTimeout(()=>location.reload(),700);return}
+  if(settings.maintenance&&!isOwner()&&view!=='auth'&&!(test&&!test.submitted))showMaintenance(false);
+  maintSync()}catch(e){}}
+setInterval(()=>{maintPoll();maintSync()},15000);
+setInterval(maintSync,1000);
 
 init();
 </script>
