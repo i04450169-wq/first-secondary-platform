@@ -1889,7 +1889,7 @@ body.dark .hlMetric b { color: #7CC3FA; }
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v95</span>
+<span>نسخة المنصة v96</span>
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2066,12 +2066,29 @@ function blank(){return{done:[],doneAt:{},favs:[],notes:{},watch:[],points:0,str
 function ensure(p){const b=blank();for(const k in b)if(p[k]==null)p[k]=b[k];return p}
 function dataOf(p){const d={...p};delete d.name;delete d.email;delete d.points;return d}
 function localSave(){try{const k=guest?'p_guest':authUser?'p_user_'+authUser.id:null;if(k)localStorage.setItem(k,JSON.stringify(guest?profile:{savedAt:Date.now(),profile}))}catch(e){}}
-let saveTimer=null;function save(now){if(!profile)return;localSave();if(guest||!authUser)return;clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,now?0:300)}
-async function flushSave(){if(!authUser||!profile||guest)return;
- const row={id:authUser.id,name:profile.name,points:profile.points||0,data:dataOf(profile),updated_at:new Date().toISOString(),student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null,governorate:profile.governorate||null};
- let r=await sb.from('profiles').upsert(row);
- if(r.error&&/student_code|parent_phone|governorate|column/i.test(r.error.message||'')){delete row.student_code;delete row.parent_phone;delete row.governorate;r=await sb.from('profiles').upsert(row)}
- if(r.error){console.error(r.error);toast('الحفظ على السيرفر اتأخر، تقدمك محفوظ على الجهاز')}}
+let saveTimer=null,saveInFlight=false,savePending=false,saveRetry=0,saveRetryTimer=null;
+function save(now){if(!profile)return;localSave();if(guest||!authUser)return;savePending=true;clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,now?0:300)}
+async function flushSave(){if(!authUser||!profile||guest||saveInFlight)return;
+ saveInFlight=true;savePending=false;saveRetryTimer=null;
+ try{
+  const row={id:authUser.id,name:profile.name,points:Math.round(profile.points||0),data:JSON.parse(JSON.stringify(dataOf(profile))),updated_at:new Date().toISOString(),student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null,governorate:profile.governorate||null};
+  let r=await sb.from('profiles').upsert(row);
+  if(r.error&&/student_code|parent_phone|governorate|column|schema cache/i.test(r.error.message||'')){delete row.student_code;delete row.parent_phone;delete row.governorate;r=await sb.from('profiles').upsert(row)}
+  if(r.error&&/jwt|token|auth|session|401|403|permission|row-level/i.test((r.error.message||'')+' '+(r.error.code||''))){
+   try{const sr=await sb.auth.refreshSession();if(sr.data?.session?.user)authUser=sr.data.session.user}catch(e){}
+   r=await sb.from('profiles').upsert(row)}
+  if(r.error)throw r.error;
+  saveRetry=0;localSave();
+ }catch(e){
+  savePending=true;
+  const delay=Math.min(30000,1000*Math.pow(2,saveRetry++));
+  clearTimeout(saveRetryTimer);saveRetryTimer=setTimeout(flushSave,delay);
+ }finally{
+  saveInFlight=false;
+  if(savePending&&!saveRetryTimer)saveTimer=setTimeout(flushSave,300)
+ }}
+addEventListener('online',()=>{if(savePending)flushSave()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){localSave();if(savePending)flushSave()}});
 function touch(){if(!profile)return;const t=today();if(profile.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);profile.streak=profile.lastDay===y?(profile.streak||0)+1:1;profile.lastDay=t;save()}}
 function progress(sub){const all=lessons().filter(l=>!sub||l.subject===sub),done=all.filter(l=>profile.done.includes(l.id)).length;return{done,total:all.length,pct:all.length?Math.round(done/all.length*100):0}}
 function partLabel(sub,p,i){if(sub!=='العربي')return'الجزء '+(i+1);const t=(p.title||'')+' '+(p.unit||'');
@@ -3291,7 +3308,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=95;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=96;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
@@ -3372,7 +3389,7 @@ const APP_VERSION=95;window.__APP_VERSION=APP_VERSION;
  addEventListener('scroll',()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;
   prog.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
   top.classList.toggle('show',scrollY>600&&!(test&&!test.submitted))},{passive:true});
- addEventListener('offline',()=>toast('📴 النت قطع، شغلك محفوظ على الجهاز'));
+ addEventListener('offline',()=>{localSave()});
  addEventListener('online',()=>toast('✅ النت رجع'));
  document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
