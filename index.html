@@ -179,6 +179,62 @@ body.dark .attachlink{background:#16283f;color:#bae6fd}
  body.nosidebar footer{margin-inline-start:0;width:100%}
  body.nosidebar .bottom{display:none!important}
 }
+
+/* v85: strongest polish — premium finish across every area */
+:root{--gold:#f59e0b;--shadow:0 10px 30px rgba(3,105,161,.10);--shadow2:0 18px 44px rgba(3,105,161,.16)}
+html{scroll-behavior:smooth}::selection{background:#bae6fd;color:#082f49}
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(63,199,243,.20),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(251,191,36,.10),transparent 55%),#f7fbff}
+body.dark{background:radial-gradient(900px 420px at 85% -80px,rgba(14,165,233,.18),transparent 60%),#08111f}
+.top{box-shadow:0 6px 24px rgba(3,105,161,.08)}
+.brand i{background:linear-gradient(135deg,var(--sky),var(--blue));box-shadow:0 8px 18px rgba(14,165,233,.35)}
+h1{letter-spacing:-.5px;line-height:1.35}h2{line-height:1.45}
+.card{box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:var(--shadow2);border-color:#bae6fd}body.dark .card:hover{border-color:#2b4a6b}}
+.btn{background:linear-gradient(135deg,#38bdf8,var(--blue) 55%,var(--deep));box-shadow:0 10px 22px rgba(14,165,233,.32);transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.btn:hover{background:linear-gradient(135deg,#38bdf8,var(--blue) 55%,var(--deep));filter:brightness(1.06);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}.btn.ghost{background:var(--pale);box-shadow:none;color:var(--deep)}body.dark .btn.ghost{background:#12283f;color:#7dd3fc}
+.btn.gold{background:linear-gradient(135deg,#fde68a,#fbbf24);box-shadow:0 10px 22px rgba(245,158,11,.30)}
+.btn.red{background:linear-gradient(135deg,#f87171,var(--red));box-shadow:0 10px 22px rgba(220,38,38,.28)}
+.chip,.iconbtn{transition:transform .15s ease,border-color .15s ease,background .15s ease}.chip:active,.iconbtn:active{transform:scale(.95)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(245,158,11,.65);outline-offset:2px}
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)!important;box-shadow:0 0 0 4px rgba(14,165,233,.18);outline:none}
+.stat{box-shadow:var(--shadow)}.stat b{background:linear-gradient(135deg,var(--deep),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+body.dark .stat b{background:linear-gradient(135deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;background-clip:text}
+.bar{background:var(--pale);overflow:hidden}.bar i{background:linear-gradient(90deg,var(--sky),var(--blue),var(--deep));border-radius:999px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.badge{box-shadow:inset 0 0 0 1px rgba(14,165,233,.18)}
+.tabs{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow);width:fit-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border-radius:999px;transition:all .2s ease}.tabs button.on{background:linear-gradient(135deg,#38bdf8,var(--deep));color:#fff;box-shadow:0 6px 16px rgba(14,165,233,.35)}
+.bottom{background:rgba(255,255,255,.92);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 18px 44px rgba(3,105,161,.22);border:1px solid var(--line)}
+body.dark .bottom{background:rgba(13,26,44,.92)}
+.bottom button{transition:all .2s ease;border-radius:16px}.bottom button.on{background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:var(--deep)}
+body.dark .bottom button.on{background:#12314f;color:#7dd3fc}
+.drawerbox{box-shadow:-18px 0 44px rgba(3,105,161,.20)}
+.heroimg{box-shadow:0 24px 54px rgba(3,105,161,.22)}
+.course .ic{filter:drop-shadow(0 8px 14px rgba(14,165,233,.25))}
+.qcard{box-shadow:var(--shadow)}.opt{transition:all .18s ease}@media(hover:hover){.opt:hover{border-color:#7dd3fc;transform:translateX(-3px)}}
+.timer{box-shadow:0 10px 24px rgba(220,38,38,.18)}
+.msg{box-shadow:0 6px 18px rgba(3,105,161,.08)}.msg.me{background:linear-gradient(135deg,#38bdf8,var(--deep))}
+.empty{background:linear-gradient(180deg,rgba(224,242,254,.55),transparent)}
+body.dark .empty{background:linear-gradient(180deg,rgba(18,49,79,.55),transparent)}
+.resulthero{background:linear-gradient(135deg,#7dd3fc,var(--sky) 55%,#38bdf8);box-shadow:var(--shadow2)}
+.toast{box-shadow:0 16px 38px rgba(8,47,73,.28)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#bae6fd;border-radius:999px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+#v85prog{position:fixed;top:0;inset-inline-start:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--blue));z-index:200;transition:width .1s linear}
+#v85top{position:fixed;bottom:96px;inset-inline-end:16px;z-index:85;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--deep);font-size:20px;font-weight:800;box-shadow:var(--shadow2);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s ease}
+#v85top.show{opacity:1;pointer-events:auto;transform:none}
+@media(min-width:900px){#v85top{bottom:24px}}
+.v85quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.v85quick button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:20px;padding:16px 6px;font-weight:800;box-shadow:var(--shadow);transition:all .2s ease;line-height:1.7}
+.v85quick button span{display:block;font-size:26px}
+@media(hover:hover){.v85quick button:hover{transform:translateY(-3px);border-color:#7dd3fc}}
+.v85quick button:active{transform:scale(.96)}
+@media(max-width:520px){.v85quick{grid-template-columns:repeat(2,1fr)}}
+.v85goal{margin-top:16px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #fde68a;color:#78350f;border-radius:20px;padding:14px 18px;font-weight:800;line-height:1.9}
+body.dark .v85goal{background:linear-gradient(135deg,#2a1f08,#3a2a0a);border-color:#6b4e12;color:#fde68a}
+.v85rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.v85rv.v85in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.v85rv{opacity:1;transform:none}html{scroll-behavior:auto}*{animation:none!important}}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin"><button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
 <button class="brand" id="brandBtn"><i>🎓</i><span>منصة أولى ثانوي</span></button><div class="spacer"></div>
@@ -187,7 +243,7 @@ body.dark .attachlink{background:#16283f;color:#bae6fd}
 <div class="drawer" id="drawer"><div class="drawerbox" id="drawerBox"></div></div>
 <section class="notifpanel" id="notifPanel" hidden aria-label="الإشعارات"></section>
 <main id="app"><div class="empty">بنجهز المنصة…</div></main><nav class="bottom" id="bottomNav" hidden></nav>
-<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v84</footer>
+<footer id="footer">منصة الصف الأول الثانوي<br><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام</a><br>نسخة المنصة v85</footer>
 <div class="toastbox" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 'use strict';
@@ -262,8 +318,8 @@ function examDays(){return Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00+0
 function shell(next){view=next;clearInterval(supportTimer);const locked=!!test&&!test.submitted;
  $('#topbar').style.display=locked?'none':'';$('#footer').style.display=locked?'none':'';
  const nav=$('#bottomNav');const noSide=!profile||locked||['landing','auth','verify'].includes(next);nav.hidden=noSide;document.body.classList.toggle('nosidebar',noSide);$('#pointsChip').hidden=!profile||['landing','auth','verify'].includes(next);$('#bellBtn').style.display=locked?'none':'';$('#searchBtn').style.display=locked?'none':'';const bb=$('#bellBadge');bb.hidden=locked||!notifUnread;bb.textContent=notifUnread>9?'9+':notifUnread;$('#notifPanel').hidden=true;
- if(profile){const pc=$('#pointsChip');pc.textContent='⭐ '+(profile.points||0)+' نقطة';pc.style.cursor='pointer';pc.title='محفظة النقاط';pc.onclick=()=>render('profile')}
- document.body.classList.toggle('dark',profile?.mode==='dark'||(!profile&&localStorage.getItem('v78mode')||localStorage.getItem('v77mode')==='dark'));
+ if(profile){const pc=$('#pointsChip');pc.textContent='⭐ '+(profile.points||0)+' نقطة';pc.style.cursor='pointer';pc.title='محفظة النقاط';pc.onclick=()=>go('profile')}
+ document.body.classList.toggle('dark',profile?profile.mode==='dark':(localStorage.getItem('v78mode')||localStorage.getItem('v77mode'))==='dark');
  $('#themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
  nav.innerHTML=[['home','🏠','الرئيسية',0],['courses','🎓','الكورسات',0],['study','🧭','مركز المذاكرة',1],['summaries','📄','الملخصات',1],['groups','👥','المنتدى',0],['mistakes','🎯','أخطائي',1],['certs','🏅','شهاداتي',1],['support','💬','الدعم',1],['profile','👤','حسابي',0]]
  .map(x=>`<button data-nav="${x[0]}" class="${x[3]?'deskonly ':''}${view===x[0]||(x[0]==='courses'&&['course','lecture'].includes(view))?'on':''}"><span>${x[1]}</span>${x[2]}</button>`).join('');
@@ -977,6 +1033,64 @@ async function init(){
  landing()}
 sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* v85 enhancements */
+(function(){
+ const prog=document.createElement('div');prog.id='v85prog';document.body.appendChild(prog);
+ const top=document.createElement('button');top.id='v85top';top.textContent='↑';top.setAttribute('aria-label','ارجع لفوق');
+ top.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(top);
+ addEventListener('scroll',()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;
+  prog.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
+  top.classList.toggle('show',scrollY>600&&!(test&&!test.submitted))},{passive:true});
+ addEventListener('offline',()=>toast('📴 النت قطع، شغلك محفوظ على الجهاز'));
+ addEventListener('online',()=>toast('✅ النت رجع'));
+ document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(e.key==='Escape'){document.querySelector('#drawer')?.classList.remove('open');const n=document.querySelector('#notifPanel');if(n)n.hidden=true}
+  if(e.key==='/'&&tag!=='input'&&tag!=='textarea'&&tag!=='select'){e.preventDefault();
+   if(test&&!test.submitted)return toast('🔒 خلّص وسلّم الأول');
+   if(!profile)return auth('in');courses();setTimeout(()=>document.querySelector('#search')?.focus(),60)}});
+ const norm85=t=>(t||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+ const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v85in');io.unobserve(x.target)}}),{threshold:.04}):null;
+ function countUp(el){if(el.dataset.v85c)return;const m=el.textContent.trim().match(/^(\d+)(%?)$/);if(!m)return;el.dataset.v85c=1;
+  const end=+m[1],suf=m[2];if(end<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/650);el.textContent=Math.round(end*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+ function enhance(){
+  document.querySelectorAll('#app .card,#app .stat,#app .empty').forEach(el=>{if(!el.dataset.v85r){el.dataset.v85r=1;el.classList.add('v85rv');io?io.observe(el):el.classList.add('v85in')}});
+  document.querySelectorAll('#app .stat b').forEach(countUp);
+  document.querySelectorAll('#app img').forEach(im=>{if(!im.classList.contains('heroimg')){im.loading='lazy';im.decoding='async'}});
+  document.querySelectorAll('a[target="_blank"]').forEach(a=>a.rel='noopener noreferrer');
+  const h1=document.querySelector('#app h1');if(h1)document.title=h1.textContent.trim().slice(0,60)+' | منصة أولى ثانوي';
+  const search=document.querySelector('#search');
+  if(search&&!search.dataset.v85){search.dataset.v85=1;search.oninput=e=>{const q=norm85(e.target.value),out=document.querySelector('#searchOut');if(!out)return;
+   if(q.length<2)return out.innerHTML='';
+   const found=lessons().filter(l=>norm85(l.title).includes(q)||norm85(l.subject).includes(q)).slice(0,20);
+   out.innerHTML=found.length?`<div class="card">${found.map(l=>`<div class="part"><div class="grow"><span class="badge">${esc(l.subject)}</span><br><b>${esc(l.title)}</b></div><button class="btn ghost" data-open="${esc(l.id)}">افتح</button></div>`).join('')}</div>`:'<div class="empty">مفيش دروس مطابقة، جرّب كلمة تانية 🔎</div>';
+   out.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open))}}
+  if(view==='home'&&profile&&!document.querySelector('#v85quick')){
+   const first=document.querySelector('#app section.card');
+   if(first){const weak=[...SUBJECTS].sort((a,b)=>progress(a).pct-progress(b).pct)[0];
+    const box=document.createElement('div');box.id='v85quick';
+    box.innerHTML=`<div class="v85goal">🎯 هدف النهارده: خلّص درس واحد${profile.mistakes?.length?' وراجع '+profile.mistakes.length+' غلطة':''} • أضعف مادة دلوقتي: ${esc(weak)}</div>
+    <div class="v85quick">
+     <button data-q="quiz"><span>🧪</span>تدريب سريع</button>
+     <button data-q="mistakes"><span>🎯</span>أخطائي</button>
+     <button data-q="summaries"><span>📄</span>الملخصات</button>
+     <button data-q="leaderboard"><span>🏆</span>الترتيب</button></div>`;
+    first.after(box);
+    box.querySelector('[data-q="quiz"]').onclick=()=>startQuiz(weak);
+    box.querySelectorAll('[data-q]').forEach(b=>{if(b.dataset.q!=='quiz')b.onclick=()=>go(b.dataset.q)})}}
+  if(view==='profile'&&profile?.studentCode&&!document.querySelector('#v85copy')){
+   const card=document.querySelector('#app section.card');
+   if(card){const b=document.createElement('button');b.id='v85copy';b.className='btn ghost';b.textContent='📋 انسخ كود الطالب';
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(profile.studentCode);toast('✅ اتنسخ الكود')}catch(e){toast('الكود: '+profile.studentCode)}};
+    card.appendChild(b)}}
+ }
+ let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;enhance()})})
+  .observe(document.querySelector('#app'),{childList:true});
+ enhance();
+})();
+
 init();
 </script>
 </body>
