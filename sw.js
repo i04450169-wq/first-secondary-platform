@@ -6,8 +6,8 @@
      once instead of an HTTP-cached old page); cache is offline fallback.
    - Only same-origin GETs are cached (never Supabase/API responses).
    - Version-probe requests (__vcheck) and sw.js are never cached. */
-const CACHE='platform-v99';
-const VERSION=99;
+const CACHE='platform-v100';
+const VERSION=100;
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET')return;
   let url;try{url=new URL(req.url)}catch(err){return}
   if(url.origin!==self.location.origin)return; /* API/CDN: straight to network */
-  if(url.searchParams.has('__vcheck')||url.pathname.endsWith('/sw.js')){
+  if(url.searchParams.has('__vcheck')||url.pathname.endsWith('/sw.js')||/index-v\d+-backup\.html$/.test(url.pathname)||/\.(sql|yml|yaml)$/.test(url.pathname)){
     e.respondWith(fetch(req.url,{cache:'no-store'}));return}
   const isPage=req.mode==='navigate'||url.pathname.endsWith('/')||url.pathname.endsWith('/index.html');
   e.respondWith((async()=>{

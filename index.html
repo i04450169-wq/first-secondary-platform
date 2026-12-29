@@ -1964,7 +1964,7 @@ body.dark .authBack{color:#EDF5FC}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v99</span>
+<span>نسخة المنصة v100</span>
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2146,7 +2146,7 @@ function save(now){if(!profile)return;localSave();if(guest||!authUser)return;sav
 async function flushSave(){if(!authUser||!profile||guest||saveInFlight)return;
  saveInFlight=true;savePending=false;saveRetryTimer=null;
  try{
-  const row={id:authUser.id,name:profile.name,points:Math.round(profile.points||0),data:JSON.parse(JSON.stringify(dataOf(profile))),updated_at:new Date().toISOString(),student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null,governorate:profile.governorate||null};
+  const row={id:authUser.id,name:profile.name,data:JSON.parse(JSON.stringify(dataOf(profile))),updated_at:new Date().toISOString(),student_code:profile.studentCode||null,parent_phone:profile.parentPhone||null,governorate:profile.governorate||null};
   let r=await sb.from('profiles').upsert(row);
   if(r.error&&/student_code|parent_phone|governorate|column|schema cache/i.test(r.error.message||'')){delete row.student_code;delete row.parent_phone;delete row.governorate;r=await sb.from('profiles').upsert(row)}
   if(r.error&&/jwt|token|auth|session|401|403|permission|row-level/i.test((r.error.message||'')+' '+(r.error.code||''))){
@@ -2162,6 +2162,8 @@ async function flushSave(){if(!authUser||!profile||guest||saveInFlight)return;
   saveInFlight=false;
   if(savePending&&!saveRetryTimer)saveTimer=setTimeout(flushSave,300)
  }}
+async function awardRpc(fn,args){if(guest||!authUser)return;try{const r=await sb.rpc(fn,args);
+ if(!r.error&&typeof r.data==='number'){profile.points=r.data;localSave();const pc=$('#pointsChip');if(pc)pc.textContent='⭐ '+profile.points+' نقطة'}}catch(e){}}
 addEventListener('online',()=>{if(savePending)flushSave()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){localSave();if(savePending)flushSave()}});
 function touch(){if(!profile)return;const t=today();if(profile.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);profile.streak=profile.lastDay===y?(profile.streak||0)+1:1;profile.lastDay=t;save()}}
@@ -2267,8 +2269,8 @@ function normalizePhone(v){let t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤
  if(t.startsWith('+20'))t='0'+t.slice(3);else if(t.startsWith('0020'))t='0'+t.slice(4);else if(t.startsWith('20')&&t.length===12)t='0'+t.slice(2);
  return /^01[0125]\d{8}$/.test(t)?t:null}
 function normalizeCode(v){let t=String(v||'').trim().toUpperCase().replace(/\s/g,'');if(t&&!t.startsWith('IS-'))t='IS-'+t.replace(/^IS/,'');return t}
-function genCode(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let x='IS-';for(let i=0;i<5;i++)x+=c[Math.floor(Math.random()*c.length)];return x}
-async function freshCode(){for(let i=0;i<8;i++){const code=genCode();try{const r=await sb.rpc('email_for_student_code',{code});if(!r.data)return code}catch(e){return code}}return genCode()}
+function genCode(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let x='IS-';for(let i=0;i<10;i++)x+=c[Math.floor(Math.random()*c.length)];return x}
+async function freshCode(){return genCode()}
 function authError(e){const m=(e?.message||'').toLowerCase();
  if(m.includes('invalid login'))return'الإيميل أو كلمة السر غلط';if(m.includes('already'))return'الإيميل ده مسجل قبل كده، سجل دخول';
  if(m.includes('password'))return'كلمة السر لازم 6 حروف على الأقل';if(m.includes('rate'))return'حاولت كتير، استنى شوية';return'حصلت مشكلة، حاول تاني'}
@@ -2635,7 +2637,7 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
   const lay=$('#lecLayout'),cb=$('#cinemaBtn');if(lay)lay.classList.toggle('cinema',cinemaMode);
   if(cb){cb.classList.toggle('on',cinemaMode);cb.textContent=cinemaMode?'✕ خروج من وضع السينما':'🎬 وضع السينما'}};
  $('#favBtn').onclick=()=>{profile.favs=fav?profile.favs.filter(x=>x!==l.id):[...profile.favs,l.id];save();lecture(l)};
- const markDone=()=>{if(!profile.done.includes(l.id)){profile.done.push(l.id);profile.doneAt[l.id]=Date.now();profile.points=(profile.points||0)+10;toast('✅ خلصت الدرس +10 نقاط')}save(true);lecture(l)};
+ const markDone=()=>{if(!profile.done.includes(l.id)){profile.done.push(l.id);profile.doneAt[l.id]=Date.now();profile.points=(profile.points||0)+10;awardRpc('award_lesson',{p_lesson:l.id});toast('✅ خلصت الدرس +10 نقاط')}save(true);lecture(l)};
  $('#doneBtn').onclick=markDone;$('#doneBtnSide').onclick=markDone;
  $('#pdfSumBtn').onclick=()=>{lectureTab='files';lecture(l);setTimeout(()=>$('#lecBody')?.scrollIntoView({behavior:'smooth'}),60)};
  const idx=lec.parts.findIndex(p=>p.id===l.id);$('#prevBtn').disabled=idx<=0;$('#nextBtn').disabled=idx>=lec.parts.length-1;
@@ -2779,7 +2781,7 @@ function submitTest(auto){if(!test||test.submitted)return;markTime();test.submit
  avgSec:total?Math.round(Object.values(test.qTimes||{}).reduce((a,x)=>a+x,0)/total):null,
  slowest:Object.entries(test.qTimes||{}).sort((a,b)=>b[1]-a[1])[0]?+Object.entries(test.qTimes||{}).sort((a,b)=>b[1]-a[1])[0][0]:null};
  result.bestScore=Math.max(score,old?.bestScore||old?.score||0);result.pointsEarned=Math.max(0,score-(old?.bestScore||old?.score||0))*5+((passed&&!old?.passed)?(kind==='hw'?10:15):0);
- profile.points=(profile.points||0)+result.pointsEarned;
+ profile.points=(profile.points||0)+result.pointsEarned;if(result.pointsEarned)awardRpc('award_lecture',{p_kind:kind,p_key:lec.key,p_score:score,p_total:total});
  (kind==='hw'?profile.lectureHw:profile.lectureExam)[lec.key]=result;
  profile.resultHistory46=[...(profile.resultHistory46||[]),result].slice(-200);
  delete(kind==='hw'?profile.hwDrafts:profile.examDrafts)[lec.key];
@@ -2887,7 +2889,7 @@ function finishQuiz(){if(!quizState||quizState.finished)return;quizState.finishe
   profile.mockHistory=[...(profile.mockHistory||[]),{subject:quizState.mockSubject,score,
    total:quizState.qs.length,at:Date.now()}].slice(-50)}
  else if(!quizState.mistakes)profile.quiz[quizState.subject]=Math.max(profile.quiz[quizState.subject]||0,score);
- profile.points=(profile.points||0)+score*2;save(true);shell('study');
+ profile.points=(profile.points||0)+score*2;awardRpc('award_quiz',{p_subject:SUBJECTS.includes(quizState.mockSubject||quizState.subject)?(quizState.mockSubject||quizState.subject):'أخطائي',p_score:score,p_total:quizState.qs.length});save(true);shell('study');
  app.innerHTML=`<section class="resulthero"><h1>${quizState.mock?'🏁 نتيجة الامتحان الشامل':'🎉 خلصت التدريب'}</h1><div class="pct">${Math.round(score/quizState.qs.length*100)}%</div><p><b>${score}/${quizState.qs.length}</b> • كسبت ⭐ ${score*2} نقطة • رصيدك ⭐ ${profile.points||0}</p></section>
  <div class="stats mt"><div class="stat"><b>${score}</b><span>✅ صح</span></div><div class="stat"><b>${quizState.qs.length-score-blank}</b><span>❌ غلط</span></div><div class="stat"><b>${blank}</b><span>⬜ غير محلول</span></div></div>
  ${quizState.mock?'<p class="muted">الغلطات اتضافت لقسم «أخطائي» عشان تراجعها 🎯</p>':''}
@@ -3157,16 +3159,16 @@ function certs(){shell('certs');
  <button class="btn sm" id="verifyCert">تحقق</button><div id="certOut" class="mt"></div></section>`;
  app.querySelectorAll('[data-cert]').forEach(b=>b.onclick=()=>issueCert(b.dataset.cert));
  $('#verifyCert').onclick=()=>verifyCert($('#certCode').value.trim().toUpperCase(),$('#certOut'))}
-async function issueCert(subject){const code='CERT-'+Math.random().toString(36).slice(2,8).toUpperCase();
- if(authUser&&!guest){const r=await sb.from('certificates').upsert({code,student_id:authUser.id,name:profile.name,subject,score:100,issued_at:new Date().toISOString()});
-  if(r.error)console.error(r.error)}
+async function issueCert(subject){let code='CERT-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ if(authUser&&!guest){await flushSave();const r=await sb.rpc('issue_certificate',{p_subject:subject});
+  if(r.error||!r.data){toast('معرفناش نصدر الشهادة، اتأكد إنك مخلص كل الشروط');return}code=r.data}
  shell('certs');app.innerHTML=`<section class="card auth" style="text-align:center"><div style="font-size:64px">🏆</div><h1>شهادة ${esc(subject)}</h1>
  <p class="muted">تشهد منصة الصف الأول الثانوي بأن</p><h2>${esc(profile.name)}</h2><p class="muted">أكمل كورس ${esc(subject)} بنجاح</p>
  <h2 dir="ltr">${code}</h2><button class="btn wide" onclick="window.print()">اطبع الشهادة</button>
  <button class="btn ghost wide mt" id="certBack">رجوع</button></section>`;$('#certBack').onclick=()=>go('certs')}
 async function verifyCert(code,out){if(!code)return;out.innerHTML='بنحقق…';
- const r=await sb.from('certificates').select('code,name,subject,score,issued_at').eq('code',code).maybeSingle();
- out.innerHTML=r.data?`<div class="empty">✅ شهادة صحيحة<br><b>${esc(r.data.name)}</b> • ${esc(r.data.subject)}<br>${new Date(r.data.issued_at).toLocaleDateString('ar-EG')}</div>`
+ const r=await sb.rpc('verify_certificate',{p_code:code});const row=Array.isArray(r.data)?r.data[0]:r.data;
+ out.innerHTML=row?`<div class="empty">✅ شهادة صحيحة<br><b>${esc(r.data.name)}</b> • ${esc(r.data.subject)}<br>${new Date(r.data.issued_at).toLocaleDateString('ar-EG')}</div>`
  :'<div class="empty">الكود ده مش موجود</div>'}
 function verify(){shell('verify');app.innerHTML=`<section class="card auth"><h1>التحقق من شهادة</h1>
  <label>الكود<input id="certCode" dir="ltr"></label><button class="btn wide" id="verifyCert">تحقق</button><div id="certOut" class="mt"></div></section>`;
@@ -3412,7 +3414,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=99;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=100;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
