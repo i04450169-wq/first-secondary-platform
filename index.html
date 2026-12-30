@@ -1989,7 +1989,7 @@ body.dark .ownPdfRow{background:#102842}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v103</span>
+<span>نسخة المنصة 1.03</span><!-- نسخة المنصة v104 -->
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -3487,7 +3487,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=103;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=104;const APP_VERSION_LABEL='1.03';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
@@ -3529,7 +3529,7 @@ const APP_VERSION=103;window.__APP_VERSION=APP_VERSION;
        if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})}
      const r=await fetch('index.html?__vcheck='+Date.now(),{cache:'no-store'});
      if(r.ok){const t=await r.text();
-       const m=t.match(/نسخة المنصة v(\d+)/);
+       const m=t.match(/نسخة المنصة v(\d+)/)||t.match(/APP_VERSION=(\d+)/);
        if(m&&+m[1]>APP_VERSION)applyUpdate(+m[1])}
    }catch(e){}finally{checking=false}
  }
