@@ -1923,6 +1923,31 @@ body.dark .authBack{color:#EDF5FC}
 .termsRow{display:flex;gap:9px;align-items:flex-start;background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;line-height:1.6}
 .termsRow input{width:20px;height:20px;flex:none;margin-top:2px}
 .supportFloat{position:fixed;inset-inline-start:16px;bottom:86px;z-index:60;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900;box-shadow:0 14px 30px rgba(10,37,64,.3);cursor:pointer}
+
+/* ===== v103 PDF summaries library ===== */
+.pdfHero{position:relative;overflow:hidden;border-radius:26px;padding:28px;margin:18px 0;color:#fff;background:linear-gradient(135deg,#0A2540,#0F62A8 58%,#1B82D1);box-shadow:var(--shadow2)}
+.pdfHero:after{content:"📄";position:absolute;inset-inline-end:8px;top:-28px;font-size:150px;opacity:.13;transform:rotate(-12deg)}
+.pdfHero h2{color:#fff;margin:0 0 8px;font-size:clamp(24px,4vw,36px);font-weight:900}
+.pdfHero p{margin:0;max-width:640px;color:#DCEEFF;line-height:1.9}
+.pdfGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin:18px 0 28px}
+.pdfCard{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);transition:.25s}
+.pdfCard:hover{transform:translateY(-5px);box-shadow:var(--shadow2)}
+.pdfCover{min-height:150px;padding:22px;color:#fff;background:linear-gradient(140deg,#7C2D12,#C2410C 55%,#D4A24C);position:relative}
+.pdfCover:after{content:"PDF";position:absolute;inset-inline-end:16px;bottom:12px;font-weight:900;letter-spacing:2px;opacity:.35}
+.pdfCover .pdfIc{font-size:42px;display:block;margin-bottom:10px}
+.pdfCover b{font-size:21px;line-height:1.6;display:block;max-width:85%}
+.pdfBody{padding:18px}
+.pdfMeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pdfMeta span{background:var(--pale);color:var(--blue-deep);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800}
+.pdfBody p{color:var(--muted);line-height:1.9;margin:0 0 16px}
+.pdfActions{display:flex;gap:10px;flex-wrap:wrap}
+.pdfActions .btn{flex:1;text-align:center;text-decoration:none}
+.sumSectionTitle{font-size:24px;font-weight:900;margin:26px 0 4px}
+.ownPdfList{display:grid;gap:10px;margin-top:14px}
+.ownPdfRow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--pale2);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+body.dark .pdfMeta span{background:#12365A;color:#A9D6FF}
+body.dark .ownPdfRow{background:#102842}
+@media(max-width:560px){.pdfHero{padding:22px}.pdfGrid{grid-template-columns:1fr}}
 </style></head><body class="nosidebar">
 <header class="top" id="topbar"><div class="topin">
 <button class="iconbtn" id="menuBtn" aria-label="القائمة">☰</button>
@@ -1964,7 +1989,7 @@ body.dark .authBack{color:#EDF5FC}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة v102</span>
+<span>نسخة المنصة v103</span>
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2997,14 +3022,21 @@ function drawQuiz(){shell('quiz');const q=quizState.qs[quizState.i],picked=quizS
    profile.fixedMistakeKeys=[...new Set([...(profile.fixedMistakeKeys||[]),key])];profile.fixedMistakes=(profile.fixedMistakes||0)+1}
   save(true);drawQuiz()});
  const n=$('#quizNext');if(n)n.onclick=()=>{if(quizState.i<quizState.qs.length-1){quizState.i++;drawQuiz();return}finishQuiz()}}
+const FEATURED_PDFS=[{title:'المهمة الأولى: محتوى التعبير',subject:'العربي',file_url:'taabeer-summary.pdf',desc:'المراجعة النهائية 2027 — التعليق والمقال والعناصر والشواهد لأهم موضوعات التعبير، منظمة في 14 صفحة.',pages:'14 صفحة',icon:'✍️'}];
+function pdfCard(x){const url=esc(safeHref(x.file_url));return `<article class="pdfCard"><div class="pdfCover"><span class="pdfIc">${esc(x.icon||'📄')}</span><b>${esc(x.title)}</b></div>
+ <div class="pdfBody"><div class="pdfMeta"><span>${esc(x.subject)}</span><span>PDF</span>${x.pages?`<span>${esc(x.pages)}</span>`:''}</div>
+ <p>${esc(x.desc||'ملخص منظم للمراجعة السريعة قبل الامتحان.')}</p>
+ <div class="pdfActions"><a class="btn" href="${url}" target="_blank" rel="noopener">👀 معاينة</a><a class="btn gold" href="${url}" download>⬇️ تنزيل</a></div></div></article>`}
 function summaries(){shell('summaries');
  app.innerHTML=`<section class="pageBanner"><h1>📄 مكتبة الملخصات</h1><p>ملخصات منظمة لكل مواد الصف الأول الثانوي للمراجعة السريعة قبل الامتحان.</p>
  <div class="bannerTabs"><button class="on" data-sum="الكل">الكل</button>${SUBJECTS.map(s=>`<button data-sum="${esc(s)}">${esc(s)}</button>`).join('')}</div></section><div id="sumOut"></div>`;
- const draw=f=>{const built=BUILTIN_SUMMARIES.filter(x=>f==='الكل'||x.subject===f),files=notes.filter(x=>f==='الكل'||x.subject===f);
-  $('#sumOut').innerHTML=`<div class="grid2">${built.map(x=>`<article class="card"><span class="badge">${esc(x.subject)}</span><h3 style="margin:8px 0">${esc(x.icon||'📝')} ${esc(x.title)}</h3>
-  <ul>${(x.points||[]).map(p=>`<li class="muted">${esc(p)}</li>`).join('')}</ul></article>`).join('')}
-  ${files.map(x=>`<article class="card"><span class="badge">${esc(x.subject)}</span><h3 style="margin:8px 0">${esc(x.title)}</h3>
-  <a class="btn sm" href="${esc(safeHref(x.file_url))}" target="_blank" rel="noopener">فتح الملخص ↗</a></article>`).join('')}</div>`};
+ const draw=f=>{const built=BUILTIN_SUMMARIES.filter(x=>f==='الكل'||x.subject===f);
+  const files=[...FEATURED_PDFS,...notes].filter(x=>f==='الكل'||x.subject===f);
+  $('#sumOut').innerHTML=`${files.length?`<section class="pdfHero"><h2>📚 ملخصات PDF جاهزة للمراجعة</h2><p>افتح الملخص على طول أو نزّله على موبايلك وذاكر منه في أي وقت، حتى من غير نت.</p></section>
+  <div class="pdfGrid">${files.map(pdfCard).join('')}</div>`:''}
+  <h2 class="sumSectionTitle">⚡ ملخصات سريعة</h2>
+  <div class="grid2">${built.map(x=>`<article class="card"><span class="badge">${esc(x.subject)}</span><h3 style="margin:8px 0">${esc(x.icon||'📝')} ${esc(x.title)}</h3>
+  <ul>${(x.points||[]).map(p=>`<li class="muted">${esc(p)}</li>`).join('')}</ul></article>`).join('')}</div>`};
  app.querySelectorAll('[data-sum]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-sum]').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw(b.dataset.sum)});draw('الكل')}
 function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(groupSubject)?groupSubject:SUBJECTS[0];let filter='all',msgType='سؤال';
  app.innerHTML=`<div class="forumHead">
@@ -3339,6 +3371,13 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
  <section class="card mt"><h2>➕ إضافة درس يوتيوب</h2><label>المادة<select id="lessonSub">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></label>
  <label>عنوان الدرس<input id="lessonTitle"></label><label>رابط أو كود يوتيوب<input id="lessonYt" dir="ltr"></label>
  <button class="btn" id="lessonAdd">ضيف الدرس</button></section>
+ <section class="card mt"><h2>📄 رفع ملخص PDF</h2>
+ <p class="muted">الملخص هيظهر للطلاب في «مكتبة الملخصات» ببطاقة معاينة وتنزيل. الحد الأقصى 20 ميجا.</p>
+ <label>المادة<select id="pdfSub">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></label>
+ <label>عنوان الملخص<input id="pdfTitle" placeholder="مثال: مراجعة النحو النهائية"></label>
+ <label>ملف PDF<input id="pdfFile" type="file" accept="application/pdf,.pdf"></label>
+ <button class="btn" id="pdfUpload">⬆️ ارفع الملخص</button>
+ <div class="ownPdfList" id="ownPdfList">${notes.length?notes.map(x=>`<div class="ownPdfRow"><div><b>${esc(x.title)}</b><br><span class="small">${esc(x.subject)}</span></div><span><a class="chip" href="${esc(safeHref(x.file_url))}" target="_blank" rel="noopener">فتح</a> <button class="chip" data-pdfdel="${x.id}">حذف</button></span></div>`).join(''):'<p class="muted">مفيش ملخصات مرفوعة لسه (ملخص التعبير ظاهر للطلاب كملخص مميز).</p>'}</div></section>
  <section class="card mt"><h2>🛠️ وضع الصيانة والعداد</h2>
  <p class="muted">${settings?.maintenance?'🔴 المنصة مقفولة على الطلاب دلوقتي وبيشوفوا شاشة العداد • باقي <b id="maintLeft">…</b>':'🟢 المنصة مفتوحة للطلاب'}</p>
  <label>مدة القفل بالدقائق<input id="maintMins" type="number" min="1" max="240" value="10" inputmode="numeric"></label>
@@ -3385,6 +3424,24 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
  const maintOpenBtn=$('#maintOpen');
  if(maintOpenBtn)maintOpenBtn.onclick=e=>maintSave(false,$('#maintMsg').value.trim()||maintInfo().text,e.currentTarget)
   .then(()=>toast('✅ المنصة فتحت للطلاب'));
+ $('#pdfUpload').onclick=async e=>{const title=$('#pdfTitle').value.trim(),file=$('#pdfFile').files[0];
+  if(!title||!file)return toast('اكتب العنوان واختار ملف PDF');
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))return toast('الملف لازم يكون PDF');
+  if(file.size>20*1024*1024)return toast('الملف أكبر من 20 ميجا');
+  const btn=e.currentTarget;btn.disabled=true;btn.textContent='⏳ بنرفع…';
+  const path='summaries/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.pdf';
+  const up=await sb.storage.from('lesson-notes').upload(path,file,{contentType:'application/pdf'});
+  if(up.error){btn.disabled=false;btn.textContent='⬆️ ارفع الملخص';return toast('معرفناش نرفع الملف')}
+  const url=sb.storage.from('lesson-notes').getPublicUrl(path).data.publicUrl;
+  const r=await sb.from('lesson_notes').insert({title,subject:$('#pdfSub').value,file_url:url,storage_path:path});
+  if(r.error){await sb.storage.from('lesson-notes').remove([path]);btn.disabled=false;btn.textContent='⬆️ ارفع الملخص';return toast('الملف اترفع بس معرفناش نسجله')}
+  toast('✅ اترفع الملخص وبقى ظاهر للطلاب');await loadPublic();owner()};
+ app.querySelectorAll('[data-pdfdel]').forEach(b=>b.onclick=async()=>{
+  const note=notes.find(x=>String(x.id)===b.dataset.pdfdel);if(!note)return;
+  const r=await sb.from('lesson_notes').delete().eq('id',note.id);
+  if(r.error)return toast('معرفناش نحذف الملخص');
+  if(note.storage_path)await sb.storage.from('lesson-notes').remove([note.storage_path]);
+  toast('🗑️ اتحذف الملخص');await loadPublic();owner()});
  loadOwnerSupport()}
 async function loadOwnerSupport(){const box=$('#ownerSupport');if(!box)return;
  const r=await sb.from('support_messages').select('*').order('created_at',{ascending:false}).limit(300);
@@ -3430,7 +3487,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=102;window.__APP_VERSION=APP_VERSION;
+const APP_VERSION=103;window.__APP_VERSION=APP_VERSION;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
