@@ -1991,7 +1991,7 @@ body.dark .ownPdfRow{background:#102842}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة 1.04</span><!-- نسخة المنصة v105 -->
+<span>نسخة المنصة 1.05</span><!-- نسخة المنصة v106 -->
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2167,9 +2167,9 @@ function buildNotifications(){const seen=profile?.notifSeenAt||0;notifItems=[];
  const bb=$('#bellBadge');if(bb){bb.hidden=!notifUnread||!!(test&&!test.submitted);bb.textContent=notifUnread>9?'9+':notifUnread}}
 async function loadNotifications(){supportUnread=0;forumReplies=[];
  if(authUser&&!guest){try{const r=await sb.from('lesson_comments').select('*').like('lesson_key','group:%').order('created_at',{ascending:false}).limit(200);
-  if(!r.error&&r.data){const mine=new Set(r.data.filter(c=>c.author_id===authUser.id).map(c=>String(c.id)));
-   forumReplies=r.data.filter(c=>c.author_id!==authUser.id).map(c=>{const m=String(c.body||'').match(/^\[رد: ([^\]]+)\]\s*/);
-    return m&&mine.has(m[1])?{subject:String(c.lesson_key).slice(6),author:c.author_name,text:String(c.body).slice(m[0].length),at:c.created_at}:null}).filter(Boolean)}}catch(e){}}
+  if(!r.error&&r.data){const mine=new Set(r.data.filter(c=>(c.user_id||c.author_id)===authUser.id).map(c=>String(c.id)));
+   forumReplies=r.data.filter(c=>(c.user_id||c.author_id)!==authUser.id).map(c=>{const m=String(c.body||'').match(/^\[رد: ([^\]]+)\]\s*/);
+    return m&&mine.has(m[1])?{subject:String(c.lesson_key).slice(6),author:c.name||c.author_name,text:String(c.body).slice(m[0].length),at:c.created_at}:null}).filter(Boolean)}}catch(e){}}
  if(authUser&&!guest){try{const q=isOwner()?sb.from('support_messages').select('id',{count:'exact',head:true}).eq('sender','student').eq('read_by_owner',false)
   :sb.from('support_messages').select('id',{count:'exact',head:true}).eq('student_id',authUser.id).eq('sender','owner').eq('read_by_student',false);
   const r=await q;if(!r.error)supportUnread=r.count||0}catch(e){}}
@@ -2735,13 +2735,13 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
 async function loadComments(key){const box=$('#comments');if(!box)return;
  const r=await sb.from('lesson_comments').select('*').eq('lesson_key',key).order('created_at',{ascending:true}).limit(200);
  box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل الأسئلة دلوقتي<br><button class="btn ghost mt" id="retryComments">حاول تاني</button></div>':r.data.length?r.data.map(c=>`<div class="part">
- <div class="grow"><b>${esc(c.author_name||'طالب')}</b><p>${esc(c.body)}</p><span class="small">${new Date(c.created_at).toLocaleString('ar-EG')}</span></div>
- ${(isOwner()||c.author_id===authUser?.id)?`<button class="chip" data-delcomment="${c.id}">حذف</button>`:''}</div>`).join('')
+ <div class="grow"><b>${esc(c.name||c.author_name||'طالب')}</b><p>${esc(c.body)}</p><span class="small">${new Date(c.created_at).toLocaleString('ar-EG')}</span></div>
+ ${(isOwner()||(c.user_id||c.author_id)===authUser?.id)?`<button class="chip" data-delcomment="${c.id}">حذف</button>`:''}</div>`).join('')
  :'<div class="empty">لسه مفيش أسئلة، كن أول واحد يسأل 🌱</div>';
  const rc=$('#retryComments');if(rc)rc.onclick=()=>loadComments(key);
  box.querySelectorAll('[data-delcomment]').forEach(b=>b.onclick=async()=>{await sb.from('lesson_comments').delete().eq('id',b.dataset.delcomment);loadComments(key)})}
 async function sendComment(key){if(guest)return toast('سجل دخول عشان تسأل');const body=$('#commentText').value.trim();if(!body)return toast('اكتب السؤال الأول');
- const r=await sb.from('lesson_comments').insert({lesson_key:key,author_id:authUser.id,author_name:profile.name,body});
+ const r=await sb.from('lesson_comments').insert({lesson_key:key,user_id:authUser.id,name:profile.name,body});
  if(r.error)return toast('معرفناش نبعت السؤال');$('#commentText').value='';loadComments(key)}
 function preTest(lec,kind){shell('lecture');syncResults();const qs=questionsFor(lec,kind),mins=kind==='hw'?15:20;
  const draft=(kind==='hw'?profile.hwDrafts:profile.examDrafts)[lec.key];
@@ -3107,15 +3107,15 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
   if(m){type=m[1];lesson=m[2]||null;attach=m[3]||null;body=body.slice(m[0].length)}
   if(attach&&!/^https?:\/\//i.test(attach))attach=null;
   return{...c,replyTo,type,lesson,attach,text:body}};
- const postHtml=(c,isReply)=>`<div class="${isReply?'msg':'postCard'} ${c.author_id===authUser?.id&&isReply?'me':''}">
+ const postHtml=(c,isReply)=>`<div class="${isReply?'msg':'postCard'} ${(c.user_id||c.author_id)===authUser?.id&&isReply?'me':''}">
   <div class="postMeta">
-  <span class="postAuthor"><span class="postAvatar">${esc((c.author_name||'ط').trim().charAt(0))}</span><span><b style="color:var(--text)">${esc(c.author_name||'طالب')}</b><br><small>${new Date(c.created_at).toLocaleString('ar-EG')}</small></span></span>
+  <span class="postAuthor"><span class="postAvatar">${esc((c.name||c.author_name||'ط').trim().charAt(0))}</span><span><b style="color:var(--text)">${esc(c.name||c.author_name||'طالب')}</b><br><small>${new Date(c.created_at).toLocaleString('ar-EG')}</small></span></span>
   <span class="row">${isReply?'<span class="badge cur">↩️ رد</span>':`<span class="badge ${c.type==='سؤال'?'warn':'ok'}">${c.type==='سؤال'?'❓ سؤال':'💡 مشاركة'}</span>`}${c.lesson?`<span class="badge">📚 ${esc(c.lesson)}</span>`:''}</span>
   </div>
   <div class="postBody">${esc(c.text)}</div>
   ${c.attach?`<a class="attachlink" href="${esc(safeHref(c.attach))}" target="_blank" rel="noopener noreferrer">📎 فتح المرفق</a>`:''}
   <div class="msgtools">${!isReply?`<button class="chip" data-reply="${c.id}">↩️ رد</button>`:''}
-  ${(isOwner()||c.author_id===authUser?.id)?`<button class="chip" data-delmsg="${c.id}">حذف</button>`:''}</div>
+  ${(isOwner()||(c.user_id||c.author_id)===authUser?.id)?`<button class="chip" data-delmsg="${c.id}">حذف</button>`:''}</div>
   ${!isReply?`<div class="replybox" id="reply-${c.id}" hidden><label>ردك<textarea maxlength="900" placeholder="اكتب ردك"></textarea></label>
   <button class="btn sm" data-sendreply="${c.id}">ابعت الرد</button></div>`:''}</div>`;
  const load=async()=>{$('#groupTitle').textContent='مناقشات '+subject;const box=$('#groupMsgs');box.innerHTML='<div class="empty">بنحمّل الرسائل…</div>';
@@ -3125,7 +3125,7 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
   const all=(r.data||[]).map(parse),tops=all.filter(c=>!c.replyTo),replies=all.filter(c=>c.replyTo);
   const byParent={};replies.forEach(c=>{(byParent[c.replyTo]=byParent[c.replyTo]||[]).push(c)});
   let shown=tops;
-  if(filter==='mine')shown=tops.filter(c=>c.author_id===authUser?.id);
+  if(filter==='mine')shown=tops.filter(c=>(c.user_id||c.author_id)===authUser?.id);
   if(filter==='open')shown=tops.filter(c=>c.type==='سؤال'&&!(byParent[String(c.id)]||[]).length);
   box.innerHTML=shown.length?shown.map(c=>postHtml(c,false)
    +((byParent[String(c.id)]||[]).length?`<div class="replies">${byParent[String(c.id)].map(x=>postHtml(x,true)).join('')}</div>`:'')).join('')
@@ -3134,7 +3134,7 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
    if(el){el.hidden=!el.hidden;if(!el.hidden)el.querySelector('textarea')?.focus()}});
   box.querySelectorAll('[data-sendreply]').forEach(b=>b.onclick=async()=>{if(guest)return toast('سجل دخول عشان ترد');
    const ta=document.querySelector('#reply-'+b.dataset.sendreply+' textarea'),text=ta?.value.trim();if(!text)return toast('اكتب الرد الأول');
-   const r2=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,author_id:authUser.id,author_name:profile.name,body:'[رد: '+b.dataset.sendreply+'] '+text});
+   const r2=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,user_id:authUser.id,name:profile.name,body:'[رد: '+b.dataset.sendreply+'] '+text});
    if(r2.error)return toast('معرفناش نبعت الرد');toast('✅ اتبعت الرد');load()});
   box.querySelectorAll('[data-delmsg]').forEach(b=>b.onclick=async()=>{await sb.from('lesson_comments').delete().eq('id',b.dataset.delmsg);load()})};
  app.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{subject=b.dataset.group;groupSubject=subject;
@@ -3144,7 +3144,7 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
   if(attach&&!/^https?:\/\//i.test(attach))return toast('المرفق لازم يبدأ بـ https://');
   const lessonTitle=$('#groupLesson').value;
   const body='['+msgType+']'+(lessonTitle?' [درس: '+lessonTitle+']':'')+(attach?' [مرفق: '+attach+']':'')+' '+text;
-  const r=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,author_id:authUser.id,author_name:profile.name,body});
+  const r=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,user_id:authUser.id,name:profile.name,body});
   if(r.error)return toast('معرفناش نبعت الرسالة');$('#groupText').value='';$('#groupAttach').value='';load()};load()}
 
 async function leaderboard(){shell('leaderboard');await loadBoard();
@@ -3492,7 +3492,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=105;const APP_VERSION_LABEL='1.04';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
+const APP_VERSION=106;const APP_VERSION_LABEL='1.05';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
