@@ -1991,7 +1991,7 @@ body.dark .ownPdfRow{background:#102842}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة 1.05</span><!-- نسخة المنصة v106 -->
+<span>نسخة المنصة 1.07</span><!-- نسخة المنصة v108 -->
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2116,10 +2116,10 @@ function podiumHtml(rows,compact=false){
  const slots=[1,2,3].map(rank=>{
   const r=list[rank-1];
   const medal=['🥇','🥈','🥉'][rank-1];
-  const init=r?esc(String(r.name||'ط').trim().charAt(0)||'ط'):'؟';
+  const init=r?esc(stripBidi(r.name||'ط').trim().charAt(0)||'ط'):'؟';
   return `<div class="podSlot r${rank} ${r?'':'openSlot'}">
    <div class="podAvatar">${rank===1&&r?'<span class="podCrown" aria-hidden="true">👑</span>':''}${init}</div>
-   <div class="podName" title="${r?esc(r.name):''}">${r?esc(r.name)+(r.me?' (أنت)':''):'مكان متاح'}</div>
+   <div class="podName" title="${r?esc(stripBidi(r.name)):''}">${r?userText(r.name)+(r.me?' (أنت)':''):'مكان متاح'}</div>
    <div class="podPts">${r?`⭐ ${r.points} نقطة`:'ابدأ التحدي'}</div>
    <div class="podPedestal"><span>${medal} ${rank}</span><small>${r?`${r.done} درس`:'منافس منتظر'}</small></div>
   </div>`;
@@ -2137,6 +2137,24 @@ const $=s=>document.querySelector(s),app=$('#app');
 let authUser=null,profile=null,guest=false,custom=[],announcements=[],notes=[],board=[],settings=null;
 let view='landing',courseSubject=null,groupSubject=null,forumReplies=[],currentLesson=null,lectureTab='parts',test=null,quizState=null,supportTimer=null,notifItems=[],notifUnread=0,supportUnread=0,courseFilter='الكل',cinemaMode=false,mistakeFilter='الكل',mistakeStatus='all',mistakeOpen={};try{cinemaMode=localStorage.getItem('v95cinema')==='1'}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* v108: bidi-safe student text + folded Arabic search + Cairo calendar day.
+   stripBidi removes direction controls (U+202A-202E, U+2066-2069, U+200E/200F)
+   that can reorder surrounding UI; userText isolates what remains in <bdi>. */
+const stripBidi=s=>String(s??'').replace(/[\u202A-\u202E\u2066-\u2069\u200E\u200F]/g,'');
+const userText=s=>'<bdi dir="auto">'+esc(stripBidi(s))+'</bdi>';
+const searchKey=s=>stripBidi(s).normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+ .replace(/[إأآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئى\u06CC]/g,'ي').replace(/ة/g,'ه').replace(/\u06A9/g,'ك')
+ .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+ .toLowerCase().replace(/\s+/g,' ').trim();
+const sendErr=(e,fallback)=>/rate limit/i.test(e?.message||'')?'بتبعت بسرعة قوي، استنى دقيقة وحاول تاني':fallback;
+const commentCols=()=>authUser&&!guest?'id,lesson_key,user_id,name,body,created_at':'id,lesson_key,name,body,created_at';
+let _cairoDtf=null;try{_cairoDtf=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){}
+const today=(ms=Date.now())=>{ /* Cairo calendar day (was UTC toISOString) */
+ if(!_cairoDtf)return new Date(ms).toISOString().slice(0,10);
+ const p={};for(const x of _cairoDtf.formatToParts(new Date(ms)))p[x.type]=x.value;
+ return `${p.year}-${p.month}-${p.day}`};
+const addDaysKey=(key,n)=>{const[y,m,d]=key.split('-').map(Number);
+ return new Date(Date.UTC(y,m-1,d+n,12)).toISOString().slice(0,10)}; /* pure calendar math, noon anchor */
 /* PlatformGuard (adapted): safe URLs, safe storage reads/writes, thumb placeholder.
    Origin whitelist from the pasted snippet was NOT applied: the platform legitimately
    links t.me / wa.me / Supabase storage, so only dangerous schemes are blocked. */
@@ -2148,7 +2166,7 @@ function isSafeUrl(raw){if(typeof raw!=='string'||!raw.trim())return false;const
 function safeHref(raw){return isSafeUrl(raw)?String(raw).trim():'#'}
 function safeStorageGet(storage,key,fallback=null,maxChars=2000000){try{const raw=storage.getItem(key);if(raw===null||raw.length>maxChars)return fallback;return JSON.parse(raw)}catch(e){return fallback}}
 function safeStorageSet(storage,key,value,maxChars=2000000){try{const v=JSON.stringify(value);if(v.length>maxChars)return false;storage.setItem(key,v);return true}catch(e){return false}}
-const lessons=()=>SEED.concat(custom),isOwner=()=>!!authUser&&(authUser.email||'').toLowerCase()===OWNER_EMAIL,today=()=>new Date().toISOString().slice(0,10);
+const lessons=()=>SEED.concat(custom),isOwner=()=>!!authUser&&(authUser.email||'').toLowerCase()===OWNER_EMAIL;
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3800)}
 function buildNotifications(){const seen=profile?.notifSeenAt||0;notifItems=[];
  announcements.slice(0,5).forEach(a=>notifItems.push({icon:'📣',title:a.title,body:a.body,at:a.created_at,go:'home',unread:Date.parse(a.created_at||0)>seen}));
@@ -2166,17 +2184,17 @@ function buildNotifications(){const seen=profile?.notifSeenAt||0;notifItems=[];
  notifItems=notifItems.slice(0,10);notifUnread=notifItems.filter(x=>x.unread).length;
  const bb=$('#bellBadge');if(bb){bb.hidden=!notifUnread||!!(test&&!test.submitted);bb.textContent=notifUnread>9?'9+':notifUnread}}
 async function loadNotifications(){supportUnread=0;forumReplies=[];
- if(authUser&&!guest){try{const r=await sb.from('lesson_comments').select('*').like('lesson_key','group:%').order('created_at',{ascending:false}).limit(200);
+ if(authUser&&!guest){try{const r=await sb.from('lesson_comments').select(commentCols()).like('lesson_key','group:%').order('created_at',{ascending:false}).limit(200);
   if(!r.error&&r.data){const mine=new Set(r.data.filter(c=>(c.user_id||c.author_id)===authUser.id).map(c=>String(c.id)));
    forumReplies=r.data.filter(c=>(c.user_id||c.author_id)!==authUser.id).map(c=>{const m=String(c.body||'').match(/^\[رد: ([^\]]+)\]\s*/);
-    return m&&mine.has(m[1])?{subject:String(c.lesson_key).slice(6),author:c.name||c.author_name,text:String(c.body).slice(m[0].length),at:c.created_at}:null}).filter(Boolean)}}catch(e){}}
+    return m&&mine.has(m[1])?{subject:String(c.lesson_key).slice(6),author:stripBidi(c.name||c.author_name||''),text:stripBidi(String(c.body).slice(m[0].length)),at:c.created_at}:null}).filter(Boolean)}}catch(e){}}
  if(authUser&&!guest){try{const q=isOwner()?sb.from('support_messages').select('id',{count:'exact',head:true}).eq('sender','student').eq('read_by_owner',false)
   :sb.from('support_messages').select('id',{count:'exact',head:true}).eq('student_id',authUser.id).eq('sender','owner').eq('read_by_student',false);
   const r=await q;if(!r.error)supportUnread=r.count||0}catch(e){}}
  buildNotifications()}
 function drawNotifications(){const panel=$('#notifPanel');buildNotifications();
  panel.innerHTML='<div class="row between"><h2 style="margin:0">🔔 الإشعارات</h2><button class="chip" id="notifClose">إغلاق</button></div>'
- +(notifItems.length?notifItems.map((x,i)=>`<button class="notifitem" data-notif="${i}">${x.icon} <b>${esc(x.title)}</b>${x.unread?' <span class="badge warn">جديد</span>':''}<small>${esc(x.body||'')}${x.at?' • '+new Date(x.at).toLocaleString('ar-EG'):''}</small></button>`).join('')
+ +(notifItems.length?notifItems.map((x,i)=>`<button class="notifitem" data-notif="${i}">${x.icon} <b>${userText(x.title)}</b>${x.unread?' <span class="badge warn">جديد</span>':''}<small>${userText(x.body||'')}${x.at?' • '+new Date(x.at).toLocaleString('ar-EG'):''}</small></button>`).join('')
  :'<div class="empty">لسه مفيش إشعارات 🌱</div>');
  $('#notifClose').onclick=()=>panel.hidden=true;
  panel.querySelectorAll('[data-notif]').forEach(b=>b.onclick=()=>{panel.hidden=true;const x=notifItems[+b.dataset.notif];if(x.sub){courseSubject=x.sub;groupSubject=x.sub}go(x.go)})}
@@ -2209,7 +2227,18 @@ async function awardRpc(fn,args){if(guest||!authUser)return;try{const r=await sb
  if(!r.error&&typeof r.data==='number'){profile.points=r.data;localSave();const pc=$('#pointsChip');if(pc)pc.textContent='⭐ '+profile.points+' نقطة'}}catch(e){}}
 addEventListener('online',()=>{if(savePending)flushSave()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){localSave();if(savePending)flushSave()}});
-function touch(){if(!profile)return;const t=today();if(profile.lastDay!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);profile.streak=profile.lastDay===y?(profile.streak||0)+1:1;profile.lastDay=t;save()}}
+function touch(){if(!profile)return;const t=today();
+ if(!profile._cairoMigrated){profile._cairoMigrated=1;
+  /* one-time migration: lastDay may be an old UTC key; doneAt instants are exact.
+     Only move lastDay forward to the Cairo day of the latest doneAt: touch() also
+     runs on login, so an older last lesson must never pull lastDay back and
+     break an existing streak. */
+  const inst=Object.values(profile.doneAt||{}).filter(Number.isFinite);
+  if(inst.length){const cand=today(Math.max(...inst));
+   if(!profile.lastDay||cand>profile.lastDay)profile.lastDay=cand}}
+ if(profile.lastDay===t||(profile.lastDay&&profile.lastDay>t))return; /* same day / clock skew: keep streak */
+ profile.streak=profile.lastDay===addDaysKey(t,-1)?(profile.streak||0)+1:1;
+ profile.lastDay=t;save()}
 function progress(sub){const all=lessons().filter(l=>!sub||l.subject===sub),done=all.filter(l=>profile.done.includes(l.id)).length;return{done,total:all.length,pct:all.length?Math.round(done/all.length*100):0}}
 function partLabel(sub,p,i){if(sub!=='العربي')return'الجزء '+(i+1);const t=(p.title||'')+' '+(p.unit||'');
  if(/بلاغ|استعار|كناي|تشبيه|طباق|جناس|سجع|صورة بيانية/.test(t))return'بلاغة';
@@ -2220,7 +2249,9 @@ function lectureOf(l){return lecturesOf(l.subject).find(x=>x.parts.some(p=>p.id=
 function lectureState(lec){const watched=lec.parts.filter(p=>profile.done.includes(p.id)).length,hw=profile.lectureHw[lec.key],ex=profile.lectureExam[lec.key];
  const pct=Math.round((watched/lec.parts.length*.6+(hw?.passed?.2:hw?.1:0)+(ex?.passed?.2:ex?.1:0))*100);return{watched,hw,ex,pct}}
 function nextLesson(){return(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).find(l=>l&&!profile.done.includes(l.id))||lessons().find(l=>!profile.done.includes(l.id))||lessons()[0]}
-function examDays(){return Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00+02:00')-Date.now())/864e5))}
+function examDays(){ /* Cairo calendar days to 2027-01-09 (was ceil(ms) to fixed +02:00) */
+ const[y,m,d]=today().split('-').map(Number);
+ return Math.max(0,Math.round((Date.UTC(2027,0,9)-Date.UTC(y,m-1,d))/864e5))}
 function shell(next){view=next;clearInterval(supportTimer);clearInterval(cdTimer);const locked=!!test&&!test.submitted;
  const isPub=!profile||['landing','auth','verify'].includes(next);
  $('#topbar').style.display=locked?'none':'';$('#footer').style.display=locked?'none':'';
@@ -2485,8 +2516,9 @@ function courseCard(s){const p=progress(s);const watched=(profile.watch||[]).map
 function bindCourses(){app.querySelectorAll('[data-course]').forEach(c=>c.onclick=()=>{courseSubject=c.dataset.course;go('course')})}
 function home(){shell('home');const p=progress(),next=nextLesson(),lec=lectureOf(next);
  const recent=(profile.watch||[]).map(w=>lessons().find(l=>l.id===w.id)).filter(Boolean).slice(0,3);
- const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5),key=d.toISOString().slice(0,10);
-  return{label:d.toLocaleDateString('ar-EG',{weekday:'short'}),count:Object.values(profile.doneAt||{}).filter(t=>new Date(t).toISOString().slice(0,10)===key).length}});
+ const days=[...Array(7)].map((_,i)=>{const key=addDaysKey(today(),i-6);
+  return{label:new Date(key+'T12:00:00Z').toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'}),
+   count:Object.values(profile.doneAt||{}).filter(t=>today(t)===key).length}});
  const maxDay=Math.max(1,...days.map(d=>d.count));
  const hour=new Date().getHours(),greet=hour<12?'صباح الخير':'مساء الخير';
  const dateTxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -2556,8 +2588,8 @@ function courses(){shell('courses');
  <div class="coursesGrid">${SUBJECTS.filter(x=>courseFilter==='الكل'||x===courseFilter).map(courseCard).join('')}</div>`;
  bindCourses();bindCarousel();
  app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{courseFilter=b.dataset.filter;courses()});
- $('#search').oninput=e=>{const q=e.target.value.trim(),out=$('#searchOut');if(q.length<2)return out.innerHTML='';
-  const found=lessons().filter(l=>l.title.includes(q)||l.subject.includes(q)).slice(0,20);
+ $('#search').oninput=e=>{const q=searchKey(e.target.value),out=$('#searchOut');if(q.length<2)return out.innerHTML='';
+  const found=lessons().filter(l=>searchKey(l.title).includes(q)||searchKey(l.subject).includes(q)).slice(0,20);
   out.innerHTML=found.length?found.map(l=>`<div class="part"><div class="grow"><span class="badge">${esc(l.subject)}</span><br><b>${esc(l.title)}</b></div><button class="btn ghost sm" data-open="${esc(l.id)}">افتح</button></div>`).join(''):'<div class="empty">مفيش دروس مطابقة</div>';
   out.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open))}}
 function course(sub){if(!SUBJECTS.includes(sub))return courses();courseSubject=sub;shell('course');const p=progress(sub),lecs=lecturesOf(sub);
@@ -2731,16 +2763,16 @@ function lecture(l){currentLesson=l;shell('lecture');const lec=lectureOf(l),st=l
   $('#saveNote').onclick=()=>{profile.notes[l.id]=$('#noteText').value;save(true);toast('✅ اتحفظت الملاحظة')};
   loadComments(l.id);$('#sendComment').onclick=()=>sendComment(l.id)}}
 async function loadComments(key){const box=$('#comments');if(!box)return;
- const r=await sb.from('lesson_comments').select('*').eq('lesson_key',key).order('created_at',{ascending:true}).limit(200);
+ const r=await sb.from('lesson_comments').select(commentCols()).eq('lesson_key',key).order('created_at',{ascending:true}).limit(200);
  box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل الأسئلة دلوقتي<br><button class="btn ghost mt" id="retryComments">حاول تاني</button></div>':r.data.length?r.data.map(c=>`<div class="part">
- <div class="grow"><b>${esc(c.name||c.author_name||'طالب')}</b><p>${esc(c.body)}</p><span class="small">${new Date(c.created_at).toLocaleString('ar-EG')}</span></div>
+ <div class="grow"><b>${userText(c.name||c.author_name||'طالب')}</b><p dir="auto">${userText(c.body)}</p><span class="small">${new Date(c.created_at).toLocaleString('ar-EG')}</span></div>
  ${(isOwner()||(c.user_id||c.author_id)===authUser?.id)?`<button class="chip" data-delcomment="${c.id}">حذف</button>`:''}</div>`).join('')
  :'<div class="empty">لسه مفيش أسئلة، كن أول واحد يسأل 🌱</div>';
  const rc=$('#retryComments');if(rc)rc.onclick=()=>loadComments(key);
  box.querySelectorAll('[data-delcomment]').forEach(b=>b.onclick=async()=>{await sb.from('lesson_comments').delete().eq('id',b.dataset.delcomment);loadComments(key)})}
-async function sendComment(key){if(guest)return toast('سجل دخول عشان تسأل');const body=$('#commentText').value.trim();if(!body)return toast('اكتب السؤال الأول');
- const r=await sb.from('lesson_comments').insert({lesson_key:key,user_id:authUser.id,name:profile.name,body});
- if(r.error)return toast('معرفناش نبعت السؤال');$('#commentText').value='';loadComments(key)}
+async function sendComment(key){if(guest)return toast('سجل دخول عشان تسأل');const body=stripBidi($('#commentText').value).trim();if(!body)return toast('اكتب السؤال الأول');
+ const r=await sb.from('lesson_comments').insert({lesson_key:key,user_id:authUser.id,name:stripBidi(profile.name),body});
+ if(r.error)return toast(sendErr(r.error,'معرفناش نبعت السؤال'));$('#commentText').value='';loadComments(key)}
 function preTest(lec,kind){shell('lecture');syncResults();const qs=questionsFor(lec,kind),mins=kind==='hw'?15:20;
  const draft=(kind==='hw'?profile.hwDrafts:profile.examDrafts)[lec.key];
  const hist=attemptsFor(lec,kind),last=hist[0],best=hist.reduce((a,h)=>Math.max(a,h.score||0),0);
@@ -2890,8 +2922,9 @@ function parentWaLink(){const ph=(profile.parentPhone||'').replace(/\D/g,'');
  const intl=ph.startsWith('20')?ph:ph.startsWith('0')?'2'+ph:ph;
  return 'https://wa.me/'+intl+'?text='+encodeURIComponent(parentReportText())}
 function parentCardHtml(){const w=weeklyStats(),due=!profile.parentReportAt||Date.now()-profile.parentReportAt>7*864e5;
- const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5),key=d.toISOString().slice(0,10);
-  return{label:d.toLocaleDateString('ar-EG',{weekday:'short'}),count:Object.values(profile.doneAt||{}).filter(t=>new Date(t).toISOString().slice(0,10)===key).length}});
+ const days=[...Array(7)].map((_,i)=>{const key=addDaysKey(today(),i-6);
+  return{label:new Date(key+'T12:00:00Z').toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'}),
+   count:Object.values(profile.doneAt||{}).filter(t=>today(t)===key).length}});
  const maxDay=Math.max(1,...days.map(d=>d.count));
  return `<section class="card mt"><div class="row between"><h2 style="margin:0">👨‍👩‍👦 تقرير ولي الأمر الأسبوعي</h2>${due?'<span class="badge warn">مستحق دلوقتي</span>':'<span class="badge ok">اتبعت الأسبوع ده ✅</span>'}</div>
  <p class="muted" style="margin:6px 0 8px">آخر ٧ أيام: ${w.lessonsWeek} درس • ${w.res.length} واجب/امتحان${w.avg!=null?' • متوسط '+w.avg+'%':''} • أضعف مادة: ${esc(w.weak)}</p>
@@ -3107,17 +3140,17 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
   return{...c,replyTo,type,lesson,attach,text:body}};
  const postHtml=(c,isReply)=>`<div class="${isReply?'msg':'postCard'} ${(c.user_id||c.author_id)===authUser?.id&&isReply?'me':''}">
   <div class="postMeta">
-  <span class="postAuthor"><span class="postAvatar">${esc((c.name||c.author_name||'ط').trim().charAt(0))}</span><span><b style="color:var(--text)">${esc(c.name||c.author_name||'طالب')}</b><br><small>${new Date(c.created_at).toLocaleString('ar-EG')}</small></span></span>
-  <span class="row">${isReply?'<span class="badge cur">↩️ رد</span>':`<span class="badge ${c.type==='سؤال'?'warn':'ok'}">${c.type==='سؤال'?'❓ سؤال':'💡 مشاركة'}</span>`}${c.lesson?`<span class="badge">📚 ${esc(c.lesson)}</span>`:''}</span>
+  <span class="postAuthor"><span class="postAvatar">${esc(stripBidi(c.name||c.author_name||'ط').trim().charAt(0))}</span><span><b style="color:var(--text)">${userText(c.name||c.author_name||'طالب')}</b><br><small>${new Date(c.created_at).toLocaleString('ar-EG')}</small></span></span>
+  <span class="row">${isReply?'<span class="badge cur">↩️ رد</span>':`<span class="badge ${c.type==='سؤال'?'warn':'ok'}">${c.type==='سؤال'?'❓ سؤال':'💡 مشاركة'}</span>`}${c.lesson?`<span class="badge">📚 ${userText(c.lesson)}</span>`:''}</span>
   </div>
-  <div class="postBody">${esc(c.text)}</div>
-  ${c.attach?`<a class="attachlink" href="${esc(safeHref(c.attach))}" target="_blank" rel="noopener noreferrer">📎 فتح المرفق</a>`:''}
+  <div class="postBody" dir="auto">${userText(c.text)}</div>
+  ${c.attach?`<a class="attachlink" href="${esc(safeHref(stripBidi(c.attach)))}" target="_blank" rel="noopener noreferrer">📎 فتح المرفق</a>`:''}
   <div class="msgtools">${!isReply?`<button class="chip" data-reply="${c.id}">↩️ رد</button>`:''}
   ${(isOwner()||(c.user_id||c.author_id)===authUser?.id)?`<button class="chip" data-delmsg="${c.id}">حذف</button>`:''}</div>
   ${!isReply?`<div class="replybox" id="reply-${c.id}" hidden><label>ردك<textarea maxlength="900" placeholder="اكتب ردك"></textarea></label>
   <button class="btn sm" data-sendreply="${c.id}">ابعت الرد</button></div>`:''}</div>`;
  const load=async()=>{$('#groupTitle').textContent='مناقشات '+subject;const box=$('#groupMsgs');box.innerHTML='<div class="empty">بنحمّل الرسائل…</div>';
-  const r=await sb.from('lesson_comments').select('*').eq('lesson_key','group:'+subject).order('created_at',{ascending:true}).limit(300);
+  const r=await sb.from('lesson_comments').select(commentCols()).eq('lesson_key','group:'+subject).order('created_at',{ascending:true}).limit(300);
   if(r.error){box.innerHTML='<div class="empty">معرفناش نحمّل الرسائل دلوقتي<br><button class="btn ghost sm mt" id="retryGroup">حاول تاني</button></div>';
    $('#retryGroup').onclick=load;return}
   const all=(r.data||[]).map(parse),tops=all.filter(c=>!c.replyTo),replies=all.filter(c=>c.replyTo);
@@ -3131,19 +3164,19 @@ function groups(){shell('groups');let subject=groupSubject&&SUBJECTS.includes(gr
   box.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const el=document.getElementById('reply-'+b.dataset.reply);
    if(el){el.hidden=!el.hidden;if(!el.hidden)el.querySelector('textarea')?.focus()}});
   box.querySelectorAll('[data-sendreply]').forEach(b=>b.onclick=async()=>{if(guest)return toast('سجل دخول عشان ترد');
-   const ta=document.querySelector('#reply-'+b.dataset.sendreply+' textarea'),text=ta?.value.trim();if(!text)return toast('اكتب الرد الأول');
-   const r2=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,user_id:authUser.id,name:profile.name,body:'[رد: '+b.dataset.sendreply+'] '+text});
-   if(r2.error)return toast('معرفناش نبعت الرد');toast('✅ اتبعت الرد');load()});
+   const ta=document.querySelector('#reply-'+b.dataset.sendreply+' textarea'),text=stripBidi(ta?.value||'').trim();if(!text)return toast('اكتب الرد الأول');
+   const r2=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,user_id:authUser.id,name:stripBidi(profile.name),body:'[رد: '+b.dataset.sendreply+'] '+text});
+   if(r2.error)return toast(sendErr(r2.error,'معرفناش نبعت الرد'));toast('✅ اتبعت الرد');load()});
   box.querySelectorAll('[data-delmsg]').forEach(b=>b.onclick=async()=>{await sb.from('lesson_comments').delete().eq('id',b.dataset.delmsg);load()})};
  app.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{subject=b.dataset.group;groupSubject=subject;
   app.querySelectorAll('[data-group]').forEach(x=>x.classList.toggle('on',x===b));fillLessons();load()});
- $('#groupSend').onclick=async()=>{if(guest)return toast('سجل دخول عشان تبعت');const text=$('#groupText').value.trim();if(!text)return;
-  const attach=$('#groupAttach').value.trim();
+ $('#groupSend').onclick=async()=>{if(guest)return toast('سجل دخول عشان تبعت');const text=stripBidi($('#groupText').value).trim();if(!text)return;
+  const attach=stripBidi($('#groupAttach').value).trim();
   if(attach&&!/^https?:\/\//i.test(attach))return toast('المرفق لازم يبدأ بـ https://');
   const lessonTitle=$('#groupLesson').value;
   const body='['+msgType+']'+(lessonTitle?' [درس: '+lessonTitle+']':'')+(attach?' [مرفق: '+attach+']':'')+' '+text;
-  const r=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,user_id:authUser.id,name:profile.name,body});
-  if(r.error)return toast('معرفناش نبعت الرسالة');$('#groupText').value='';$('#groupAttach').value='';load()};load()}
+  const r=await sb.from('lesson_comments').insert({lesson_key:'group:'+subject,user_id:authUser.id,name:stripBidi(profile.name),body});
+  if(r.error)return toast(sendErr(r.error,'معرفناش نبعت الرسالة'));$('#groupText').value='';$('#groupAttach').value='';load()};load()}
 
 async function leaderboard(){shell('leaderboard');await loadBoard();
  app.innerHTML=`<section class="pageBanner"><h1>🏆 ترتيب الطلاب</h1><p>تنافس إيجابي بالنقاط والدروس المكتملة بين طلاب الصف الأول الثانوي — بيانات حقيقية مباشرة من المنصة.</p></section>
@@ -3151,7 +3184,7 @@ async function leaderboard(){shell('leaderboard');await loadBoard();
  <section class="card mt"><div class="row between mb"><h2 style="margin:0">القائمة الكاملة</h2><span class="badge">${board.length} طالب</span></div>
  ${board.length?board.map((r,i)=>`<div class="rankItem ${r.me?'me':''}">
  <div class="num" style="width:40px;height:40px;font-size:15px">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>
- <div><b>${esc(r.name)} ${r.me?'<span class="badge gold">أنت</span>':''}</b><br><span class="small">خلص ${r.done} درس</span></div>
+ <div><b>${userText(r.name)} ${r.me?'<span class="badge gold">أنت</span>':''}</b><br><span class="small">خلص ${r.done} درس</span></div>
  <span class="pts">⭐ ${r.points} نقطة</span></div>`).join(''):'<div class="empty">لسه مفيش ترتيب مسجل — سجّل دخولك وابدأ المذاكرة عشان تظهر هنا!</div>'}</section>`}
 function mistakes(){syncResults();shell('mistakes');
  profile.reviewedMistakeKeys=profile.reviewedMistakeKeys||[];
@@ -3233,10 +3266,10 @@ function support(){shell('support');
  <button class="btn" id="supportSend">ابعت للدعم</button></section>`;
  const load=async()=>{const r=await sb.from('support_messages').select('*').eq('student_id',authUser.id).order('created_at',{ascending:true}).limit(300);
   const box=$('#supportMsgs');if(!box)return;
-  box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل المحادثة</div>':r.data.length?r.data.map(m=>`<div class="msg ${m.sender==='student'?'me':''}"><b>${m.sender==='student'?'انت':'🛟 الدعم'}</b><br>${esc(m.body)}<small>${new Date(m.created_at).toLocaleString('ar-EG')}</small></div>`).join(''):'<div class="empty">لسه مفيش رسائل، اكتبلنا مشكلتك 🌱</div>'};
- $('#supportSend').onclick=async()=>{const body=$('#supportText').value.trim();if(!body)return;
-  const r=await sb.from('support_messages').insert({student_id:authUser.id,student_name:profile.name,sender:'student',body,read_by_owner:false,read_by_student:true});
-  if(r.error)return toast('معرفناش نبعت الرسالة');$('#supportText').value='';load()};
+  box.innerHTML=r.error?'<div class="empty">معرفناش نحمّل المحادثة</div>':r.data.length?r.data.map(m=>`<div class="msg ${m.sender==='student'?'me':''}"><b>${m.sender==='student'?'انت':'🛟 الدعم'}</b><br><span dir="auto">${userText(m.body)}</span><small>${new Date(m.created_at).toLocaleString('ar-EG')}</small></div>`).join(''):'<div class="empty">لسه مفيش رسائل، اكتبلنا مشكلتك 🌱</div>'};
+ $('#supportSend').onclick=async()=>{const body=stripBidi($('#supportText').value).trim();if(!body)return;
+  const r=await sb.from('support_messages').insert({student_id:authUser.id,student_name:stripBidi(profile.name),sender:'student',body,read_by_owner:false,read_by_student:true});
+  if(r.error)return toast(sendErr(r.error,'معرفناش نبعت الرسالة'));$('#supportText').value='';load()};
  load();supportTimer=setInterval(load,5000)}
 function help(){shell('help');const faqs=[
  ['نسيت كلمة السر؟','من صفحة الدخول دوس «نسيت كلمة السر؟» وهنبعت رابط إعادة تعيين على إيميلك. كلمة السر نفسها مش بتظهر لحد لأنها محفوظة مشفرة.'],
@@ -3266,7 +3299,7 @@ function profileView(tab='data'){shell('profile');const p=progress();
   return `<div class="certMiniCard ${ready?'ready':''}" data-opencerts="1"><b>${ready?'🏆':'🔒'} ${esc(s)}</b><small>${ready?'جاهزة للإصدار':'تقدم '+sp.pct+'%'}</small></div>`}).join('');
  const renderBoardMini=el=>{if(!el)return;
   if(!board.length){el.innerHTML='<p class="muted" style="margin:6px 0">لسه مفيش بيانات ترتيب متاحة دلوقتي.</p>';return}
-  el.innerHTML=board.slice(0,3).map((r,i)=>`<div class="rankItem ${r.me?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span>${esc(r.name)}${r.me?' (أنت)':''}</span><span class="pts">⭐ ${r.points}</span></div>`).join('')};
+  el.innerHTML=board.slice(0,3).map((r,i)=>`<div class="rankItem ${r.me?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span>${userText(r.name)}${r.me?' (أنت)':''}</span><span class="pts">⭐ ${r.points}</span></div>`).join('')};
  app.innerHTML=`<section class="acctHero">
  <div class="who">
  <div class="acctAvatar">${esc((profile.name||'ط').trim().charAt(0))}</div>
@@ -3358,10 +3391,10 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
  <div class="donut" style="background:conic-gradient(${donutBg})"><i>${lessons().length}<br>درس</i></div>
  <div class="legend">${SUBJECTS.map((x,i)=>`<div><span class="dot" style="background:${donutCols[i]}"></span>${esc(x)}<b>${Math.round(subjCounts[i]/subjTotal*100)}%</b></div>`).join('')}</div></section></div>
  <div class="ownMid"><section class="dashCard"><div class="head"><h2>أحدث الطلاب</h2><button id="ownAllStudents">عرض الكل ‹</button></div>
- ${students.slice(0,4).map(x=>`<div class="examRow"><span class="examIc" style="background:#e0f2fe">👤</span><div><b>${esc(x.name||'طالب')}</b><small>${esc(x.governorate||'—')} • ${esc(x.student_code||x.studentCode||'—')}</small></div><span class="whenPill" style="background:#dcfce7;color:#15803d">${x.points||0} نقطة</span></div>`).join('')||'<p class="muted">مفيش طلاب لسه</p>'}</section>
+ ${students.slice(0,4).map(x=>`<div class="examRow"><span class="examIc" style="background:#e0f2fe">👤</span><div><b>${userText(x.name||'طالب')}</b><small>${userText(x.governorate||'—')} • ${userText(x.student_code||x.studentCode||'—')}</small></div><span class="whenPill" style="background:#dcfce7;color:#15803d">${x.points||0} نقطة</span></div>`).join('')||'<p class="muted">مفيش طلاب لسه</p>'}</section>
  <section class="leaderDark"><div class="head" style="display:flex;justify-content:space-between;align-items:center"><h2>🏆 لوحة المتصدرين</h2><span class="badge">عرض الكل</span></div>
  <p style="color:#a9c2d8">أفضل الطلاب هذا الأسبوع</p>
- ${top5.map((x,i)=>`<div class="leaderRow"><span class="rankMedal">${['👑','🥈','🥉','4','5'][i]}</span><b>${esc(x.name||'طالب')}</b><span class="pts"><b>${x.points||0}</b><small>نقطة</small></span></div>`).join('')||'<p>مفيش بيانات</p>'}
+ ${top5.map((x,i)=>`<div class="leaderRow"><span class="rankMedal">${['👑','🥈','🥉','4','5'][i]}</span><b>${userText(x.name||'طالب')}</b><span class="pts"><b>${x.points||0}</b><small>نقطة</small></span></div>`).join('')||'<p>مفيش بيانات</p>'}
  <button class="btn gold" id="ownBoard" style="width:100%;margin-top:14px">إدارة الترتيب كاملًا</button></section>
  <section class="dashCard"><div class="head"><h2>الدعم الفني</h2><span class="badge" style="background:#fde8e8;color:#dc2626">جديد</span></div>
  <div id="ownSupportMini" class="muted">بنحمّل رسائل الدعم…</div>
@@ -3394,9 +3427,9 @@ async function owner(){shell('owner');if(!isOwner()){app.innerHTML='<div class="
  <section class="card mt"><h2>👥 الطلاب</h2><label>ابحث بالاسم أو الكود<input id="studentSearch"></label>
  <div class="scrollx"><table><thead><tr><th>الطالب</th><th>الكود</th><th>المحافظة</th><th>النقاط</th><th>إجراء</th></tr></thead>
  <tbody id="studentRows"></tbody></table></div></section>`;
- const drawStudents=q=>{const rows=students.filter(s=>!q||String(s.name||'').includes(q)||String(s.student_code||s.studentCode||'').includes(q));
-  $('#studentRows').innerHTML=rows.map(s=>`<tr><td><b>${esc(s.name||'طالب')}</b><br><span class="small">${esc(s.email||'')}</span></td>
-  <td dir="ltr">${esc(s.student_code||s.studentCode||'—')}</td><td>${esc(s.governorate||'—')}</td><td>${s.points||0}</td>
+ const drawStudents=q=>{const k=searchKey(q);const rows=students.filter(s=>!k||searchKey(s.name).includes(k)||searchKey(s.student_code||s.studentCode).includes(k)||searchKey(s.email).includes(k)||searchKey(s.governorate).includes(k));
+  $('#studentRows').innerHTML=rows.map(s=>`<tr><td><b>${userText(s.name||'طالب')}</b><br><span class="small">${userText(s.email||'')}</span></td>
+  <td dir="ltr">${esc(stripBidi(s.student_code||s.studentCode||'—'))}</td><td>${userText(s.governorate||'—')}</td><td>${s.points||0}</td>
   <td>${s.email?`<button class="chip" data-reset="${esc(s.email)}">رابط كلمة سر</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">مفيش طلاب مطابقين</td></tr>';
   $('#studentRows').querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
    const r=await sb.auth.resetPasswordForEmail(b.dataset.reset,{redirectTo:location.origin+location.pathname});
@@ -3451,16 +3484,16 @@ async function loadOwnerSupport(){const box=$('#ownerSupport');if(!box)return;
  if(r.error){box.innerHTML='<div class="empty">معرفناش نحمّل رسائل الدعم</div>';return}
  const threads={};(r.data||[]).forEach(m=>{(threads[m.student_id]=threads[m.student_id]||[]).push(m)});
  const ids=Object.keys(threads);const _oc=document.getElementById('ownSupportCount');if(_oc)_oc.textContent=ids.length;
- const _om=document.getElementById('ownSupportMini');if(_om)_om.innerHTML=ids.length?ids.slice(0,4).map(id=>{const m=threads[id][0];return '<div class="examRow"><span class="examIc" style="background:#e0f2fe">🎧</span><div><b>'+esc(m.student_name||'طالب')+'</b><small>'+esc(String(m.body||'').slice(0,60))+'</small></div></div>'}).join(''):'مفيش رسائل دعم لسه';
+ const _om=document.getElementById('ownSupportMini');if(_om)_om.innerHTML=ids.length?ids.slice(0,4).map(id=>{const m=threads[id][0];return '<div class="examRow"><span class="examIc" style="background:#e0f2fe">🎧</span><div><b>'+userText(m.student_name||'طالب')+'</b><small>'+userText(String(m.body||'').slice(0,60))+'</small></div></div>'}).join(''):'مفيش رسائل دعم لسه';
  box.innerHTML=ids.length?ids.map(id=>{const msgs=threads[id].slice().reverse(),last=msgs[msgs.length-1];
-  return`<details class="card mt"><summary><b>${esc(last.student_name||'طالب')}</b> • ${esc(last.body.slice(0,60))}</summary>
-  ${msgs.map(m=>`<div class="msg ${m.sender==='owner'?'me':''}"><b>${m.sender==='owner'?'🛟 الدعم':esc(m.student_name||'طالب')}</b><br>${esc(m.body)}</div>`).join('')}
+  return`<details class="card mt"><summary><b>${userText(last.student_name||'طالب')}</b> • ${userText(String(last.body||'').slice(0,60))}</summary>
+  ${msgs.map(m=>`<div class="msg ${m.sender==='owner'?'me':''}"><b>${m.sender==='owner'?'🛟 الدعم':userText(m.student_name||'طالب')}</b><br><span dir="auto">${userText(m.body)}</span></div>`).join('')}
   <label>ردك<textarea id="reply-${id}" maxlength="1000"></textarea></label>
-  <button class="btn" data-reply="${id}" data-name="${esc(last.student_name||'طالب')}">ابعت الرد</button></details>`}).join('')
+  <button class="btn" data-reply="${id}" data-name="${esc(stripBidi(last.student_name||'طالب'))}">ابعت الرد</button></details>`}).join('')
  :'<div class="empty">مفيش رسائل دعم</div>';
- box.querySelectorAll('[data-reply]').forEach(b=>b.onclick=async()=>{const body=document.getElementById('reply-'+b.dataset.reply).value.trim();if(!body)return;
-  const r=await sb.from('support_messages').insert({student_id:b.dataset.reply,student_name:b.dataset.name,sender:'owner',body,read_by_owner:true,read_by_student:false});
-  if(r.error)return toast('معرفناش نبعت الرد');toast('✅ اتبعت الرد');loadOwnerSupport()})}
+ box.querySelectorAll('[data-reply]').forEach(b=>b.onclick=async()=>{const body=stripBidi(document.getElementById('reply-'+b.dataset.reply).value).trim();if(!body)return;
+  const r=await sb.from('support_messages').insert({student_id:b.dataset.reply,student_name:stripBidi(b.dataset.name),sender:'owner',body,read_by_owner:true,read_by_student:false});
+  if(r.error)return toast(sendErr(r.error,'معرفناش نبعت الرد'));toast('✅ اتبعت الرد');loadOwnerSupport()})}
 async function init(){
  const hash=new URLSearchParams(location.hash.replace(/^#/,''));const type=hash.get('type');
  if(type==='recovery'){shell('auth');
@@ -3490,7 +3523,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=107;const APP_VERSION_LABEL='1.06';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
+const APP_VERSION=108;const APP_VERSION_LABEL='1.07';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
@@ -3581,7 +3614,7 @@ const APP_VERSION=107;const APP_VERSION_LABEL='1.06';window.__APP_VERSION=APP_VE
   if(e.key==='/'&&tag!=='input'&&tag!=='textarea'&&tag!=='select'){e.preventDefault();
    if(test&&!test.submitted)return toast('🔒 خلّص وسلّم الأول');
    if(!profile)return auth('in');courses();setTimeout(()=>document.querySelector('#search')?.focus(),60)}});
- const norm85=t=>(t||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+ const norm85=searchKey; /* v108: one folded Arabic key everywhere */
  const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v85in');io.unobserve(x.target)}}),{threshold:.04}):null;
  function countUp(el){if(el.dataset.v85c)return;const m=el.textContent.trim().match(/^(\d+)(%?)$/);if(!m)return;el.dataset.v85c=1;
   const end=+m[1],suf=m[2];if(end<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -3749,11 +3782,11 @@ function aiDo(act){if(!profile)return;
   aiSay(`خطة النهارده في ٣ خطوات:\n١) كمّل: ${next.subject} — ${next.title}\n٢) تدريب سريع في ${weak} (أضعف مادة)\n٣) راجع ${(profile.mistakes||[]).length} غلطة من أخطائي\nخلصهم واكسب نقاط وحافظ على سلسلتك 🔥`);aiActions()}
  else{aiClosePanel();go(act)}}
 
-function aiNorm(t){return (t||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
+function aiNorm(t){return searchKey(t)}
 function aiTokens(t){const stop=new Set(['اشرح','اشرحلي','يعني','ايه','ما','هو','هي','في','من','على','عن','ال','و','يا','لو','سمحت','درس','قاعده','قاعدة']);
  return aiNorm(t).split(/[^a-z0-9\u0600-\u06FF]+/).filter(w=>w.length>2&&!stop.has(w))}
 function aiExplainText(q){const toks=aiTokens(q);if(!toks.length)return null;
- const day=new Date().toISOString().slice(0,10);
+ const day=today(); /* Cairo day */
  profile.aiDaily=profile.aiDaily||{};if(profile.aiDaily.day!==day)profile.aiDaily={day,count:0};
  let best=null;
  BUILTIN_SUMMARIES.forEach(sm=>{const title=aiNorm(sm.title),body=aiNorm((sm.points||[]).join(' '));
@@ -3779,7 +3812,7 @@ function aiComputeReply(q){const t=q.replace(/[ً-ٰٟ]/g,'');
  if(/شهاد/.test(t))return 'شهاداتك بتتفتح لما تخلص دروس وواجبات وامتحانات المادة. شوف تقدمك من «شهاداتي».';
  if(/دعم|مشكله|مشكلة|مساعده|مساعدة/.test(t))return 'لو في مشكلة في حسابك أو المنصة، ابعت للدعم من صفحة «تواصل مع الدعم» جوه المنصة.';
  const exp=aiExplainText(q);if(exp)return exp;
- const found=lessons().filter(l=>l.title.includes(q)||l.subject===q).slice(0,3);
+ const found=lessons().filter(l=>searchKey(l.title).includes(searchKey(q))||searchKey(l.subject)===searchKey(q)).slice(0,3);
  if(found.length)return 'لقيت الدروس دي قريبة من سؤالك:\n'+found.map(l=>'• '+l.subject+' — '+l.title).join('\n')+'\nافتحهم من الكورسات أو البحث.';
  return 'أنا مساعد مذاكرة جوه المنصة (مش ذكاء اصطناعي خارجي)، بعتمد على ملخصاتك وبيانات تقدمك عشان أقولك تذاكر إيه، أضعف مادة، غلطاتك، نقاطك، أو أشرحلك من الملخصات الجاهزة. جرّب: «اشرحلي كان وأخواتها» أو «أذاكر إيه؟».'}
 function aiExplain(q){const tx=aiExplainText(q);if(!tx)return false;aiSay(tx);return true}
