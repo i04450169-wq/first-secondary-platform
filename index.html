@@ -2445,10 +2445,8 @@ function auth(mode,msg='',step=1,vals={}){shell('auth');const up=mode==='up';
     $('#codeStart').onclick=()=>go('home');return}
    let email=ident.toLowerCase();
    if(!ident.includes('@')){const r=await sb.rpc('login_email_for_code',{code:normalizeCode(ident),p_password:pass});
-    if(r.error){const r2=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});
-     if(r2.error||!r2.data||String(r2.data).includes('•'))throw new Error('الدخول بالكود مش متاح دلوقتي، ادخل بالبريد الإلكتروني');
-     email=String(r2.data).toLowerCase()}
-    else{if(!r.data)throw new Error('الكود أو كلمة السر غلط');email=String(r.data).toLowerCase()}}
+    if(r.error)throw new Error('الدخول بالكود مش متاح دلوقتي، ادخل بالبريد الإلكتروني');
+    if(!r.data)throw new Error('الكود أو كلمة السر غلط');email=String(r.data).toLowerCase()}
    const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;await loadProfile(r.data.user);go('home');showLoginSuccess()}
   catch(e){btn.disabled=false;err.textContent=/[؀-ۿ]/.test(e.message||'')?e.message:authError(e)}}}
 
@@ -3492,7 +3490,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=106;const APP_VERSION_LABEL='1.05';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
+const APP_VERSION=107;const APP_VERSION_LABEL='1.06';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
