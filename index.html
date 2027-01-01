@@ -1,5 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://grpbcpinqwqgvleetlmz.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://grpbcpinqwqgvleetlmz.supabase.co wss://grpbcpinqwqgvleetlmz.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <title>منصة الصف الأول الثانوي</title><meta name="description" content="دروس ومحاضرات وواجبات وامتحانات وشهادات للصف الأول الثانوي">
 <meta name="theme-color" content="#1982D6"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1989,7 +1991,7 @@ body.dark .ownPdfRow{background:#102842}
 <div class="footerBot">
 <span>© 2026 منصة الصف الأول الثانوي. جميع الحقوق محفوظة.</span>
 <span><a href="https://t.me/Islamsamehbot" target="_blank" rel="noopener">بوت مواد أولى ثانوي على تيليجرام (@Islamsamehbot)</a></span>
-<span>نسخة المنصة 1.03</span><!-- نسخة المنصة v104 -->
+<span>نسخة المنصة 1.04</span><!-- نسخة المنصة v105 -->
 </div>
 </footer>
 <div class="toastbox" id="toasts"></div>
@@ -2416,7 +2418,7 @@ function auth(mode,msg='',step=1,vals={}){shell('auth');const up=mode==='up';
   profile=ensure({name:'ضيف',email:'ضيف',points:0,...(old||{})});profile.name=old?.name||'ضيف';await loadPublic();await loadBoard();touch();loadNotifications();go('home')};
  const reset=$('#aReset');if(reset)reset.onclick=async e=>{e.preventDefault();const ident=$('#aIdent').value.trim();let email=ident.toLowerCase();
   if(!ident)return $('#aErr').textContent='اكتب البريد الإلكتروني أو كود الطالب الأول';
-  if(!ident.includes('@')){const r=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});if(!r.data)return $('#aErr').textContent='الكود ده مش موجود';email=String(r.data).toLowerCase()}
+  if(!ident.includes('@')){const r=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});if(!r.data)return $('#aErr').textContent='الكود ده مش موجود';return $('#aErr').textContent='اكتب بريدك الإلكتروني نفسه عشان نبعت رابط التعيين، إيميلك المسجل شكله '+r.data}
   const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   $('#aErr').innerHTML=r.error?esc(authError(r.error)):'<span class="oktxt">بعتنا رابط إعادة تعيين كلمة السر على إيميلك ✅</span>'};
  const prev=$('#aPrev');if(prev)prev.onclick=()=>auth('up','',step-1,vals);
@@ -2442,8 +2444,11 @@ function auth(mode,msg='',step=1,vals={}){shell('auth');const up=mode==='up';
     app.innerHTML=`<section class="card auth" style="text-align:center"><h2>🎉 أهلاً بيك</h2><p>كود الطالب بتاعك</p><h1 dir="ltr">${esc(code)}</h1><p class="muted">احتفظ بيه عشان تدخل بيه بدل البريد الإلكتروني.</p><button class="btn wide" id="codeStart">يلا نبدأ</button></section>`;
     $('#codeStart').onclick=()=>go('home');return}
    let email=ident.toLowerCase();
-   if(!ident.includes('@')){const r=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});
-    if(r.error)throw new Error('الدخول بالكود مش متاح دلوقتي، ادخل بالبريد الإلكتروني');if(!r.data)throw new Error('الكود ده مش موجود');email=String(r.data).toLowerCase()}
+   if(!ident.includes('@')){const r=await sb.rpc('login_email_for_code',{code:normalizeCode(ident),p_password:pass});
+    if(r.error){const r2=await sb.rpc('email_for_student_code',{code:normalizeCode(ident)});
+     if(r2.error||!r2.data||String(r2.data).includes('•'))throw new Error('الدخول بالكود مش متاح دلوقتي، ادخل بالبريد الإلكتروني');
+     email=String(r2.data).toLowerCase()}
+    else{if(!r.data)throw new Error('الكود أو كلمة السر غلط');email=String(r.data).toLowerCase()}}
    const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;await loadProfile(r.data.user);go('home');showLoginSuccess()}
   catch(e){btn.disabled=false;err.textContent=/[؀-ۿ]/.test(e.message||'')?e.message:authError(e)}}}
 
@@ -2822,7 +2827,7 @@ function submitTest(auto){if(!test||test.submitted)return;markTime();test.submit
  avgSec:total?Math.round(Object.values(test.qTimes||{}).reduce((a,x)=>a+x,0)/total):null,
  slowest:Object.entries(test.qTimes||{}).sort((a,b)=>b[1]-a[1])[0]?+Object.entries(test.qTimes||{}).sort((a,b)=>b[1]-a[1])[0][0]:null};
  result.bestScore=Math.max(score,old?.bestScore||old?.score||0);result.pointsEarned=Math.max(0,score-(old?.bestScore||old?.score||0))*5+((passed&&!old?.passed)?(kind==='hw'?10:15):0);
- profile.points=(profile.points||0)+result.pointsEarned;if(result.pointsEarned)awardRpc('award_lecture',{p_kind:kind,p_key:lec.key,p_score:score,p_total:total});
+ profile.points=(profile.points||0)+result.pointsEarned;awardRpc('award_lecture',{p_kind:kind,p_key:lec.key,p_score:score,p_total:total});
  (kind==='hw'?profile.lectureHw:profile.lectureExam)[lec.key]=result;
  profile.resultHistory46=[...(profile.resultHistory46||[]),result].slice(-200);
  delete(kind==='hw'?profile.hwDrafts:profile.examDrafts)[lec.key];
@@ -3487,7 +3492,7 @@ sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')init(
    SW or HTTP cache is stuck serving an old version. Reload is deferred
    while a homework/exam is unsubmitted, a quiz is open, or the student is
    typing, and applied as soon as they finish. */
-const APP_VERSION=104;const APP_VERSION_LABEL='1.03';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
+const APP_VERSION=105;const APP_VERSION_LABEL='1.04';window.__APP_VERSION=APP_VERSION;window.__APP_VERSION_LABEL=APP_VERSION_LABEL;
 (function(){
  try{const u=new URL(location.href);if(u.searchParams.has('__upd')){u.searchParams.delete('__upd');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
  let reg=null,reloading=false,pendingTarget=0,pendingToast=false,lastCheck=0,checking=false;
